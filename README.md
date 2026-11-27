@@ -6,6 +6,9 @@ for grocery stores (*mudikhana*), small pharmacies and small restaurants.
 Next.js 15 (App Router, TypeScript) · Supabase (PostgreSQL + Auth + Storage) · Tailwind CSS ·
 shadcn-style UI · Recharts · bilingual English / বাংলা.
 
+**Live demo: https://invosmart-steel.vercel.app** — sign in with any of the
+[seeded accounts](#seeded-accounts) below.
+
 ---
 
 ## Build status
@@ -199,13 +202,14 @@ because the trigger ran before the sale total existed.
 
 ## Deployment
 
-**Status: Supabase live, Vercel build pending.**
+**Live: https://invosmart-steel.vercel.app**
 
 | Target | State |
 |---|---|
 | **Supabase** | Live — project `rosltxdfnigtilhhroiq` (`Inventory-Management`, LightHouse org, Singapore). All 13 migrations applied, seed data verified, all four accounts sign in, RLS confirmed with real JWTs. |
 | **GitHub** | Pushed — `sps1590/inventorymanagemnt`, branch `main`. |
-| **Vercel** | Project `invosmart` created under `sps-a983` and linked to the repo. All 9 environment variables set for Production and Preview. First build triggered by this commit. |
+| **Vercel** | Live — project `invosmart` under `sps-a983`, linked to the repo so every push to `main` redeploys. All 9 environment variables set for Production and Preview. |
+| **Auth URLs** | Site URL and both `/auth/callback` redirects (production + localhost) configured in Supabase. |
 
 Step-by-step commands, including how to reproduce this from scratch:
 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. None of it needs Docker.

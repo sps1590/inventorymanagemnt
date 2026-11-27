@@ -1,0 +1,758 @@
+'use client';
+
+import * as React from 'react';
+import {
+  AlertTriangle,
+  Ban,
+  Check,
+  CreditCard,
+  MapPin,
+  Minus,
+  Plus,
+  Printer,
+  Search,
+  ShoppingCart,
+  Trash2,
+  UserPlus,
+  UserRound,
+  X,
+} from 'lucide-react';
+import { useI18n } from '@/lib/i18n/provider';
+import { createClient } from '@/lib/supabase/client';
+import { useToast } from '@/components/ui/toast';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Field, Input, Label } from '@/components/ui/input';
+import { Separator } from '@/components/ui/misc';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { EmptyState, InlineNotice, PageHeader } from '@/components/app/common';
+import { Receipt, type ReceiptData } from '@/components/pos/receipt';
+import { cn, expiryBucket, EXPIRY_STYLES, mapDbError, round2 } from '@/lib/utils';
+import type {
+  BusinessType,
+  Customer,
+  PaymentMethod,
+  VMenuAvailability,
+  VProductStock,
+} from '@/lib/types/database';
+
+interface CartLine {
+  key: string;
+  productId: string;
+  name: string;
+  unit: string;
+  qty: number;
+  unitPrice: number;
+  maxQty: number | null;
+  isMenuItem: boolean;
+  expDate: string | null;
+  location: string | null;
+}
+
+/**
+ * Methods a cashier can pick. `credit` and `mixed` are derived from what was
+ * actually paid rather than chosen here, so they are intentionally absent.
+ */
+const PAYMENT_METHODS = ['cash', 'bkash', 'nagad', 'rocket', 'card', 'bank'] as const;
+
+export function PosTerminal({
+  businessType,
+  products,
+  menu,
+  customers,
+  settings,
+  shop,
+}: {
+  businessType: BusinessType;
+  products: VProductStock[];
+  menu: VMenuAvailability[];
+  customers: Customer[];
+  settings: {
+    fefoStrict: boolean;
+    blockExpired: boolean;
+    showLocation: boolean;
+    bakiEnabled: boolean;
+    receiptWidth: string;
+    receiptFooterEn: string;
+    receiptFooterBn: string;
+  };
+  shop: { name: string; phone: string | null; address: string | null };
+}) {
+  const { t, locale, n, money } = useI18n();
+  const toast = useToast();
+  const isRestaurant = businessType === 'restaurant';
+
+  const [query, setQuery] = React.useState('');
+  const [cart, setCart] = React.useState<CartLine[]>([]);
+  const [customerId, setCustomerId] = React.useState<string | null>(null);
+  const [customerQuery, setCustomerQuery] = React.useState('');
+  const [customerPickerOpen, setCustomerPickerOpen] = React.useState(false);
+  const [discount, setDiscount] = React.useState(0);
+  const [paidInput, setPaidInput] = React.useState<string>('');
+  const [method, setMethod] = React.useState<PaymentMethod>('cash');
+  const [submitting, setSubmitting] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<ReceiptData | null>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+
+  const customer = customers.find((c) => c.id === customerId) ?? null;
+
+  /* ------------------------------------------------------------ searching */
+
+  const searchable = React.useMemo(() => {
+    if (isRestaurant) {
+      return menu.map((m) => ({
+        id: m.product_id,
+        name: m.name,
+        nameBn: m.name_bn,
+        secondary: m.category_name ?? '',
+        price: Number(m.price ?? 0),
+        qty: Number(m.max_servings ?? 0),
+        unit: t.restaurant.servings,
+        isMenuItem: true,
+        orderable: Boolean(m.is_orderable),
+        limiting: m.limiting_ingredient,
+        location: null as string | null,
+        expDate: null as string | null,
+        sku: '',
+      }));
+    }
+
+    return products.map((p) => ({
+      id: p.product_id,
+      name: p.name,
+      nameBn: p.name_bn,
+      secondary: [p.generic_name, p.brand, p.pack_size].filter(Boolean).join(' · '),
+      price: Number(p.default_sell_price ?? 0),
+      qty: Number(p.qty_sellable ?? 0),
+      unit: p.unit_code,
+      isMenuItem: false,
+      orderable: Number(p.qty_sellable ?? 0) > 0,
+      limiting: null as string | null,
+      location: p.pick_location,
+      expDate: p.nearest_exp_date,
+      sku: p.sku,
+    }));
+  }, [isRestaurant, menu, products, t.restaurant.servings]);
+
+  const results = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return searchable.slice(0, 40);
+    return searchable
+      .filter((item) =>
+        [item.name, item.nameBn, item.secondary, item.sku]
+          .filter(Boolean)
+          .some((f) => String(f).toLowerCase().includes(q)),
+      )
+      .slice(0, 40);
+  }, [query, searchable]);
+
+  const filteredCustomers = React.useMemo(() => {
+    const q = customerQuery.trim().toLowerCase();
+    if (!q) return customers.slice(0, 50);
+    return customers
+      .filter((c) =>
+        [c.name, c.name_bn, c.phone].filter(Boolean).some((f) =>
+          String(f).toLowerCase().includes(q),
+        ),
+      )
+      .slice(0, 50);
+  }, [customerQuery, customers]);
+
+  /* --------------------------------------------------------------- cart */
+
+  function addToCart(item: (typeof searchable)[number]) {
+    if (!item.orderable) {
+      toast.warn(
+        isRestaurant ? t.pos.unavailableDish : t.pos.outOfStockItem,
+        item.limiting ? `${t.restaurant.limitingIngredient}: ${item.limiting}` : undefined,
+      );
+      return;
+    }
+
+    setCart((prev) => {
+      const existing = prev.find((l) => l.productId === item.id);
+      if (existing) {
+        const nextQty = existing.qty + 1;
+        if (existing.maxQty !== null && nextQty > existing.maxQty) {
+          toast.warn(t.errors.outOfStock, `${t.pos.inStock}: ${n(existing.maxQty)}`);
+          return prev;
+        }
+        return prev.map((l) => (l.productId === item.id ? { ...l, qty: nextQty } : l));
+      }
+
+      return [
+        ...prev,
+        {
+          key: `${item.id}-${Date.now()}`,
+          productId: item.id,
+          name: locale === 'bn' && item.nameBn ? item.nameBn : item.name,
+          unit: item.unit,
+          qty: 1,
+          unitPrice: item.price,
+          maxQty: item.qty,
+          isMenuItem: item.isMenuItem,
+          expDate: item.expDate,
+          location: item.location,
+        },
+      ];
+    });
+
+    setQuery('');
+    searchRef.current?.focus();
+  }
+
+  function setQty(key: string, qty: number) {
+    setCart((prev) =>
+      prev.map((l) => {
+        if (l.key !== key) return l;
+        const capped = l.maxQty !== null ? Math.min(qty, l.maxQty) : qty;
+        return { ...l, qty: Math.max(0.001, capped) };
+      }),
+    );
+  }
+
+  function removeLine(key: string) {
+    setCart((prev) => prev.filter((l) => l.key !== key));
+  }
+
+  function resetSale() {
+    setCart([]);
+    setCustomerId(null);
+    setDiscount(0);
+    setPaidInput('');
+    setMethod('cash');
+    setQuery('');
+  }
+
+  /* ------------------------------------------------------------- totals */
+
+  const subtotal = round2(cart.reduce((sum, l) => sum + l.qty * l.unitPrice, 0));
+  const total = round2(Math.max(subtotal - discount, 0));
+  const paid = paidInput === '' ? total : Math.max(Number(paidInput) || 0, 0);
+  const due = round2(Math.max(total - paid, 0));
+  const change = round2(Math.max(paid - total, 0));
+  const isCredit = due > 0;
+
+  const creditBlocked = isCredit && !customer;
+  const overLimit =
+    isCredit &&
+    customer &&
+    Number(customer.credit_limit) > 0 &&
+    Number(customer.baki_balance) + due > Number(customer.credit_limit);
+  const creditDisabled = isCredit && customer && !customer.allow_credit;
+
+  /* ------------------------------------------------------------ checkout */
+
+  async function completeSale() {
+    if (cart.length === 0) return;
+
+    if (creditBlocked) {
+      toast.error(t.pos.registeredCustomer, t.errors.creditBlocked);
+      setCustomerPickerOpen(true);
+      return;
+    }
+
+    setSubmitting(true);
+
+    const { data, error } = await createClient().rpc('create_sale', {
+      p_payload: {
+        customer_id: customerId ?? '',
+        customer_name: customer?.name ?? '',
+        customer_phone: customer?.phone ?? '',
+        sale_type: isCredit ? 'credit' : 'cash',
+        channel: isRestaurant ? 'restaurant' : 'pos',
+        discount,
+        paid_amount: Math.min(paid, total),
+        payment_method: isCredit && paid === 0 ? 'credit' : method,
+        items: cart.map((l) => ({
+          product_id: l.productId,
+          qty: l.qty,
+          unit_price: l.unitPrice,
+        })),
+      },
+    });
+
+    setSubmitting(false);
+
+    if (error) {
+      const key = mapDbError(error.message) as keyof typeof t.errors;
+      toast.error(t.errors[key] ?? t.errors.generic, error.message);
+      return;
+    }
+
+    const sale = data as unknown as ReceiptData;
+    setReceipt(sale);
+    toast.success(t.pos.saleComplete, `${t.pos.invoiceNo} ${sale.invoice_no}`);
+    resetSale();
+  }
+
+  /* --------------------------------------------------------------- view */
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title={t.pos.title}
+        description={
+          settings.fefoStrict ? t.pos.fefoStrictNotice : isRestaurant ? undefined : t.pos.fefoNotice
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+        {/* ------------------- Product search ------------------- */}
+        <div className="space-y-3">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              ref={searchRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.pos.searchProducts}
+              className="h-12 pl-9 text-base"
+              autoFocus
+              aria-label={t.pos.searchProducts}
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label={t.common.close}
+              >
+                <X className="size-4" />
+              </button>
+            ) : null}
+          </div>
+
+          {results.length === 0 ? (
+            <EmptyState title={t.common.noResults} icon={Search} />
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {results.map((item) => {
+                const bucket = expiryBucket(item.expDate);
+                const expStyles = EXPIRY_STYLES[bucket];
+                const disabled = !item.orderable;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => addToCart(item)}
+                    disabled={disabled}
+                    className={cn(
+                      'flex flex-col items-start gap-1.5 rounded-xl border bg-card p-3 text-left',
+                      'shadow-card transition-all hover:shadow-card-hover',
+                      disabled
+                        ? 'cursor-not-allowed opacity-60'
+                        : 'hover:border-primary/50 active:scale-[0.99]',
+                      !disabled && bucket === 'expired' && 'border-danger-border',
+                    )}
+                  >
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <span className="line-clamp-2 text-sm font-medium leading-tight">
+                        {locale === 'bn' && item.nameBn ? item.nameBn : item.name}
+                      </span>
+                      <span className="shrink-0 text-sm font-semibold tabular text-primary">
+                        {money(item.price)}
+                      </span>
+                    </div>
+
+                    {item.secondary ? (
+                      <span className="line-clamp-1 text-xs text-muted-foreground">
+                        {item.secondary}
+                      </span>
+                    ) : null}
+
+                    <div className="flex w-full flex-wrap items-center gap-1.5">
+                      {disabled ? (
+                        <Badge variant="danger" size="sm">
+                          <Ban className="size-3" />
+                          {isRestaurant ? t.restaurant.notOrderable : t.pos.outOfStockItem}
+                        </Badge>
+                      ) : (
+                        <Badge variant={item.qty <= 5 ? 'warn' : 'ok'} size="sm">
+                          {n(item.qty)} {item.unit}
+                        </Badge>
+                      )}
+
+                      {item.expDate && bucket !== 'ok' ? (
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-medium',
+                            expStyles.badge,
+                          )}
+                        >
+                          <span className={cn('size-1.5 rounded-full', expStyles.dot)} />
+                          {bucket === 'expired' ? t.pos.expiredItem : t.pos.expiringItem}
+                        </span>
+                      ) : null}
+
+                      {settings.showLocation && item.location ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                          <MapPin className="size-3" aria-hidden />
+                          {item.location}
+                        </span>
+                      ) : null}
+
+                      {isRestaurant && disabled && item.limiting ? (
+                        <span className="text-[11px] text-danger-fg">
+                          {t.restaurant.limitingIngredient}: {item.limiting}
+                        </span>
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ------------------- Cart ------------------- */}
+        <Card className="flex h-fit flex-col lg:sticky lg:top-[4.5rem]">
+          <CardContent className="space-y-3 p-4">
+            {/* Customer */}
+            <div className="flex items-center gap-2">
+              <Button
+                variant={customerId ? 'outline' : 'default'}
+                size="sm"
+                className="flex-1 justify-start"
+                onClick={() => setCustomerId(null)}
+              >
+                <UserRound className="size-4" />
+                {t.pos.guestMode}
+              </Button>
+              <Button
+                variant={customerId ? 'default' : 'outline'}
+                size="sm"
+                className="flex-1 justify-start"
+                onClick={() => setCustomerPickerOpen(true)}
+              >
+                <UserPlus className="size-4" />
+                <span className="truncate">
+                  {customer
+                    ? locale === 'bn' && customer.name_bn
+                      ? customer.name_bn
+                      : customer.name
+                    : t.pos.registeredCustomer}
+                </span>
+              </Button>
+            </div>
+
+            {customer ? (
+              <div className="rounded-lg border border-border bg-muted/40 p-2.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">{t.baki.bakiLabel}</span>
+                  <span className="font-semibold tabular">{money(Number(customer.baki_balance))}</span>
+                </div>
+                <div className="mt-0.5 flex justify-between">
+                  <span className="text-muted-foreground">{t.baki.creditLimit}</span>
+                  <span className="tabular">
+                    {Number(customer.credit_limit) > 0
+                      ? money(Number(customer.credit_limit))
+                      : t.baki.noLimit}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t.pos.guestModeHelp}</p>
+            )}
+
+            <Separator />
+
+            {/* Lines */}
+            {cart.length === 0 ? (
+              <div className="py-6 text-center">
+                <ShoppingCart className="mx-auto size-8 text-muted-foreground/50" aria-hidden />
+                <p className="mt-2 text-sm text-muted-foreground">{t.pos.emptyCart}</p>
+              </div>
+            ) : (
+              <ul className="max-h-[38vh] space-y-2 overflow-y-auto pr-1">
+                {cart.map((line) => (
+                  <li key={line.key} className="rounded-lg border border-border p-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="line-clamp-2 text-sm font-medium">{line.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeLine(line.key)}
+                        className="shrink-0 text-muted-foreground transition-colors hover:text-danger"
+                        aria-label={t.common.delete}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => setQty(line.key, line.qty - 1)}
+                          aria-label="-"
+                        >
+                          <Minus className="size-3.5" />
+                        </Button>
+                        <Input
+                          type="number"
+                          inputMode="decimal"
+                          value={line.qty}
+                          onChange={(e) => setQty(line.key, Number(e.target.value) || 0)}
+                          className="h-8 w-16 text-center text-sm tabular"
+                          aria-label={t.common.quantity}
+                        />
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => setQty(line.key, line.qty + 1)}
+                          aria-label="+"
+                        >
+                          <Plus className="size-3.5" />
+                        </Button>
+                        <span className="ml-1 text-xs text-muted-foreground">{line.unit}</span>
+                      </div>
+                      <span className="text-sm font-semibold tabular">
+                        {money(round2(line.qty * line.unitPrice))}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <Separator />
+
+            {/* Totals */}
+            <dl className="space-y-1.5 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">{t.common.subtotal}</dt>
+                <dd className="tabular">{money(subtotal)}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">{t.common.discount}</dt>
+                <dd>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    value={discount || ''}
+                    onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
+                    className="h-8 w-24 text-right text-sm tabular"
+                    placeholder="0"
+                    aria-label={t.common.discount}
+                  />
+                </dd>
+              </div>
+              <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
+                <dt>{t.common.total}</dt>
+                <dd className="tabular">{money(total)}</dd>
+              </div>
+            </dl>
+
+            {/* Payment */}
+            <div className="space-y-2">
+              <Label>{t.pos.paymentMethod}</Label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PAYMENT_METHODS.map((m) => (
+                  <Button
+                    key={m}
+                    type="button"
+                    variant={method === m ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setMethod(m)}
+                    className="text-xs"
+                  >
+                    {t.pos[m]}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <Field label={t.pos.amountPaid} htmlFor="paid">
+              <div className="flex gap-1.5">
+                <Input
+                  id="paid"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  value={paidInput}
+                  onChange={(e) => setPaidInput(e.target.value)}
+                  placeholder={String(total)}
+                  className="h-10 text-right text-base tabular"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setPaidInput(String(total))}
+                  className="shrink-0"
+                >
+                  {t.pos.exact}
+                </Button>
+                {settings.bakiEnabled ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setPaidInput('0')}
+                    className="shrink-0"
+                    title={t.pos.credit}
+                  >
+                    <CreditCard className="size-4" />
+                  </Button>
+                ) : null}
+              </div>
+            </Field>
+
+            {change > 0 ? (
+              <div className="flex justify-between rounded-lg bg-ok-soft px-3 py-2 text-sm font-medium text-ok-fg">
+                <span>{t.pos.changeDue}</span>
+                <span className="tabular">{money(change)}</span>
+              </div>
+            ) : null}
+
+            {due > 0 ? (
+              <div className="flex justify-between rounded-lg bg-warn-soft px-3 py-2 text-sm font-medium text-warn-fg">
+                <span>{t.pos.remainingDue}</span>
+                <span className="tabular">{money(due)}</span>
+              </div>
+            ) : null}
+
+            {creditBlocked ? (
+              <InlineNotice tone="warn" icon={AlertTriangle}>
+                {t.errors.creditBlocked === '' ? null : t.pos.registeredCustomer}
+              </InlineNotice>
+            ) : null}
+            {creditDisabled ? (
+              <InlineNotice tone="danger">{t.pos.creditBlocked}</InlineNotice>
+            ) : null}
+            {overLimit ? (
+              <InlineNotice tone="danger">{t.pos.creditLimitWarning}</InlineNotice>
+            ) : null}
+
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={resetSale}
+                disabled={cart.length === 0 || submitting}
+              >
+                {t.pos.clearCart}
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1"
+                onClick={completeSale}
+                loading={submitting}
+                disabled={cart.length === 0 || Boolean(creditDisabled) || Boolean(overLimit)}
+              >
+                {!submitting ? <Check className="size-4" /> : null}
+                {submitting ? t.pos.completing : t.pos.completeSale}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ------------------- Customer picker ------------------- */}
+      <Dialog open={customerPickerOpen} onOpenChange={setCustomerPickerOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.pos.selectCustomer}</DialogTitle>
+            <DialogDescription>{t.customers.title}</DialogDescription>
+          </DialogHeader>
+
+          <Input
+            value={customerQuery}
+            onChange={(e) => setCustomerQuery(e.target.value)}
+            placeholder={t.common.search}
+            autoFocus
+          />
+
+          <ul className="max-h-80 space-y-1 overflow-y-auto">
+            {filteredCustomers.length === 0 ? (
+              <li className="py-6 text-center text-sm text-muted-foreground">
+                {t.customers.noCustomers}
+              </li>
+            ) : (
+              filteredCustomers.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomerId(c.id);
+                      setCustomerPickerOpen(false);
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition-colors hover:border-border hover:bg-accent"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">
+                        {locale === 'bn' && c.name_bn ? c.name_bn : c.name}
+                      </span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {c.phone ?? '—'}
+                      </span>
+                    </span>
+                    {Number(c.baki_balance) > 0 ? (
+                      <Badge variant="warn" size="sm">
+                        {money(Number(c.baki_balance))}
+                      </Badge>
+                    ) : null}
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setCustomerId(null);
+                setCustomerPickerOpen(false);
+              }}
+            >
+              {t.pos.guestMode}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ------------------- Receipt ------------------- */}
+      <Dialog open={receipt !== null} onOpenChange={(o) => !o && setReceipt(null)}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Check className="size-5 text-ok" />
+              {t.pos.saleComplete}
+            </DialogTitle>
+          </DialogHeader>
+
+          {receipt ? (
+            <Receipt
+              data={receipt}
+              shop={shop}
+              width={settings.receiptWidth}
+              footer={locale === 'bn' ? settings.receiptFooterBn : settings.receiptFooterEn}
+            />
+          ) : null}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReceipt(null)}>
+              {t.pos.newSale}
+            </Button>
+            <Button onClick={() => window.print()}>
+              <Printer className="size-4" />
+              {t.pos.printReceipt}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

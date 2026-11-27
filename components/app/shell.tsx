@@ -1,0 +1,436 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  AlertTriangle,
+  BarChart3,
+  Boxes,
+  ChefHat,
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  Package,
+  ScanLine,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  Users,
+  X,
+  FlaskConical,
+  Clock,
+} from 'lucide-react';
+import { useI18n } from '@/lib/i18n/provider';
+import { createClient } from '@/lib/supabase/client';
+import { cn, initials } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { LanguageSwitcher } from '@/components/app/language-switcher';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import type { BusinessType, Locale, UserRole } from '@/lib/types/database';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
+
+export interface ShellUser {
+  name: string;
+  email: string;
+  role: UserRole;
+  isSuperAdmin: boolean;
+}
+
+export interface ShellTenant {
+  name: string;
+  businessType: BusinessType;
+  planName: string | null;
+  trialDaysLeft: number | null;
+}
+
+type NavKey = keyof Dictionary['nav'];
+
+interface NavItem {
+  href: string;
+  key: NavKey;
+  icon: React.ComponentType<{ className?: string }>;
+  /** Business types this item applies to; omitted = all. */
+  only?: BusinessType[];
+  badgeCount?: number;
+}
+
+interface NavSection {
+  group: NavKey | null;
+  items: NavItem[];
+}
+
+function buildNav(businessType: BusinessType, alertCount: number): NavSection[] {
+  const sections: NavSection[] = [
+    {
+      group: null,
+      items: [
+        { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard },
+        { href: '/pos', key: 'pos', icon: ShoppingCart },
+        { href: '/baki', key: 'baki', icon: CreditCard },
+      ],
+    },
+    {
+      group: 'inventory',
+      items: [
+        { href: '/inventory/products', key: 'products', icon: Package },
+        { href: '/inventory/batches', key: 'batches', icon: Boxes },
+        { href: '/inventory/locations', key: 'locations', icon: MapPin },
+        {
+          href: '/inventory/alerts',
+          key: 'alerts',
+          icon: AlertTriangle,
+          badgeCount: alertCount,
+        },
+        { href: '/inventory/reorder', key: 'reorder', icon: ClipboardList },
+      ],
+    },
+    {
+      group: 'stockIn',
+      items: [
+        { href: '/stock-in', key: 'scanInvoice', icon: ScanLine },
+        { href: '/vendors', key: 'vendors', icon: Truck },
+        { href: '/vendors/orders', key: 'vendorOrders', icon: ClipboardList },
+      ],
+    },
+    {
+      group: 'restaurant',
+      items: [
+        { href: '/restaurant/menu', key: 'menu', icon: ChefHat, only: ['restaurant'] },
+        { href: '/restaurant/orders', key: 'orders', icon: Clock, only: ['restaurant'] },
+        { href: '/restaurant/recipes', key: 'recipes', icon: ChefHat, only: ['restaurant'] },
+      ],
+    },
+    {
+      group: null,
+      items: [
+        { href: '/customers', key: 'customers', icon: Users },
+        { href: '/reports', key: 'reports', icon: BarChart3 },
+        { href: '/settings', key: 'settings', icon: Settings },
+      ],
+    },
+  ];
+
+  return sections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((i) => !i.only || i.only.includes(businessType)),
+    }))
+    .filter((section) => section.items.length > 0);
+}
+
+function NavLinks({
+  businessType,
+  alertCount,
+  onNavigate,
+}: {
+  businessType: BusinessType;
+  alertCount: number;
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  const { t } = useI18n();
+  const sections = React.useMemo(
+    () => buildNav(businessType, alertCount),
+    [businessType, alertCount],
+  );
+
+  return (
+    <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+      {sections.map((section, i) => (
+        <div key={i} className="space-y-0.5">
+          {section.group ? (
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {t.nav[section.group]}
+            </p>
+          ) : null}
+          {section.items.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`));
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                className={cn('nav-link', active && 'nav-link-active')}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon className="size-4 shrink-0" aria-hidden />
+                <span className="flex-1 truncate">{t.nav[item.key]}</span>
+                {item.badgeCount ? (
+                  <Badge variant="danger" size="sm">
+                    {item.badgeCount}
+                  </Badge>
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+export function AppShell({
+  user,
+  tenant,
+  alertCount,
+  children,
+}: {
+  user: ShellUser;
+  tenant: ShellTenant;
+  alertCount: number;
+  children: React.ReactNode;
+}) {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [signingOut, setSigningOut] = React.useState(false);
+
+  const signOut = async () => {
+    setSigningOut(true);
+    await createClient().auth.signOut();
+    router.push('/login');
+    router.refresh();
+  };
+
+  const businessLabel: Record<BusinessType, string> = {
+    grocery: t.onboarding.grocery,
+    pharmacy: t.onboarding.pharmacy,
+    restaurant: t.onboarding.restaurant,
+  };
+
+  return (
+    <div className="flex min-h-dvh bg-slate-50 dark:bg-slate-950">
+      {/* ---------------- Desktop sidebar ---------------- */}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex">
+        <BrandHeader tenant={tenant} businessLabel={businessLabel[tenant.businessType]} />
+        <NavLinks businessType={tenant.businessType} alertCount={alertCount} />
+        <TrialFooter tenant={tenant} locale={locale} t={t} />
+      </aside>
+
+      {/* ---------------- Mobile drawer ---------------- */}
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden
+          />
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-background shadow-pop animate-in slide-in-from-left">
+            <div className="flex items-center justify-between border-b border-border p-3">
+              <BrandHeader
+                tenant={tenant}
+                businessLabel={businessLabel[tenant.businessType]}
+                compact
+              />
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setMobileOpen(false)}
+                aria-label={t.common.close}
+              >
+                <X />
+              </Button>
+            </div>
+            <NavLinks
+              businessType={tenant.businessType}
+              alertCount={alertCount}
+              onNavigate={() => setMobileOpen(false)}
+            />
+            <TrialFooter tenant={tenant} locale={locale} t={t} />
+          </aside>
+        </div>
+      ) : null}
+
+      {/* ---------------- Main column ---------------- */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur sm:px-4">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu />
+          </Button>
+
+          <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
+            <span className="font-semibold tracking-tight">{t.common.appName}</span>
+          </Link>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
+              <Link href="/pos">
+                <ShoppingCart className="size-4" />
+                {t.dashboard.newSale}
+              </Link>
+            </Button>
+
+            <LanguageSwitcher variant="pill" />
+
+            {user.isSuperAdmin ? (
+              <Button asChild variant="outline" size="icon-sm" title={t.nav.superAdmin}>
+                <Link href="/super-admin">
+                  <ShieldCheck className="size-4" />
+                </Link>
+              </Button>
+            ) : null}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+                  aria-label={t.nav.profile}
+                >
+                  {initials(user.name)}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuLabel>
+                  <span className="block truncate text-sm font-semibold text-foreground">
+                    {user.name}
+                  </span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    {user.email}
+                  </span>
+                  <Badge variant="muted" size="sm" className="mt-1.5">
+                    {t.settings.roles[user.role]}
+                  </Badge>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">
+                    <Settings className="size-4" />
+                    {t.nav.settings}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings/billing">
+                    <CreditCard className="size-4" />
+                    {t.nav.billing}
+                  </Link>
+                </DropdownMenuItem>
+                {user.isSuperAdmin ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/super-admin">
+                        <ShieldCheck className="size-4" />
+                        {t.nav.superAdmin}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/test-panel">
+                        <FlaskConical className="size-4" />
+                        {t.nav.testPanel}
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem destructive onSelect={signOut} disabled={signingOut}>
+                  <LogOut className="size-4" />
+                  {t.nav.logout}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+
+        <main className="min-w-0 flex-1 p-3 sm:p-5">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function BrandHeader({
+  tenant,
+  businessLabel,
+  compact,
+}: {
+  tenant: ShellTenant;
+  businessLabel: string;
+  compact?: boolean;
+}) {
+  return (
+    <div className={cn('flex items-center gap-2.5', compact ? 'p-0' : 'border-b border-border p-4')}>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <Boxes className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold leading-tight">{tenant.name}</p>
+        <p className="truncate text-xs text-muted-foreground">{businessLabel}</p>
+      </div>
+    </div>
+  );
+}
+
+function TrialFooter({
+  tenant,
+  locale,
+  t,
+}: {
+  tenant: ShellTenant;
+  locale: Locale;
+  t: Dictionary;
+}) {
+  if (tenant.trialDaysLeft === null) {
+    return (
+      <div className="border-t border-border p-3">
+        <p className="text-xs text-muted-foreground">
+          {t.settings.currentPlan}:{' '}
+          <span className="font-medium text-foreground">{tenant.planName ?? '—'}</span>
+        </p>
+      </div>
+    );
+  }
+
+  const expired = tenant.trialDaysLeft <= 0;
+  const days = new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US').format(
+    tenant.trialDaysLeft,
+  );
+
+  return (
+    <div className="border-t border-border p-3">
+      <div
+        className={cn(
+          'rounded-lg border p-3',
+          expired
+            ? 'border-danger-border bg-danger-soft'
+            : 'border-ok-border bg-ok-soft',
+        )}
+      >
+        <p
+          className={cn(
+            'text-xs font-semibold',
+            expired ? 'text-danger-fg' : 'text-ok-fg',
+          )}
+        >
+          {expired ? t.settings.trialExpired : `${days} ${t.settings.trialDaysLeft}`}
+        </p>
+        <Link
+          href="/settings/billing"
+          className="mt-1 inline-block text-xs font-medium text-primary underline-offset-2 hover:underline"
+        >
+          {t.nav.billing}
+        </Link>
+      </div>
+    </div>
+  );
+}

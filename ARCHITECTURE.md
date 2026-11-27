@@ -1,0 +1,388 @@
+# InvoSmart — Architecture
+
+How the system is put together, and why. Read [README.md](README.md) first for setup and
+project status.
+
+---
+
+## 1. Guiding principle: the database is the application
+
+Business rules that must hold regardless of which client wrote the row live in PostgreSQL, not
+in TypeScript. A POS terminal, a future mobile app, a careless script and a support engineer
+poking at the SQL editor are all subject to the same constraints.
+
+Concretely, these are enforced in the database and cannot be bypassed from the client:
+
+| Rule | Mechanism |
+|---|---|
+| Tenant isolation | RLS on every table, `FORCE`d, predicate `app.can_access_tenant(tenant_id)` |
+| `tenant_id` is never client-supplied | `app.stamp_tenant_id()` BEFORE INSERT trigger |
+| Expired stock cannot be sold | `app.sale_item_apply_stock()` raises `EXPIRED_STOCK` |
+| FEFO order (pharmacies) | same trigger raises `FEFO_VIOLATION` |
+| Cannot oversell | same trigger raises `INSUFFICIENT_STOCK` |
+| Credit limits | `app.sale_sync_baki()` raises `CREDIT_LIMIT_EXCEEDED` |
+| A dish needs its ingredients | `app.resto_item_guard()` raises `OUT_OF_STOCK_DISH` |
+| Baki balance is derived, never written | `app.baki_apply_transaction()` is the only writer |
+| Paid add-on gate | `baki_reminders_insert` policy + `tenant_has_feature()` |
+| No self-promotion to admin | `app.profiles_guard_privileges()` trigger |
+| No self-granted paid plan | `app.tenants_guard_billing()` trigger |
+
+The UI mirrors these rules for a good experience (disabled buttons, amber warnings), but the UI
+is never the enforcement point.
+
+---
+
+## 2. Multi-tenancy
+
+### Identity → tenant
+
+```
+auth.users (Supabase Auth)
+    └── public.profiles (1:1)   role, locale, tenant_id
+            └── public.tenants  business_type, plan, trial, settings
+```
+
+`profiles.tenant_id` is the single source of tenancy. Four `SECURITY DEFINER` helpers in the
+`app` schema read it and back every policy:
+
+```sql
+app.current_tenant_id()        -- tenant of auth.uid(), NULL for super_admin
+app.is_super_admin()           -- the platform bypass
+app.can_access_tenant(uuid)    -- read predicate
+app.can_write_tenant(uuid)     -- write predicate
+```
+
+They are `SECURITY DEFINER` with `SET search_path = ''` for two reasons: they must read
+`profiles` without triggering `profiles`' own RLS (which would recurse forever), and a
+caller-controlled `search_path` must not be able to redirect them.
+
+### Why `FORCE ROW LEVEL SECURITY`
+
+Plain RLS exempts the table owner. With `FORCE`, even a careless `SECURITY DEFINER` function
+owned by `postgres` is still subject to policy — except that `postgres` and `service_role` carry
+`BYPASSRLS`, which is exactly the intended escape hatch for the Super Admin paths.
+
+### Three ways in, three levels of trust
+
+| Client | Key | RLS | Used by |
+|---|---|---|---|
+| `lib/supabase/client.ts` | anon | enforced | browser components |
+| `lib/supabase/server.ts` → `createClient()` | anon + user cookie | enforced | server components, most routes |
+| `lib/supabase/server.ts` → `createAdminClient()` | service_role | **bypassed** | Super Admin + Test Panel only |
+
+Every caller of `createAdminClient()` goes through `requireSuperAdmin()` or `checkSuperAdmin()`
+**first**, which verifies the caller's own session against the database. That ordering — verify,
+then escalate — is the security property; the service key itself is only ever read server-side.
+
+### The onboarding exception
+
+A new signup has `tenant_id = NULL` until they create their shop. The privilege guard allows
+exactly one tenant_id transition and nothing else:
+
+- current tenant is NULL (no hopping between shops), **and**
+- they are editing their own row, **and**
+- they are the registered `owner_user_id` of the target tenant.
+
+---
+
+## 3. Inventory model
+
+### Batches are the unit of truth
+
+Stock lives in `stock_batches`, not as a quantity column on `products`. Everything else —
+expiry, FEFO, valuation, the shelf a POS search shows — follows from that.
+
+```
+products ──< stock_batches >── locations (warehouse → store → rack)
+                  │
+                  └──< stock_movements   (append-only audit)
+```
+
+`stock_movements` is the ledger: `sum(qty_delta) == stock_batches.qty_available` at all times.
+This invariant is verified (see README → Verification).
+
+### FEFO
+
+`public.fefo_allocate(product, qty, tenant)` returns batches earliest-expiry-first, skipping
+expired ones entirely. It is used in three places:
+
+1. the POS trigger, to auto-pick a batch when the client did not name one;
+2. the strict-FEFO check, to confirm the named batch *is* the earliest;
+3. recipe consumption, so a restaurant also burns its oldest stock first.
+
+A batch with no expiry date sorts last, then oldest-received-first.
+
+### The 3-tier location tree
+
+`locations` is self-referencing with a `kind` of `warehouse | store | rack`. A trigger enforces
+the nesting (rack inside store inside warehouse) and maintains a denormalised `full_path`
+(`"Main Godown / Front Shop / Rack A"`) so POS results can show the pick location without a
+recursive query on every keystroke.
+
+---
+
+## 4. The Baki Tally Khata
+
+The flagship module, and the one with the subtlest invariants.
+
+### Append-only ledger, derived balance
+
+```
+baki_transactions   amount > 0 increases the debt   (credit_sale, opening, adjustment)
+                    amount < 0 decreases it         (payment/Joma, write_off, sale_return)
+        │
+        └── trigger app.baki_apply_transaction()
+                 ├── locks the customer row (concurrent payments cannot interleave)
+                 ├── computes balance_after
+                 └── writes customers.baki_balance
+```
+
+The application never writes `baki_balance`. `public.baki_recalculate(customer)` can replay the
+whole ledger to repair it, and the Test Panel exposes that.
+
+### Why the sale→Baki trigger fires on UPDATE, not just INSERT
+
+A POS client inserts the sale header first and its lines second. At INSERT time `total` is still
+0, so the due is unknowable — an INSERT-only trigger silently posts nothing. This was a real bug
+caught in verification.
+
+`app.sale_sync_baki()` therefore fires on `INSERT OR UPDATE OF total, paid_amount, status` and is
+**idempotent**: it reconciles the single `credit_sale` row to the sale's current due rather than
+appending one row per line. One sale, one ledger entry, correct amount, regardless of the order
+the client writes things in.
+
+### Ageing that reconciles
+
+`v_baki_aging` retires payments against the **oldest** dues first (FIFO) and buckets only the
+unpaid remainder of each due. Ageing the gross dues instead — the obvious implementation — over-
+reports every customer who has ever part-paid, and the buckets stop summing to the balance.
+
+```sql
+unpaid_portion = clamp(cumulative_due_up_to_here - total_paid, 0, this_due)
+```
+
+---
+
+## 5. Sales are transactional
+
+`public.create_sale(jsonb)` writes the header and every line inside one function call, therefore
+one transaction. Any guard that fires — expired batch, FEFO violation, insufficient stock, credit
+limit — rolls back the **entire** sale.
+
+Without this, a mid-cart failure would leave a half-written sale that had already deducted stock
+for the lines that happened to succeed.
+
+```
+create_sale(payload)
+  ├── INSERT sales            → trigger allocates invoice_no
+  ├── INSERT sale_items × N   → trigger: FEFO pick, guards, decrement, movement row
+  │       └── trigger sale_recalc_totals  → UPDATE sales.total, cogs
+  │               └── trigger sale_sync_baki → reconcile the Baki row
+  └── RETURN the full receipt as jsonb
+```
+
+Sibling RPCs follow the same pattern: `record_baki_payment`, `bill_restaurant_order`,
+`void_sale`, `commit_purchase_invoice`.
+
+---
+
+## 6. AI/OCR stock-in
+
+```
+upload → Supabase Storage (invoices/<tenant_id>/<uuid>.jpg)
+   │
+   ├── ocr_documents row (status: processing)
+   │
+   ├── lib/ocr → vision model (structured output) OR offline fixture
+   │
+   ├── vendor matched or created
+   ├── MR/SR order number matched against vendor_orders
+   ├── each line fuzzy-matched to a catalogue product
+   │
+   └── purchase_invoices (status: DRAFT) + items carrying `missing_fields[]`
+                │
+                │   ← the user fills the amber cells in the review grid
+                ▼
+        commit_purchase_invoice(invoice, lines)
+                └── post_purchase_invoice() → stock_batches + movements
+```
+
+Two deliberate choices:
+
+**The model is told to return `null`, not to guess.** A hallucinated expiry date on a medicine is
+materially worse than a blank one. Every null becomes an amber cell. `sell_price` and
+`location_id` are *always* marked missing, because an invoice states what the shop paid — never
+what it will charge or which shelf the stock goes on.
+
+**Nothing touches stock until the user commits.** Parsing produces a draft. That separation is
+what makes an imperfect OCR pass safe to run.
+
+With no API key the provider falls back to a deterministic fixture so the whole flow is
+demonstrable offline. The UI labels it as a fixture wherever it appears — it never pretends to
+have read the user's file.
+
+---
+
+## 7. Restaurant: inventory-linked ordering
+
+```
+products (product_kind = 'menu_item')
+    └── recipes
+            └── recipe_ingredients ──> products (product_kind = 'raw_material')
+```
+
+`public.menu_item_max_servings(dish)` takes the tightest non-optional ingredient constraint. It
+drives three things from one definition:
+
+- `v_menu_availability.is_orderable` — the dish greys out in POS and the KOT screen;
+- `app.resto_item_guard()` — the database refuses the order line anyway;
+- `limiting_ingredient` — the UI can say *why* ("short on Beef").
+
+Ingredients are consumed when an item is marked **served**, not when it is ordered, and
+`consumed_at` makes that idempotent so a double status change cannot double-deduct.
+
+---
+
+## 8. Plans, add-ons and feature flags
+
+Effective features are computed in SQL by `public.tenant_features()`:
+
+```
+1. the tenant's plan features
+2. + every CORE feature, if inside the free trial
+3. + features of ACTIVE add-ons
+4. ± per-tenant overrides from tenant_feature_flags   (Super Admin, wins outright)
+```
+
+Step 2 explicitly **excludes** anything listed in an active add-on's features. The Max plan lists
+`baki_notifications`, so without that exclusion the free trial would hand out the paid add-on —
+which it did, until verification caught it.
+
+The paid gate is enforced three times over, independently:
+
+1. `tenant_features()` never grants it by trial;
+2. the `baki_reminders_insert` RLS policy rejects a non-preview status without the feature;
+3. `/api/notifications/baki` re-checks before dispatch.
+
+Preview always works for everyone. A shop owner can see exactly what their customer would
+receive before deciding to pay.
+
+---
+
+## 9. Internationalisation
+
+Not a routing concern — there is no `/en/...` prefix. The locale is a cookie plus a column on
+`profiles`, so a user's language follows them across devices and the URL stays stable.
+
+```
+lib/i18n/dictionaries.ts   en (source of truth, `as const`) + bn
+lib/i18n/index.ts          server: cookie → locale → dictionary
+lib/i18n/provider.tsx      client context: t, locale, n(), money(), pick()
+```
+
+`Dictionary` is `Widen<typeof en>`, which strips the literal types `as const` produces. The key
+*structure* stays enforced — a missing or misspelled Bangla key is a compile error — while any
+translated string is accepted. Without the widen, `bn` would have to equal the English text.
+
+Numbers and dates render through `Intl` with `bn-BD`, so Bangla users see Bangla digits
+(৳১,২৫০) throughout, including on receipts.
+
+---
+
+## 10. Reporting
+
+Eleven views do the aggregation in SQL. **Every one is declared
+`WITH (security_invoker = true)`** — without it a view runs with its owner's privileges and
+cheerfully leaks across tenants. This is the single most dangerous line to forget in a
+multi-tenant Postgres schema, and the Test Panel's RLS probe checks it.
+
+| View | Answers |
+|---|---|
+| `v_product_stock` | live stock, value, nearest expiry, FEFO pick location |
+| `v_expiry_watch` | expiry buckets + colour codes (90/60/30/expired) |
+| `v_reorder_list` | the auto-built To-Buy list |
+| `v_dead_stock` | unsold ≥90 days **and** held ≥90 days |
+| `v_baki_aging` | FIFO-correct receivables ageing |
+| `v_baki_collection_daily` | daily Joma vs new credit |
+| `v_sales_daily` / `v_pnl_monthly` | revenue, COGS, gross profit, margin |
+| `v_top_products` / `v_purchase_summary` | best sellers, vendor spend |
+| `v_menu_availability` | dish orderability + bottleneck ingredient |
+
+`dashboard_summary()` rolls the headline numbers into one jsonb round-trip, so the dashboard
+makes a single RPC rather than a dozen queries.
+
+Cross-tenant aggregates (`platform_metrics`, `platform_tenants`, `rls_isolation_report`) are
+`SECURITY DEFINER` with an explicit `is_super_admin()` guard as their first statement.
+
+---
+
+## 11. Request lifecycle
+
+```
+Request
+  └── middleware.ts → updateSession()
+        ├── refreshes the Supabase session (getUser, not getSession — it revalidates the JWT)
+        └── coarse gate: signed in or not
+  └── Server Component
+        └── requireTenant() / requireSuperAdmin()   ← the real authorisation
+              └── Supabase query under RLS           ← the real enforcement
+```
+
+Middleware decides only "signed in or not". Role and tenant checks happen in the page and,
+decisively, in the database. Middleware alone is never an authorisation boundary — it runs before
+the request reaches the code that knows what the data is.
+
+---
+
+## 12. Type safety
+
+```
+supabase/migrations/*.sql
+        │  npx supabase gen types typescript
+        ▼
+lib/types/supabase.ts     GENERATED — never hand-edited
+        │
+        ▼
+lib/types/database.ts     hand-written aliases (Product, Sale, VBakiAging…)
+                          + the jsonb RPC shapes the generator can only see as `Json`
+```
+
+Regenerate after every migration. Hand-maintaining the generated file drifts from reality, and
+a drifted type is worse than no type.
+
+---
+
+## 13. Decisions worth knowing
+
+**Hand-written UI primitives instead of the shadcn CLI.** Same API and conventions, but no
+interactive codegen step, so the build is reproducible offline.
+
+**Tailwind v3, not v4.** The CSS-first v4 config is still settling; v3 with a classic
+`tailwind.config.ts` is the better-trodden path for a design system with semantic domain colours.
+
+**Ledger tables are append-only for tenants.** `sales`, `sale_items`, `baki_transactions` and
+`stock_movements` have no tenant DELETE policy. Corrections happen through void and adjustment
+rows, so a Baki dispute can always be reconstructed.
+
+**Audit logging never fails an action.** `audit()` swallows its own errors — a logging problem
+must not block a shopkeeper mid-sale.
+
+**Secrets live in `platform_settings`, not only in env.** SMS, WhatsApp and SMTP credentials are
+rotatable by the Super Admin at runtime without a redeploy. They are super-admin-only by RLS, and
+the audit log records *which key* changed, never the value.
+
+---
+
+## 14. Known gaps
+
+- **No automated test suite.** Verification was done by direct SQL against a live database
+  (README → Verification). That found four real bugs, but it is not a regression suite.
+- **No billing integration.** Plans and add-ons are modelled, priced and gated; payment capture
+  (bKash/Nagad) is not implemented. Activation is a Super Admin action.
+- **Notification dispatch is modelled, not wired.** Templates render, the paid gate is enforced
+  end to end, reminders are recorded with status `queued` — the actual gateway POST is the
+  remaining piece.
+- **P&L omits operating expenses.** There is no expense ledger, so net profit equals gross profit
+  less discounts. The UI states this rather than implying otherwise.
+- **Offline PWA is partial.** The manifest and icons ship; there is no service worker, so the app
+  is installable but not offline-capable.

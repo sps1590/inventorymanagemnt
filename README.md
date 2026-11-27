@@ -1,0 +1,268 @@
+# InvoSmart
+
+**Multi-tenant SaaS Smart Inventory, POS & Digital Baki (Credit Tally Khata) Management System**
+for grocery stores (*mudikhana*), small pharmacies and small restaurants.
+
+Next.js 15 (App Router, TypeScript) · Supabase (PostgreSQL + Auth + Storage) · Tailwind CSS ·
+shadcn-style UI · Recharts · bilingual English / বাংলা.
+
+---
+
+## Build status
+
+The application is **complete and building clean** — 34 routes, 0 TypeScript errors, 0 lint
+warnings, and a verified database layer.
+
+What remains is deployment, which needs credentials: no Supabase project has been provisioned,
+nothing is pushed to GitHub, and nothing is deployed to Vercel. See
+[Deployment](#deployment) for exactly what is needed.
+
+---
+
+## What makes this different
+
+| | |
+|---|---|
+| **Digital Baki Tally Khata** | An append-only credit ledger that replaces the paper notebook. Credit sales, partial payments (*Joma*), running balance per customer, FIFO-correct ageing buckets, printable statements. |
+| **AI/OCR invoice scanning** | Photograph a printed *or handwritten* supplier invoice; the vision model extracts products, pack sizes, batch numbers and expiry dates. Anything it could not read is highlighted **amber** in a review grid, so the shopkeeper only fills the blanks. |
+| **FEFO expiry control** | First-Expired-First-Out batch allocation enforced in the database. Expired stock cannot be sold. Pharmacies can require strict FEFO, which refuses a sale from any batch other than the earliest-expiring one. |
+| **3-tier storage** | Warehouse/Godown → Store/Room → Rack/Shelf/Bin, with the exact pick location shown right in POS search results. |
+| **Inventory-linked ordering** | Restaurant dishes map to raw materials through recipes; a dish switches itself off the moment an ingredient runs out, so staff cannot take an order that cannot be fulfilled. |
+| **Real multi-tenancy** | PostgreSQL Row-Level Security on every table, forced, with a `super_admin` bypass. Verified by direct testing (see [Verification](#verification)). |
+
+---
+
+## Quick start
+
+```powershell
+npm install
+```
+
+Create a Supabase project, then copy the example environment file and fill it in:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Required values (Supabase Dashboard → Project Settings → API):
+
+| Variable | Where it comes from |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` / publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | `service_role` key — **server-only**, bypasses RLS |
+
+Apply the schema and seed data:
+
+```powershell
+npx supabase link --project-ref YOUR-PROJECT-REF
+```
+
+```powershell
+npx supabase db push
+```
+
+Run it:
+
+```powershell
+npm run dev
+```
+
+### Seeded accounts
+
+Migration `20260101000009_seed.sql` creates one platform administrator and three demo shops.
+**These are throwaway credentials for a system with no real users yet — change the Super Admin
+password immediately after the first sign-in.**
+
+| Account | Email | Password | What it demonstrates |
+|---|---|---|---|
+| Super Admin | `superadmin@invosmart.app` | `SuperAdmin#2026` | Plans, add-on pricing, feature flags, gateways, QA panel |
+| Demo Pharmacy | `demo.pharmacy@invosmart.app` | `DemoPharma#2026` | Strict FEFO, batch/expiry, an **expired** batch and short-dated stock |
+| Demo Grocery | `demo.grocery@invosmart.app` | `DemoGrocer#2026` | Multi-unit stock, a busy Baki Khata with dues across every ageing bucket |
+| Demo Restaurant | `demo.restaurant@invosmart.app` | `DemoResto#2026` | Menu→inventory recipes; Beef Curry is deliberately unorderable |
+
+The spec asked for two demo accounts; three are seeded so all three business modes can be
+exercised. They are also listed in the `demo_accounts` table and surfaced in the Super Admin
+and Test Panel UIs, as required.
+
+### AI/OCR
+
+Out of the box `OCR_PROVIDER=mock` uses a built-in offline fixture, so the whole
+scan → review → commit flow is demonstrable **with no API key**. The UI says so plainly
+wherever the fixture is used. For real scanning:
+
+```ini
+OCR_PROVIDER=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+ANTHROPIC_MODEL=claude-opus-5-5
+```
+
+The extraction prompt instructs the model to return `null` rather than guess — a hallucinated
+expiry date on a medicine is far worse than a blank one, and a blank simply becomes an amber
+cell for the user to fill.
+
+---
+
+## Pricing model
+
+The core SaaS is **free**, with a 30-day full-feature trial (`free_trial`, the only plan with
+`is_public = true`). Four paid plans — Starter ৳500, Pro ৳1,000, Restaurant/Multi-Branch ৳1,500,
+Max ৳2,500 — are fully configured but **hidden** (`is_public = false`) until the Super Admin
+reveals them.
+
+**Automated Baki Notifications (SMS / WhatsApp / Email) is a paid add-on at ৳300/month from day
+one**, editable by the Super Admin. The free trial deliberately does **not** unlock it. That gate
+is enforced in three independent places:
+
+1. `public.tenant_features()` excludes every add-on feature from the trial grant;
+2. the RLS policy `baki_reminders_insert` permits a non-preview status only when
+   `tenant_has_feature('baki_notifications')`;
+3. the `/api/notifications/baki` route re-checks before dispatching.
+
+Previewing a reminder always works for everyone — an owner can see exactly what a customer would
+receive before paying for it.
+
+---
+
+## Verification
+
+The schema was applied to a real PostgreSQL instance and exercised directly. Findings were fixed
+and re-verified from a clean `db reset`:
+
+| Check | Result |
+|---|---|
+| 10 migrations apply from scratch | pass |
+| Stock movement ledger reconciles to `qty_available` | 0 discrepancies |
+| `customers.baki_balance` equals its ledger sum | reconciles for every customer |
+| Ageing buckets sum to `total_due` | reconciles for every customer |
+| Selling an expired batch | refused — `EXPIRED_STOCK` |
+| Selling out of FEFO order (strict mode) | refused — `FEFO_VIOLATION` |
+| Overselling | refused — `INSUFFICIENT_STOCK` |
+| Credit past a customer's limit | refused — `CREDIT_LIMIT_EXCEEDED` |
+| Ordering a dish with no ingredients | refused — `OUT_OF_STOCK_DISH` |
+| Cross-tenant read | 0 rows visible |
+| Cross-tenant write | refused — `Cross-tenant write rejected` |
+| Tenant self-promoting to `super_admin` | refused |
+| Tenant granting itself a paid plan | refused |
+| Queuing a paid notification without the add-on | refused by RLS; preview allowed |
+| Every public table RLS-enabled, forced and policed | pass |
+| Every reporting view uses `security_invoker` | pass |
+
+Four real defects were found and fixed this way, including one spec violation (the free trial was
+granting the paid notification add-on) and a Baki ledger bug where credit sales were never posted
+because the trigger ran before the sale total existed.
+
+---
+
+## What is done / what is left
+
+### Complete
+
+- **Database** — 10 migrations: tenancy, catalog/inventory, vendors and purchasing, sales +
+  Baki, restaurant, business-logic triggers, RLS, reporting views, seed data, transactional
+  POS/stock RPCs. Verified against a live PostgreSQL instance (table above).
+- **Library layer** — Supabase clients (browser / server / service-role), session and
+  authorisation helpers, full EN/BN dictionaries, feature-flag registry, OCR engine with
+  Anthropic vision + offline-fixture providers.
+- **All 34 routes**:
+
+  | Area | Routes |
+  |---|---|
+  | Public | `/` landing with live pricing, `/login`, `/register` (with the add-on pricing gate) |
+  | Onboarding | `/onboarding` two-step wizard |
+  | Core | `/dashboard`, `/pos`, `/baki`, `/baki/[customerId]`, `/customers` |
+  | Inventory | `/inventory/products`, `/batches`, `/locations`, `/alerts`, `/reorder` |
+  | Stock-in | `/stock-in` (OCR upload, gap-filling review grid, manual entry) |
+  | Vendors | `/vendors`, `/vendors/orders` (MR/SR order log) |
+  | Restaurant | `/restaurant/menu`, `/orders` (KOT board), `/recipes` |
+  | Reports | `/reports` — sales, P&L, Baki collection, purchases, inventory valuation |
+  | Settings | `/settings`, `/settings/billing` |
+  | Platform | `/super-admin`, `/test-panel` |
+  | API | onboarding, locale, OCR scan, Baki notifications, super-admin, demo-login, test-panel |
+
+- **Quality gates** — `npm run build` exits 0; `tsc --noEmit` reports 0 errors; `eslint .`
+  reports 0 problems.
+
+### Not done
+
+1. **Deployment.** No Supabase project, no GitHub push, no Vercel deploy — all blocked on
+   credentials (see below).
+2. **No automated test suite.** Verification was direct SQL against a live database, which found
+   four real bugs, but it is not a regression suite.
+3. **Notification dispatch** is modelled and gated end to end; the actual SMS/WhatsApp/SMTP
+   gateway call is the remaining piece. Reminders record as `queued`.
+4. **No payment capture.** Plans and add-ons are priced and gated; bKash/Nagad integration is
+   not implemented, so activation is a Super Admin action.
+5. **PWA is installable but not offline** — manifest and icons ship, no service worker.
+
+---
+
+## Deployment
+
+Three things are needed, none of which were available during the build:
+
+| Target | What is needed |
+|---|---|
+| **Supabase** | A project, then `npx supabase link --project-ref <ref>` and `npx supabase db push`. Needs a personal access token or an existing CLI login. |
+| **GitHub** | Push access to the target repository — a PAT, or `gh auth login`. |
+| **Vercel** | A Vercel token or CLI login, plus the three Supabase env vars set on the project. |
+
+Note on the Vercel target: a project named `farm-manager` already exists in that account.
+Deploying an inventory system into it is probably not intended — confirm the target project
+before linking.
+
+---
+
+## Project layout
+
+```
+app/
+  (auth)/          login, register
+  (app)/           authenticated shell: dashboard, pos, baki, inventory,
+                   stock-in, vendors, customers
+  api/             onboarding, preferences, ocr, notifications
+  onboarding/      post-signup shop setup wizard
+components/
+  ui/              design-system primitives
+  app/             shell, nav, shared presentational pieces
+  pos/ baki/ stock-in/
+lib/
+  supabase/        browser, server and service-role clients
+  auth/            session, role and audit helpers
+  i18n/            EN + BN dictionaries, provider, server helpers
+  ocr/             schema, prompt, Anthropic + offline providers
+  features/        feature-flag registry
+  types/           generated Supabase types + domain aliases
+supabase/
+  migrations/      the full schema, in order
+```
+
+---
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run db:push` | Apply migrations to the linked Supabase project |
+| `npm run db:types` | Regenerate `lib/types/supabase.ts` from the schema |
+
+**Regenerate the types after every migration** — `lib/types/supabase.ts` is generated and must not
+be hand-edited; `lib/types/database.ts` is the hand-written alias layer on top of it.
+
+---
+
+## Security notes
+
+- `SUPABASE_SERVICE_ROLE_KEY` bypasses RLS. It is used only by the Super Admin and Test Panel
+  paths, always behind an independent `requireSuperAdmin()` identity check, and never imported
+  into a client component.
+- Tenant isolation is enforced by the database, not the application. `tenant_id` is never trusted
+  from the client: a trigger stamps it from the JWT and rejects mismatches, and the RLS
+  `WITH CHECK` clause is a second, independent gate.
+- Ledger tables (`sales`, `sale_items`, `baki_transactions`, `stock_movements`) are append-only for
+  tenants. Corrections happen through void/adjustment rows so the Baki Khata stays auditable.
+- The seeded demo passwords are published in this README on purpose — they belong to throwaway
+  demo shops. Rotate the Super Admin password before exposing the deployment to anyone.

@@ -199,24 +199,45 @@ because the trigger ran before the sale total existed.
 
 ## Deployment
 
-Three things are needed, none of which were available during the build:
+**Status: Supabase live, Vercel build pending.**
 
-| Target | What is needed |
+| Target | State |
 |---|---|
-| **Supabase** | A project, then `npx supabase link --project-ref <ref>` and `npx supabase db push`. Needs a personal access token or an existing CLI login. |
-| **GitHub** | Push access to the target repository — a PAT, or `gh auth login`. |
-| **Vercel** | A Vercel token or CLI login, plus the three Supabase env vars set on the project. |
+| **Supabase** | Live — project `rosltxdfnigtilhhroiq` (`Inventory-Management`, LightHouse org, Singapore). All 13 migrations applied, seed data verified, all four accounts sign in, RLS confirmed with real JWTs. |
+| **GitHub** | Pushed — `sps1590/inventorymanagemnt`, branch `main`. |
+| **Vercel** | Project `invosmart` created under `sps-a983` and linked to the repo. All 9 environment variables set for Production and Preview. First build triggered by this commit. |
 
-**Step-by-step commands: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).** None of it needs Docker.
+Step-by-step commands, including how to reproduce this from scratch:
+**[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. None of it needs Docker.
 
-Two things to decide before pushing:
+### Connecting to this project
 
-1. **The target repository is public.** The seed migration contains the Super Admin password in
-   plain text. Either make the repository private, or rotate that password immediately after
-   deploying (SQL in the runbook, step 5). The demo shop accounts are throwaway and fine either
-   way.
-2. **The Vercel target.** The URL in the brief points at a project called `farm-manager`, which
-   is a different application. Create a new Vercel project rather than linking to it.
+Migrations are pushed over the **session pooler**, not the direct connection:
+
+```powershell
+npx supabase db push --remote="$env:SUPABASE_DB_URL"
+```
+
+The direct host `db.<ref>.supabase.co` is IPv6-only on the free tier. On an
+IPv4-only network it hangs and times out, which is why `.env.local` holds the
+`aws-1-ap-southeast-1.pooler.supabase.com` string instead.
+
+### Outstanding
+
+1. **Rotate the Super Admin password.** The repository is public and the seed
+   contains `SuperAdmin#2026` in plain text, permanently in git history. Anyone
+   who finds the deployed URL can sign in as the platform administrator and read
+   every tenant's sales, Baki ledgers and gateway credentials. SQL in
+   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) step 5. **Do this before sharing the
+   URL.**
+2. **Mark `SUPABASE_SERVICE_ROLE_KEY` as Secret in Vercel.** It is currently
+   stored as a Config variable, which members with project access can read.
+   Vercel flags this as "Needs Attention".
+3. **Set `NEXT_PUBLIC_SITE_URL`** to the production URL once the domain is known,
+   and add `<domain>/auth/callback` to Supabase → Authentication → URL
+   Configuration, or email confirmation links will break.
+4. **Turn on email confirmation** for production (Supabase → Authentication →
+   Providers → Email). It is off for local convenience.
 
 ---
 

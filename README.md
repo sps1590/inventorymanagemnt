@@ -207,9 +207,16 @@ Three things are needed, none of which were available during the build:
 | **GitHub** | Push access to the target repository — a PAT, or `gh auth login`. |
 | **Vercel** | A Vercel token or CLI login, plus the three Supabase env vars set on the project. |
 
-Note on the Vercel target: a project named `farm-manager` already exists in that account.
-Deploying an inventory system into it is probably not intended — confirm the target project
-before linking.
+**Step-by-step commands: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).** None of it needs Docker.
+
+Two things to decide before pushing:
+
+1. **The target repository is public.** The seed migration contains the Super Admin password in
+   plain text. Either make the repository private, or rotate that password immediately after
+   deploying (SQL in the runbook, step 5). The demo shop accounts are throwaway and fine either
+   way.
+2. **The Vercel target.** The URL in the brief points at a project called `farm-manager`, which
+   is a different application. Create a new Vercel project rather than linking to it.
 
 ---
 

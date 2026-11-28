@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, MapPin, Package, Plus, Search } from 'lucide-react';
+import { Download, MapPin, Package, Pencil, Plus, Search } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/toast';
@@ -39,6 +39,7 @@ import type {
   BusinessType,
   Category,
   LocationRow,
+  Product,
   Unit,
   VProductStock,
 } from '@/lib/types/database';
@@ -66,6 +67,27 @@ export function ProductsView({
   const [query, setQuery] = React.useState('');
   const [status, setStatus] = React.useState<StatusFilter>('all');
   const [addOpen, setAddOpen] = React.useState(false);
+  // The stock table renders a VIEW, which has no editable columns. Clicking
+  // edit fetches the underlying product row so the dialog has real values to
+  // start from rather than the view's derived ones.
+  const [editProduct, setEditProduct] = React.useState<Product | null>(null);
+  const [loadingEdit, setLoadingEdit] = React.useState<string | null>(null);
+
+  async function openEdit(productId: string) {
+    setLoadingEdit(productId);
+    const { data, error } = await createClient()
+      .from('products')
+      .select('*')
+      .eq('id', productId)
+      .maybeSingle();
+    setLoadingEdit(null);
+
+    if (error || !data) {
+      toast.error(t.errors.generic, error?.message);
+      return;
+    }
+    setEditProduct(data as Product);
+  }
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -279,6 +301,17 @@ export function ProductsView({
                         {t.inventory.stockStatus[r.stock_status as 'ok' | 'low' | 'out_of_stock']}
                       </Badge>
                     </TableCell>
+                    <TableCell className="text-end">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={loadingEdit === r.product_id}
+                        onClick={() => openEdit(r.product_id as string)}
+                      >
+                        <Pencil className="size-4" />
+                        <span className="sr-only">{t.common.edit}</span>
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -288,14 +321,23 @@ export function ProductsView({
       </Card>
 
       <AddProductDialog
-        open={addOpen}
-        onOpenChange={setAddOpen}
+        key={editProduct?.id ?? 'new'}
+        product={editProduct}
+        open={addOpen || editProduct !== null}
+        onOpenChange={(o) => {
+          if (!o) {
+            setAddOpen(false);
+            setEditProduct(null);
+          }
+        }}
         businessType={businessType}
         categories={categories}
         locations={locations}
         units={units}
         onCreated={() => {
-          toast.success(t.common.save);
+          toast.success(editProduct ? t.common.updated : t.common.created);
+          setAddOpen(false);
+          setEditProduct(null);
           router.refresh();
         }}
       />
@@ -304,6 +346,7 @@ export function ProductsView({
 }
 
 function AddProductDialog({
+  product,
   open,
   onOpenChange,
   businessType,
@@ -312,6 +355,7 @@ function AddProductDialog({
   units,
   onCreated,
 }: {
+  product: Product | null;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   businessType: BusinessType;
@@ -323,27 +367,36 @@ function AddProductDialog({
   const { t, locale } = useI18n();
   const toast = useToast();
   const isPharmacy = businessType === 'pharmacy';
+  const isEdit = product !== null;
 
-  const [name, setName] = React.useState('');
-  const [nameBn, setNameBn] = React.useState('');
-  const [generic, setGeneric] = React.useState('');
-  const [brand, setBrand] = React.useState('');
-  const [sku, setSku] = React.useState('');
-  const [barcode, setBarcode] = React.useState('');
-  const [categoryId, setCategoryId] = React.useState<string>('');
-  const [unit, setUnit] = React.useState('pcs');
-  const [packSize, setPackSize] = React.useState('');
-  const [cost, setCost] = React.useState('');
-  const [price, setPrice] = React.useState('');
-  const [reorder, setReorder] = React.useState('');
-  const [locationId, setLocationId] = React.useState<string>('');
-  const [batchTracked, setBatchTracked] = React.useState(isPharmacy);
-  const [expiryTracked, setExpiryTracked] = React.useState(isPharmacy);
-  const [rx, setRx] = React.useState(false);
+  const num = (v: number | null | undefined) => (Number(v) > 0 ? String(v) : '');
+
+  const [name, setName] = React.useState(product?.name ?? '');
+  const [nameBn, setNameBn] = React.useState(product?.name_bn ?? '');
+  const [generic, setGeneric] = React.useState(product?.generic_name ?? '');
+  const [brand, setBrand] = React.useState(product?.brand ?? '');
+  const [sku, setSku] = React.useState(product?.sku ?? '');
+  const [barcode, setBarcode] = React.useState(product?.barcode ?? '');
+  const [categoryId, setCategoryId] = React.useState<string>(product?.category_id ?? '');
+  const [unit, setUnit] = React.useState(product?.unit_code ?? 'pcs');
+  const [packSize, setPackSize] = React.useState(product?.pack_size ?? '');
+  const [cost, setCost] = React.useState(num(product?.default_cost_price));
+  const [price, setPrice] = React.useState(num(product?.default_sell_price));
+  const [reorder, setReorder] = React.useState(num(product?.reorder_level));
+  const [locationId, setLocationId] = React.useState<string>(product?.default_location_id ?? '');
+  const [batchTracked, setBatchTracked] = React.useState(
+    product?.is_batch_tracked ?? isPharmacy,
+  );
+  const [expiryTracked, setExpiryTracked] = React.useState(
+    product?.is_expiry_tracked ?? isPharmacy,
+  );
+  const [rx, setRx] = React.useState(product?.requires_prescription ?? false);
   const [saving, setSaving] = React.useState(false);
 
   React.useEffect(() => {
-    if (name && !sku) setSku(suggestSku(name));
+    // Only suggest an SKU while creating. Rewriting an existing product's SKU
+    // because someone fixed a typo in its name would orphan printed labels.
+    if (!isEdit && name && !sku) setSku(suggestSku(name));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
 
@@ -351,28 +404,31 @@ function AddProductDialog({
     if (name.trim().length < 2) return;
     setSaving(true);
 
-    const { error } = await createClient()
-      .from('products')
-      .insert({
-        sku: sku.trim() || suggestSku(name),
-        barcode: barcode.trim() || null,
-        name: name.trim(),
-        name_bn: nameBn.trim() || null,
-        generic_name: generic.trim() || null,
-        brand: brand.trim() || null,
-        category_id: categoryId || null,
-        unit_code: unit,
-        pack_size: packSize.trim() || null,
-        default_cost_price: Number(cost) || 0,
-        default_sell_price: Number(price) || 0,
-        reorder_level: Number(reorder) || 0,
-        reorder_qty: (Number(reorder) || 0) * 2,
-        default_location_id: locationId || null,
-        is_batch_tracked: batchTracked,
-        is_expiry_tracked: expiryTracked,
-        requires_prescription: rx,
-        product_kind: businessType === 'restaurant' ? 'raw_material' : 'goods',
-      } as never);
+    const supabase = createClient();
+    const payload = {
+      sku: sku.trim() || suggestSku(name),
+      barcode: barcode.trim() || null,
+      name: name.trim(),
+      name_bn: nameBn.trim() || null,
+      generic_name: generic.trim() || null,
+      brand: brand.trim() || null,
+      category_id: categoryId || null,
+      unit_code: unit,
+      pack_size: packSize.trim() || null,
+      default_cost_price: Number(cost) || 0,
+      default_sell_price: Number(price) || 0,
+      reorder_level: Number(reorder) || 0,
+      reorder_qty: (Number(reorder) || 0) * 2,
+      default_location_id: locationId || null,
+      is_batch_tracked: batchTracked,
+      is_expiry_tracked: expiryTracked,
+      requires_prescription: rx,
+      product_kind: businessType === 'restaurant' ? 'raw_material' : 'goods',
+    };
+
+    const { error } = isEdit
+      ? await supabase.from('products').update(payload as never).eq('id', product.id)
+      : await supabase.from('products').insert(payload as never);
 
     setSaving(false);
 
@@ -382,16 +438,6 @@ function AddProductDialog({
     }
 
     onOpenChange(false);
-    setName('');
-    setNameBn('');
-    setGeneric('');
-    setBrand('');
-    setSku('');
-    setBarcode('');
-    setPackSize('');
-    setCost('');
-    setPrice('');
-    setReorder('');
     onCreated();
   }
 
@@ -399,7 +445,7 @@ function AddProductDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle>{t.inventory.addProduct}</DialogTitle>
+          <DialogTitle>{isEdit ? t.inventory.editProduct : t.inventory.addProduct}</DialogTitle>
         </DialogHeader>
 
         <div className="grid gap-4 sm:grid-cols-2">

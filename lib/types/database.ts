@@ -94,6 +94,9 @@ export type RecipeIngredient = Tables<'recipe_ingredients'>;
 export type RestaurantTable = Tables<'restaurant_tables'>;
 export type RestaurantOrder = Tables<'restaurant_orders'>;
 export type RestaurantOrderItem = Tables<'restaurant_order_items'>;
+export type Employee = Tables<'employees'>;
+export type ExpenseCategory = Tables<'expense_categories'>;
+export type Expense = Tables<'expenses'>;
 
 export type ProductInsert = TablesInsert<'products'>;
 export type CustomerInsert = TablesInsert<'customers'>;
@@ -102,9 +105,37 @@ export type SaleItemInsert = TablesInsert<'sale_items'>;
 export type BakiTransactionInsert = TablesInsert<'baki_transactions'>;
 export type StockBatchInsert = TablesInsert<'stock_batches'>;
 export type VendorInsert = TablesInsert<'vendors'>;
+export type EmployeeInsert = TablesInsert<'employees'>;
+export type EmployeeUpdate = TablesUpdate<'employees'>;
+export type ExpenseInsert = TablesInsert<'expenses'>;
+export type ExpenseUpdate = TablesUpdate<'expenses'>;
+export type ExpenseCategoryInsert = TablesInsert<'expense_categories'>;
+
+export type EmploymentType = Enums<'employment_type'>;
+export type SalaryCycle = Enums<'salary_cycle'>;
+
+/**
+ * Capability keys. Mirrors app.default_permissions() in migration 0018 — the
+ * database is the source of truth, and RLS enforces the ones that matter
+ * (employees.*, expenses.*). The rest shape the UI.
+ */
+export const PERMISSION_KEYS = [
+  'pos.sell', 'pos.discount', 'pos.void',
+  'inventory.view', 'inventory.edit', 'inventory.adjust',
+  'purchase.receive', 'purchase.scan',
+  'baki.view', 'baki.collect', 'baki.waive',
+  'customers.manage', 'vendors.manage',
+  'reports.view', 'reports.pnl',
+  'expenses.view', 'expenses.manage',
+  'employees.manage', 'settings.manage',
+] as const;
+
+export type PermissionKey = (typeof PERMISSION_KEYS)[number];
+export type Permissions = Partial<Record<PermissionKey, boolean>>;
 
 /* ------------------------------------------------------------------ views */
 
+export type VExpenseSummary = Views<'v_expense_summary'>;
 export type VProductStock = Views<'v_product_stock'>;
 export type VExpiryWatch = Views<'v_expiry_watch'>;
 export type VReorderList = Views<'v_reorder_list'>;

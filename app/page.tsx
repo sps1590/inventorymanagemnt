@@ -14,14 +14,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { getTranslations } from '@/lib/i18n';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/server';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
 import { InlineNotice } from '@/components/app/common';
-import type { Addon, Plan } from '@/lib/types/database';
-import { numberLocale } from '@/lib/i18n/locales';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,31 +27,9 @@ export default async function LandingPage() {
   const { t, locale } = await getTranslations();
   const configured = isSupabaseConfigured();
 
-  let plans: Plan[] = [];
-  let addon: Addon | null = null;
-
-  if (configured) {
-    const supabase = await createClient();
-    // Anonymous visitors see only public, active plans — hidden paid plans stay
-    // invisible until the Super Admin reveals them.
-    const [plansRes, addonRes] = await Promise.all([
-      supabase
-        .from('plans')
-        .select('*')
-        .eq('is_active', true)
-        .eq('is_public', true)
-        .order('sort_order', { ascending: true }),
-      supabase
-        .from('addons')
-        .select('*')
-        .eq('code', 'baki_notifications')
-        .maybeSingle(),
-    ]);
-    plans = (plansRes.data as Plan[] | null) ?? [];
-    addon = (addonRes.data as Addon | null) ?? null;
-  }
-
-  const nf = new Intl.NumberFormat(numberLocale(locale));
+  // The plan and add-on queries that used to run here are gone with the
+  // pricing table. Nothing on this page is priced any more, so the landing
+  // page no longer touches the database at all beyond checking configuration.
 
   const features = [
     { icon: ScanLine, title: t.landing.feature1Title, body: t.landing.feature1Body },
@@ -175,6 +151,11 @@ export default async function LandingPage() {
       </section>
 
       {/* ---------------- Pricing ---------------- */}
+      {/* ---------------- Free ----------------
+          This was a pricing table with four tiers and a ৳300/month add-on
+          banner. The product is free, so there is nothing to compare and
+          nothing to upsell — a price grid of zeroes would only make a reader
+          hunt for the catch. */}
       <section
         id="pricing"
         className="border-t border-border bg-slate-50 py-14 dark:bg-slate-900/40 sm:py-20"
@@ -182,89 +163,35 @@ export default async function LandingPage() {
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {t.landing.pricingTitle}
+              {t.settings.everythingFree}
             </h2>
-            <p className="mt-2 text-muted-foreground">{t.landing.pricingSubtitle}</p>
+            <p className="mt-2 text-muted-foreground">
+              {t.settings.everythingFreeBody}
+            </p>
           </div>
 
-          <div className="mx-auto mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
-            {plans.length === 0 ? (
-              <Card className="md:col-span-2">
-                <CardContent className="p-6 text-center">
-                  <p className="text-2xl font-bold">{t.landing.freeForever}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t.landing.heroBadge}
-                  </p>
-                  <Button asChild size="lg" className="mt-5">
-                    <Link href="/register">{t.landing.ctaPrimary}</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              plans.map((plan) => (
-                <Card key={plan.id} className="border-primary/40 ring-1 ring-primary/20">
-                  <CardContent className="p-6">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold">
-                        {locale === 'bn' ? plan.name_bn : plan.name_en}
-                      </h3>
-                      {plan.is_default ? (
-                        <Badge variant="ok" size="sm">
-                          {t.landing.mostPopular}
-                        </Badge>
-                      ) : null}
-                    </div>
+          <Card className="mx-auto mt-10 max-w-2xl">
+            <CardContent className="p-8 text-center">
+              <p className="text-4xl font-bold text-primary">{t.landing.freeForever}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t.common.tagline}</p>
 
-                    <p className="mt-3 text-3xl font-bold tabular">
-                      {Number(plan.price_bdt) > 0 ? (
-                        <>
-                          ৳{nf.format(Number(plan.price_bdt))}
-                          <span className="text-base font-medium text-muted-foreground">
-                            {t.common.perMonth}
-                          </span>
-                        </>
-                      ) : (
-                        t.landing.freeForever
-                      )}
-                    </p>
+              <ul className="mx-auto mt-6 grid max-w-md gap-2 text-start text-sm">
+                {features.map((f) => (
+                  <li key={f.title} className="flex items-start gap-2">
+                    <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    <span>{f.title}</span>
+                  </li>
+                ))}
+              </ul>
 
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {locale === 'bn' ? plan.description_bn : plan.description_en}
-                    </p>
-
-                    <Button asChild size="lg" className="mt-5 w-full">
-                      <Link href="/register">{t.landing.choosePlan}</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-
-            {/* The paid add-on is stated plainly, not buried. */}
-            <Card className="border-warn-border bg-warn-soft/40 md:col-span-2">
-              <CardContent className="flex flex-wrap items-center gap-4 p-5">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-warn-soft text-warn">
-                  <Bell className="size-5.5" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-warn-fg">
-                    {addon
-                      ? locale === 'bn'
-                        ? addon.name_bn
-                        : addon.name_en
-                      : t.onboarding.addonTitle}
-                  </p>
-                  <p className="mt-0.5 text-sm text-warn-fg/90">
-                    {t.landing.addonPricingNote}
-                  </p>
-                </div>
-                <p className="text-xl font-bold tabular text-warn-fg">
-                  ৳{nf.format(Number(addon?.price_bdt ?? 300))}
-                  <span className="text-sm font-medium">{t.common.perMonth}</span>
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+              <Button asChild size="lg" className="mt-8">
+                <Link href="/register">
+                  {t.landing.ctaPrimary}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </section>
 

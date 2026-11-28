@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, Input, Textarea } from '@/components/ui/input';
 import { Checkbox, Progress } from '@/components/ui/misc';
 import { InlineNotice } from '@/components/app/common';
-import { AddonPricingDialog } from '@/components/app/addon-pricing-dialog';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
 import { cn } from '@/lib/utils';
 import { BAKI_ADDON_DEFAULT_PRICE_BDT } from '@/lib/features/flags';
@@ -35,8 +34,6 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
   const [phone, setPhone] = React.useState(defaultPhone);
   const [address, setAddress] = React.useState('');
   const [wantsAddon, setWantsAddon] = React.useState(false);
-  const [addonOpen, setAddonOpen] = React.useState(false);
-  const [addonPrice, setAddonPrice] = React.useState(BAKI_ADDON_DEFAULT_PRICE_BDT);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
@@ -59,21 +56,6 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
     } catch {
       /* ignore unreadable storage */
     }
-  }, []);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    createClient()
-      .from('addons')
-      .select('price_bdt')
-      .eq('code', 'baki_notifications')
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data?.price_bdt != null) setAddonPrice(Number(data.price_bdt));
-      });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   async function finish() {
@@ -225,26 +207,25 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
                 />
               </Field>
 
+              {/* Baki notifications used to be a ৳300/month add-on gated behind a
+                  pricing dialog here. The product is free now, so this is an
+                  ordinary preference: tick it or do not. */}
               <div
                 className={cn(
                   'rounded-lg border p-3 transition-colors',
-                  wantsAddon ? 'border-warn-border bg-warn-soft' : 'border-border',
+                  wantsAddon ? 'border-primary/40 bg-primary/5' : 'border-border',
                 )}
               >
                 <label className="flex cursor-pointer items-start gap-3">
                   <Checkbox
                     checked={wantsAddon}
-                    onCheckedChange={(c) => (c === true ? setAddonOpen(true) : setWantsAddon(false))}
+                    onCheckedChange={(c) => setWantsAddon(c === true)}
                     className="mt-0.5"
                   />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium">{t.onboarding.addonLabel}</span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
                       {t.onboarding.addonHelp}
-                    </span>
-                    <span className="mt-1 block text-xs font-semibold text-warn-fg">
-                      ৳{n(addonPrice)}
-                      {t.common.perMonth} · {t.onboarding.addonSubtitle}
                     </span>
                   </span>
                 </label>
@@ -270,20 +251,6 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
           )}
         </CardContent>
       </Card>
-
-      <AddonPricingDialog
-        open={addonOpen}
-        price={addonPrice}
-        onOpenChange={setAddonOpen}
-        onProceedWithAddon={() => {
-          setWantsAddon(true);
-          setAddonOpen(false);
-        }}
-        onProceedFree={() => {
-          setWantsAddon(false);
-          setAddonOpen(false);
-        }}
-      />
     </>
   );
 }

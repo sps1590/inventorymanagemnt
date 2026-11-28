@@ -140,17 +140,7 @@ export function SettingsView({
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title={t.settings.title}
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <Link href="/settings/billing">
-              <CreditCard className="size-4" />
-              {t.settings.billing}
-            </Link>
-          </Button>
-        }
-      />
+      <PageHeader title={t.settings.title} />
 
       <Tabs defaultValue="business">
         <TabsList>

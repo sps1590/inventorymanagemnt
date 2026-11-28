@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Plus, Store, Warehouse } from 'lucide-react';
+import { MapPin, Pencil, Plus, Store, Warehouse } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/toast';
@@ -47,6 +47,7 @@ export function LocationsView({
   const toast = useToast();
 
   const [open, setOpen] = React.useState(false);
+  const [editing, setEditing] = React.useState<LocationRow | null>(null);
   const [name, setName] = React.useState('');
   const [nameBn, setNameBn] = React.useState('');
   const [code, setCode] = React.useState('');
@@ -71,19 +72,54 @@ export function LocationsView({
     }));
   }, [locations]);
 
+  function openEdit(loc: LocationRow) {
+    setEditing(loc);
+    setName(loc.name ?? '');
+    setNameBn(loc.name_bn ?? '');
+    setCode(loc.code ?? '');
+    setParentId(loc.parent_id ?? '');
+    setOpen(true);
+  }
+
+  /** Small pencil beside a node in the tree. */
+  function EditButton({ loc }: { loc: LocationRow }) {
+    return (
+      <button
+        type="button"
+        onClick={() => openEdit(loc)}
+        className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        aria-label={`${t.common.edit} — ${loc.name}`}
+      >
+        <Pencil className="size-3.5" aria-hidden />
+      </button>
+    );
+  }
+
   async function save() {
     if (name.trim().length < 1) return;
     setSaving(true);
 
-    const { error } = await createClient()
-      .from('locations')
-      .insert({
-        name: name.trim(),
-        name_bn: nameBn.trim() || null,
-        code: code.trim() || null,
-        kind: nextKind,
-        parent_id: parentId || null,
-      } as never);
+    const supabase = createClient();
+    // Editing never changes `kind` or `parent_id`: moving a shelf to another
+    // godown would silently relocate every batch sitting on it, and that must
+    // be a deliberate stock transfer rather than a rename.
+    const payload = editing
+      ? {
+          name: name.trim(),
+          name_bn: nameBn.trim() || null,
+          code: code.trim() || null,
+        }
+      : {
+          name: name.trim(),
+          name_bn: nameBn.trim() || null,
+          code: code.trim() || null,
+          kind: nextKind,
+          parent_id: parentId || null,
+        };
+
+    const { error } = editing
+      ? await supabase.from('locations').update(payload as never).eq('id', editing.id)
+      : await supabase.from('locations').insert(payload as never);
 
     setSaving(false);
 
@@ -93,6 +129,8 @@ export function LocationsView({
     }
 
     setOpen(false);
+    toast.success(editing ? t.common.updated : t.common.created);
+    setEditing(null);
     setName('');
     setNameBn('');
     setCode('');
@@ -118,7 +156,7 @@ export function LocationsView({
         title={t.inventory.locations}
         description={t.inventory.locationHierarchy}
         actions={
-          <Button size="sm" onClick={() => setOpen(true)}>
+          <Button size="sm" onClick={() => { setEditing(null); setOpen(true); }}>
             <Plus className="size-4" />
             {t.inventory.addLocation}
           </Button>
@@ -132,7 +170,7 @@ export function LocationsView({
               title={t.common.noData}
               icon={Warehouse}
               action={
-                <Button size="sm" onClick={() => setOpen(true)}>
+                <Button size="sm" onClick={() => { setEditing(null); setOpen(true); }}>
                   <Plus className="size-4" />
                   {t.inventory.addLocation}
                 </Button>
@@ -152,8 +190,9 @@ export function LocationsView({
                       <GodownIcon className="size-4.5" aria-hidden />
                     </span>
                     <div className="min-w-0">
-                      <p className="font-semibold leading-tight">
+                      <p className="flex items-center gap-1 font-semibold leading-tight">
                         {locale === 'bn' && godown.name_bn ? godown.name_bn : godown.name}
+                        <EditButton loc={godown} />
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t.inventory.warehouse}
@@ -174,8 +213,9 @@ export function LocationsView({
                                 <StoreIcon className="size-4" aria-hidden />
                               </span>
                               <div className="min-w-0">
-                                <p className="text-sm font-medium leading-tight">
+                                <p className="flex items-center gap-1 text-sm font-medium leading-tight">
                                   {locale === 'bn' && store.name_bn ? store.name_bn : store.name}
+                                  <EditButton loc={store} />
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                   {t.inventory.store}
@@ -207,6 +247,7 @@ export function LocationsView({
                                           ? rack.name_bn
                                           : rack.name}
                                       </span>
+                                      <EditButton loc={rack} />
                                       {rack.code ? (
                                         <Badge variant="outline" size="sm">
                                           {rack.code}
@@ -233,7 +274,7 @@ export function LocationsView({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent size="sm">
           <DialogHeader>
-            <DialogTitle>{t.inventory.addLocation}</DialogTitle>
+            <DialogTitle>{editing ? t.common.edit : t.inventory.addLocation}</DialogTitle>
             <DialogDescription>{t.inventory.locationHierarchy}</DialogDescription>
           </DialogHeader>
 

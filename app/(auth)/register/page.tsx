@@ -11,9 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/misc';
 import { InlineNotice } from '@/components/app/common';
-import { AddonPricingDialog } from '@/components/app/addon-pricing-dialog';
 import { cn } from '@/lib/utils';
-import { BAKI_ADDON_DEFAULT_PRICE_BDT } from '@/lib/features/flags';
 import type { BusinessType } from '@/lib/types/database';
 
 const BUSINESS_OPTIONS: Array<{
@@ -38,38 +36,13 @@ export default function RegisterPage() {
   const [businessType, setBusinessType] = React.useState<BusinessType>('grocery');
 
   const [wantsAddon, setWantsAddon] = React.useState(false);
-  const [addonDialogOpen, setAddonDialogOpen] = React.useState(false);
-  const [addonPrice, setAddonPrice] = React.useState<number>(BAKI_ADDON_DEFAULT_PRICE_BDT);
 
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
-  // The add-on price is set by the Super Admin, so read the live value rather
-  // than hard-coding it into the registration copy.
-  React.useEffect(() => {
-    let cancelled = false;
-    createClient()
-      .from('addons')
-      .select('price_bdt')
-      .eq('code', 'baki_notifications')
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data?.price_bdt != null) setAddonPrice(Number(data.price_bdt));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   /** Ticking the box always surfaces the paid notice before it can be set. */
-  function onAddonToggle(checked: boolean) {
-    if (checked) {
-      setAddonDialogOpen(true);
-    } else {
-      setWantsAddon(false);
-    }
-  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -293,17 +266,18 @@ export default function RegisterPage() {
               </div>
             </fieldset>
 
-            {/* ---------------- Paid add-on opt-in ---------------- */}
+            {/* Baki notifications: once a ৳300/month add-on that opened a
+                pricing dialog here. Free now, so it is a plain preference. */}
             <div
               className={cn(
                 'rounded-lg border p-3 transition-colors',
-                wantsAddon ? 'border-warn-border bg-warn-soft' : 'border-border',
+                wantsAddon ? 'border-primary/40 bg-primary/5' : 'border-border',
               )}
             >
               <label className="flex cursor-pointer items-start gap-3">
                 <Checkbox
                   checked={wantsAddon}
-                  onCheckedChange={(c) => onAddonToggle(c === true)}
+                  onCheckedChange={(c) => setWantsAddon(c === true)}
                   className="mt-0.5"
                   aria-describedby="addon-help"
                 />
@@ -311,10 +285,6 @@ export default function RegisterPage() {
                   <span className="block text-sm font-medium">{t.onboarding.addonLabel}</span>
                   <span id="addon-help" className="mt-0.5 block text-xs text-muted-foreground">
                     {t.onboarding.addonHelp}
-                  </span>
-                  <span className="mt-1 block text-xs font-semibold text-warn-fg">
-                    ৳{n(addonPrice)}
-                    {t.common.perMonth} · {t.onboarding.addonSubtitle}
                   </span>
                 </span>
               </label>
@@ -339,20 +309,6 @@ export default function RegisterPage() {
           </form>
         </CardContent>
       </Card>
-
-      <AddonPricingDialog
-        open={addonDialogOpen}
-        price={addonPrice}
-        onOpenChange={setAddonDialogOpen}
-        onProceedWithAddon={() => {
-          setWantsAddon(true);
-          setAddonDialogOpen(false);
-        }}
-        onProceedFree={() => {
-          setWantsAddon(false);
-          setAddonDialogOpen(false);
-        }}
-      />
     </>
   );
 }

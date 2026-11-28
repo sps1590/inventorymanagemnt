@@ -308,6 +308,9 @@ export function PosTerminal({
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
         {/* ------------------- Product search ------------------- */}
         <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {t.pos.stepPick}
+          </p>
           <div className="relative">
             <Search
               className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -420,6 +423,12 @@ export function PosTerminal({
         {/* ------------------- Cart ------------------- */}
         <Card className="flex h-fit flex-col lg:sticky lg:top-[4.5rem]">
           <CardContent className="space-y-3 p-4">
+            {/* Numbered steps: a cashier who has never used a POS should be
+                able to work top to bottom without being told what to do. */}
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t.pos.stepCustomer}
+            </p>
+
             {/* Customer */}
             <div className="flex items-center gap-2">
               <Button
@@ -473,7 +482,10 @@ export function PosTerminal({
             {cart.length === 0 ? (
               <div className="py-6 text-center">
                 <ShoppingCart className="mx-auto size-8 text-muted-foreground/50" aria-hidden />
-                <p className="mt-2 text-sm text-muted-foreground">{t.pos.emptyCart}</p>
+                <p className="mt-2 text-sm font-medium">{t.pos.emptyCart}</p>
+                <p className="mx-auto mt-1 max-w-56 text-xs text-muted-foreground">
+                  {t.pos.emptyHelp}
+                </p>
               </div>
             ) : (
               <ul className="max-h-[38vh] space-y-2 overflow-y-auto pe-1">
@@ -576,50 +588,63 @@ export function PosTerminal({
               </div>
             </div>
 
-            <Field label={t.pos.amountPaid} htmlFor="paid">
-              <div className="flex gap-1.5">
-                <Input
-                  id="paid"
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  value={paidInput}
-                  onChange={(e) => setPaidInput(e.target.value)}
-                  placeholder={String(total)}
-                  className="h-10 text-end text-base tabular"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setPaidInput(String(total))}
-                  className="shrink-0"
-                >
-                  {t.pos.exact}
-                </Button>
-                {settings.bakiEnabled ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setPaidInput('0')}
-                    className="shrink-0"
-                    title={t.pos.credit}
-                  >
-                    <CreditCard className="size-4" />
-                  </Button>
-                ) : null}
-              </div>
+            <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t.pos.stepPay}
+            </p>
+
+            {/* The two things a shopkeeper actually does, as full-width labelled
+                buttons rather than an "Exact" button and a bare card icon.
+                Typing an amount is still there for a part payment, but it is no
+                longer the only obvious path. */}
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant={due === 0 && total > 0 ? 'default' : 'outline'}
+                className="h-11"
+                onClick={() => setPaidInput(String(total))}
+              >
+                {t.pos.payFull}
+              </Button>
+              <Button
+                type="button"
+                variant={paidInput === '0' ? 'default' : 'outline'}
+                className="h-11"
+                disabled={!settings.bakiEnabled || !customerId}
+                title={!customerId ? t.pos.onBakiNeedsCustomer : undefined}
+                onClick={() => setPaidInput('0')}
+              >
+                {t.pos.payNothing}
+              </Button>
+            </div>
+
+            <Field label={t.pos.payingNow} htmlFor="paid">
+              <Input
+                id="paid"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                value={paidInput}
+                onChange={(e) => setPaidInput(e.target.value)}
+                placeholder={String(total)}
+                className="h-11 text-end text-base tabular"
+                dir="ltr"
+              />
             </Field>
+
+            {!customerId && settings.bakiEnabled ? (
+              <p className="text-xs text-muted-foreground">{t.pos.onBakiNeedsCustomer}</p>
+            ) : null}
 
             {change > 0 ? (
               <div className="flex justify-between rounded-lg bg-ok-soft px-3 py-2 text-sm font-medium text-ok-fg">
-                <span>{t.pos.changeDue}</span>
+                <span>{t.pos.giveBack}</span>
                 <span className="tabular">{money(change)}</span>
               </div>
             ) : null}
 
             {due > 0 ? (
               <div className="flex justify-between rounded-lg bg-warn-soft px-3 py-2 text-sm font-medium text-warn-fg">
-                <span>{t.pos.remainingDue}</span>
+                <span>{t.pos.willOwe}</span>
                 <span className="tabular">{money(due)}</span>
               </div>
             ) : null}

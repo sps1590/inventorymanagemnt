@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CreditCard, Phone, Plus, Search, Users } from 'lucide-react';
+import { CreditCard, Pencil, Phone, Plus, Search, Users } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/toast';
@@ -44,6 +44,8 @@ export function CustomersView({
 
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
+  // null while adding; the row being changed while editing.
+  const [editing, setEditing] = React.useState<Customer | null>(null);
 
   const [name, setName] = React.useState('');
   const [nameBn, setNameBn] = React.useState('');
@@ -68,22 +70,51 @@ export function CustomersView({
   const totalDue = customers.reduce((s, c) => s + Number(c.baki_balance ?? 0), 0);
   const withDue = customers.filter((c) => Number(c.baki_balance) > 0).length;
 
+  function openAdd() {
+    setEditing(null);
+    setName('');
+    setNameBn('');
+    setPhone('');
+    setEmail('');
+    setAddress('');
+    setLimit(String(defaultCreditLimit || ''));
+    setAllowCredit(true);
+    setNotes('');
+    setOpen(true);
+  }
+
+  function openEdit(c: Customer) {
+    setEditing(c);
+    setName(c.name ?? '');
+    setNameBn(c.name_bn ?? '');
+    setPhone(c.phone ?? '');
+    setEmail(c.email ?? '');
+    setAddress(c.address ?? '');
+    setLimit(Number(c.credit_limit) > 0 ? String(c.credit_limit) : '');
+    setAllowCredit(c.allow_credit);
+    setNotes(c.notes ?? '');
+    setOpen(true);
+  }
+
   async function save() {
     if (name.trim().length < 2) return;
     setSaving(true);
 
-    const { error } = await createClient()
-      .from('customers')
-      .insert({
-        name: name.trim(),
-        name_bn: nameBn.trim() || null,
-        phone: phone.trim() || null,
-        email: email.trim() || null,
-        address: address.trim() || null,
-        credit_limit: Number(limit) || 0,
-        allow_credit: allowCredit,
-        notes: notes.trim() || null,
-      } as never);
+    const supabase = createClient();
+    const payload = {
+      name: name.trim(),
+      name_bn: nameBn.trim() || null,
+      phone: phone.trim() || null,
+      email: email.trim() || null,
+      address: address.trim() || null,
+      credit_limit: Number(limit) || 0,
+      allow_credit: allowCredit,
+      notes: notes.trim() || null,
+    };
+
+    const { error } = editing
+      ? await supabase.from('customers').update(payload as never).eq('id', editing.id)
+      : await supabase.from('customers').insert(payload as never);
 
     setSaving(false);
 
@@ -93,13 +124,8 @@ export function CustomersView({
     }
 
     setOpen(false);
-    setName('');
-    setNameBn('');
-    setPhone('');
-    setEmail('');
-    setAddress('');
-    setNotes('');
-    toast.success(t.common.save);
+    toast.success(editing ? t.common.updated : t.common.created);
+    setEditing(null);
     router.refresh();
   }
 
@@ -108,7 +134,7 @@ export function CustomersView({
       <PageHeader
         title={t.customers.title}
         actions={
-          <Button size="sm" onClick={() => setOpen(true)}>
+          <Button size="sm" onClick={openAdd}>
             <Plus className="size-4" />
             {t.customers.addCustomer}
           </Button>
@@ -150,7 +176,7 @@ export function CustomersView({
                 icon={Users}
                 action={
                   customers.length === 0 ? (
-                    <Button size="sm" onClick={() => setOpen(true)}>
+                    <Button size="sm" onClick={openAdd}>
                       <Plus className="size-4" />
                       {t.customers.addCustomer}
                     </Button>
@@ -213,9 +239,15 @@ export function CustomersView({
                         : t.baki.never}
                     </TableCell>
                     <TableCell className="text-end">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/baki/${c.id}`}>{t.baki.openLedger}</Link>
-                      </Button>
+                      <div className="flex justify-end gap-1">
+                        <Button variant="ghost" size="sm" onClick={() => openEdit(c)}>
+                          <Pencil className="size-4" />
+                          <span className="sr-only">{t.common.edit}</span>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/baki/${c.id}`}>{t.baki.openLedger}</Link>
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -228,7 +260,7 @@ export function CustomersView({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t.customers.addCustomer}</DialogTitle>
+            <DialogTitle>{editing ? t.customers.editCustomer : t.customers.addCustomer}</DialogTitle>
           </DialogHeader>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -279,7 +311,7 @@ export function CustomersView({
               {t.common.cancel}
             </Button>
             <Button onClick={save} loading={saving} disabled={name.trim().length < 2}>
-              {t.common.save}
+              {editing ? t.common.saveChanges : t.common.save}
             </Button>
           </DialogFooter>
         </DialogContent>

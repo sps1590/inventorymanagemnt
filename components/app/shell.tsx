@@ -9,7 +9,11 @@ import {
   Boxes,
   ChefHat,
   ClipboardList,
+  Clock,
   CreditCard,
+  FlaskConical,
+  History,
+  IdCard,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -21,9 +25,8 @@ import {
   ShoppingCart,
   Truck,
   Users,
+  Wallet,
   X,
-  FlaskConical,
-  Clock,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { createClient } from '@/lib/supabase/client';
@@ -102,6 +105,7 @@ function buildNav(businessType: BusinessType, alertCount: number): NavSection[] 
       group: 'stockIn',
       items: [
         { href: '/stock-in', key: 'scanInvoice', icon: ScanLine },
+        { href: '/stock-in/history', key: 'scanHistory', icon: History },
         { href: '/vendors', key: 'vendors', icon: Truck },
         { href: '/vendors/orders', key: 'vendorOrders', icon: ClipboardList },
       ],
@@ -118,6 +122,8 @@ function buildNav(businessType: BusinessType, alertCount: number): NavSection[] 
       group: null,
       items: [
         { href: '/customers', key: 'customers', icon: Users },
+        { href: '/expenses', key: 'expenses', icon: Wallet },
+        { href: '/employees', key: 'employees', icon: IdCard },
         { href: '/reports', key: 'reports', icon: BarChart3 },
         { href: '/settings', key: 'settings', icon: Settings },
       ],
@@ -321,12 +327,6 @@ export function AppShell({
                     {t.nav.settings}
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/settings/billing">
-                    <CreditCard className="size-4" />
-                    {t.nav.billing}
-                  </Link>
-                </DropdownMenuItem>
                 {user.isSuperAdmin ? (
                   <>
                     <DropdownMenuSeparator />
@@ -391,46 +391,18 @@ function TrialFooter({
   locale: Locale;
   t: Dictionary;
 }) {
-  if (tenant.trialDaysLeft === null) {
-    return (
-      <div className="border-t border-border p-3">
-        <p className="text-xs text-muted-foreground">
-          {t.settings.currentPlan}:{' '}
-          <span className="font-medium text-foreground">{tenant.planName ?? '—'}</span>
-        </p>
-      </div>
-    );
-  }
-
-  const expired = tenant.trialDaysLeft <= 0;
-  const days = new Intl.NumberFormat(numberLocale(locale)).format(
-    tenant.trialDaysLeft,
-  );
-
+  // There is no plan to compare and no trial to run out. This used to count
+  // down the days and link to an upgrade page; both were removed when the
+  // product became free, and a countdown to nothing is worse than no banner.
   return (
     <div className="border-t border-border p-3">
-      <div
-        className={cn(
-          'rounded-lg border p-3',
-          expired
-            ? 'border-danger-border bg-danger-soft'
-            : 'border-ok-border bg-ok-soft',
-        )}
-      >
-        <p
-          className={cn(
-            'text-xs font-semibold',
-            expired ? 'text-danger-fg' : 'text-ok-fg',
-          )}
-        >
-          {expired ? t.settings.trialExpired : `${days} ${t.settings.trialDaysLeft}`}
+      <div className="rounded-lg border border-ok-border bg-ok-soft p-3">
+        <p className="text-xs font-semibold text-ok-fg">
+          {t.settings.everythingFree}
         </p>
-        <Link
-          href="/settings/billing"
-          className="mt-1 inline-block text-xs font-medium text-primary underline-offset-2 hover:underline"
-        >
-          {t.nav.billing}
-        </Link>
+        <p className="mt-0.5 text-xs text-ok-fg/80">
+          {t.settings.everythingFreeBody}
+        </p>
       </div>
     </div>
   );

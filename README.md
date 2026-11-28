@@ -232,6 +232,57 @@ The direct host `db.<ref>.supabase.co` is IPv6-only on the free tier. On an
 IPv4-only network it hangs and times out, which is why `.env.local` holds the
 `aws-1-ap-southeast-1.pooler.supabase.com` string instead.
 
+## Pricing: there isn't any
+
+The product was built with four paid tiers and a ৳300/month add-on gating Baki
+notifications. All of it is withdrawn — every feature is free for every shop,
+with no trial to run out.
+
+The billing *machinery* is deliberately still there. `plans`, `addons`,
+`tenant_addons` and `tenant_feature_flags` survive with everything priced at
+zero, and `tenant_features()` (migration 0017) grants every feature
+unconditionally. Deleting those tables would have thrown away the Super Admin
+panel and made charging again a rewrite instead of a decision; this way the
+gate is neutralised in one function. Per-tenant overrides still work, so an
+administrator can switch a feature off for a single shop — free does not mean
+uncontrollable.
+
+The surfaces are gone, though: no pricing table on the landing page, no trial
+countdown in the sidebar, no add-on dialog at registration, and
+`/settings/billing` now explains the situation instead of selling. That route
+is kept rather than deleted so old links do not 404.
+
+## Employees and expenses
+
+**Employees** (`/employees`) are an HR record, not a login. A person exists in
+`employees` whether or not they can sign in — the cleaner, the guard and the
+delivery rider have salaries and phone numbers but no account, and the old
+model (team = rows in `profiles`) could not describe them. Each record carries
+designation, employment type, joining date, salary and cycle, NID, blood group,
+address and an emergency contact.
+
+**Permissions** attach to the login, because they only mean anything for
+someone who can sign in, but they are edited from the employee screen where an
+owner thinks about them. Nineteen capabilities, grouped so the editor reads as
+a shop rather than an ACL: can he give discounts, can she write off Baki, can
+they see the expenses. Only the differences from the role are stored, so
+changing someone's role moves their whole baseline with it.
+
+`app.default_permissions()` in the database is the source of truth and RLS
+calls it directly — a cashier cannot write an expense however the UI is
+edited. `lib/auth/permissions.ts` mirrors it so the interface can grey out
+what would be refused; keep the two in step.
+
+**Expenses** (`/expenses`) close a gap the P&L report used to admit to in a
+footnote: "operating expenses are not tracked in this version". Rent,
+electricity, water, internet, staff tea, snacks, transport, repairs, licence
+fees — twenty categories seeded per shop, and owners can add their own
+(generator diesel, mosque donation) or switch off what they never use.
+
+Stock purchases are deliberately *not* expenses here. They already flow through
+COGS when the invoice is received, and recording them twice would understate
+profit. The screen says so rather than leaving it to be discovered.
+
 ## Languages
 
 Six, each a complete translation of all 783 interface strings — not a partial

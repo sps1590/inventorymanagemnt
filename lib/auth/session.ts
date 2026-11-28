@@ -62,6 +62,9 @@ export async function getSession(): Promise<SessionContext | null> {
       phone: (user.user_metadata?.phone as string) ?? null,
       role: 'owner',
       locale: 'bn',
+      // Empty means "fall back to the role defaults", which is what
+      // app.default_permissions() does server-side for a real row.
+      permissions: {},
       avatar_url: null,
       is_demo: false,
       is_active: true,

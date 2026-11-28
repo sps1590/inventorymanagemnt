@@ -1,9 +1,9 @@
 /**
- * English — the source of truth for the dictionary's key shape.
+ * English — the source of truth for the key shape.
  *
- * Every other language is typed as `Dictionary`, so a missing or misspelled
- * key is a compile error rather than a silent English fallback in front of a
- * shopkeeper. Add a key here first, then to each translation.
+ * GENERATED from the JSON in scratch by dict_io.py, but committed and
+ * edited as source. Every other language is typed `Dictionary`, so a
+ * missing key is a compile error rather than a silent English fallback.
  */
 
 export const en = {
@@ -12,7 +12,6 @@ export const en = {
     localeShort: 'EN',
     switchTo: 'বাংলা',
   },
-
   common: {
     appName: 'InvoSmart',
     tagline: 'Smart Inventory, POS & Digital Baki Khata',
@@ -83,8 +82,19 @@ export const en = {
     locked: 'Locked',
     upgrade: 'Upgrade',
     learnMore: 'Learn more',
+    saveChanges: 'Save changes',
+    updated: 'Updated',
+    created: 'Added',
+    deleted: 'Removed',
+    confirmDelete: 'Remove this?',
+    confirmDeleteBody: 'This cannot be undone.',
+    active: 'Active',
+    inactive: 'Inactive',
+    manage: 'Manage',
+    amount: 'Amount',
+    reopen: 'Open again',
+    noPermission: 'You do not have permission for this',
   },
-
   nav: {
     dashboard: 'Dashboard',
     pos: 'POS / Sell',
@@ -118,8 +128,10 @@ export const en = {
     logout: 'Sign out',
     profile: 'My Profile',
     help: 'Help',
+    employees: 'Employees',
+    expenses: 'Expenses',
+    scanHistory: 'Scan History',
   },
-
   auth: {
     loginTitle: 'Sign in to your shop',
     loginSubtitle: 'Manage stock, sales and Baki from one place',
@@ -153,41 +165,33 @@ export const en = {
     termsNotice: 'By creating an account you agree to our terms of service.',
     demoHint: 'Looking to explore? Ask the platform owner for a demo login.',
   },
-
   onboarding: {
     title: 'Set up your shop',
     subtitle: 'Two quick questions and you are ready to sell',
     step: 'Step',
     of: 'of',
     businessTypeTitle: 'Choose your business type',
-    businessTypeHelp:
-      'This decides which fields and rules you see. You can change it later in Settings.',
+    businessTypeHelp: 'This decides which fields and rules you see. You can change it later in Settings.',
     grocery: 'Grocery Store',
     groceryBn: 'Mudikhana',
-    groceryDesc:
-      'Multi-unit stock (kg, gm, pcs, carton, litre), godown-to-shelf tracking, fast search and a customer Baki Khata.',
+    groceryDesc: 'Multi-unit stock (kg, gm, pcs, carton, litre), godown-to-shelf tracking, fast search and a customer Baki Khata.',
     pharmacy: 'Pharmacy',
-    pharmacyDesc:
-      'Generic and brand search, pack size, batch/lot numbers, Mfg & Exp dates, strict FEFO dispensing and short-dated alerts.',
+    pharmacyDesc: 'Generic and brand search, pack size, batch/lot numbers, Mfg & Exp dates, strict FEFO dispensing and short-dated alerts.',
     restaurant: 'Restaurant / Food Shop',
-    restaurantDesc:
-      'Menu-to-inventory recipes, live KOT order taking, and dishes that switch off automatically when ingredients run out.',
+    restaurantDesc: 'Menu-to-inventory recipes, live KOT order taking, and dishes that switch off automatically when ingredients run out.',
     shopDetailsTitle: 'Tell us about your shop',
     addonTitle: 'Automated Baki Notifications',
     addonSubtitle: 'Optional paid add-on',
     addonLabel: 'Enable automated Baki notifications (SMS / WhatsApp / Email)',
-    addonHelp:
-      'Send payment reminders and receipts to customers automatically, or with one tap.',
+    addonHelp: 'Send payment reminders and receipts to customers automatically, or with one tap.',
     finishSetup: 'Finish setup',
     creatingShop: 'Setting up your shop…',
     welcomeBack: 'Welcome back',
     almostDone: 'Almost done',
   },
-
   addon: {
     paidNoticeTitle: 'This is a paid add-on',
-    paidNoticeBody:
-      'Automated Baki notifications over SMS, WhatsApp and Email are not included in the free plan.',
+    paidNoticeBody: 'Automated Baki notifications over SMS, WhatsApp and Email are not included in the free plan.',
     chargeLabel: 'Charge',
     chargeValue: '৳300/month',
     chargeNote: 'Price is set by the platform administrator and may change.',
@@ -196,16 +200,13 @@ export const en = {
     pendingBadge: 'Activation pending',
     activeBadge: 'Active',
     disabledBadge: 'Disabled',
-    pendingExplain:
-      'You have requested this add-on. Reminders stay in preview until the platform administrator activates it.',
+    pendingExplain: 'You have requested this add-on. Reminders stay in preview until the platform administrator activates it.',
     requestAddon: 'Request activation',
     requested: 'Activation requested',
     previewOnly: 'Preview only — nothing was sent',
     blockedTitle: 'Notifications are not active',
-    blockedBody:
-      'You can preview exactly what a reminder would say, but sending needs the paid add-on.',
+    blockedBody: 'You can preview exactly what a reminder would say, but sending needs the paid add-on.',
   },
-
   dashboard: {
     title: 'Dashboard',
     greeting: 'Here is how your shop is doing',
@@ -216,8 +217,8 @@ export const en = {
     outOfStock: 'Out of stock',
     expiringSoon: 'Expiring soon',
     expired: 'Expired',
-    todaySales: "Today's sales",
-    todayProfit: "Today's gross profit",
+    todaySales: 'Today\'s sales',
+    todayProfit: 'Today\'s gross profit',
     todayInvoices: 'Invoices today',
     avgBasket: 'Average basket',
     cashCollected: 'Cash collected',
@@ -242,7 +243,6 @@ export const en = {
     addProduct: 'Add product',
     noSalesYet: 'No sales recorded yet. Make your first sale from the POS.',
   },
-
   pos: {
     title: 'Point of Sale',
     searchProducts: 'Search product by name, generic name or SKU',
@@ -293,8 +293,19 @@ export const en = {
     itemsCount: 'items',
     unavailableDish: 'Unavailable — ingredients out of stock',
     servingsLeft: 'servings left',
+    stepPick: '1. Pick what they are buying',
+    stepCustomer: '2. Who is buying?',
+    stepPay: '3. Take the money',
+    tapToAdd: 'Tap a product to add it',
+    payingNow: 'Paying now',
+    payFull: 'Paid in full',
+    payNothing: 'All on Baki',
+    willOwe: 'They will owe',
+    giveBack: 'Give back',
+    walkIn: 'Walk-in — no name needed',
+    onBakiNeedsCustomer: 'Choose a customer before putting it on Baki',
+    emptyHelp: 'Search above, or scan a barcode. Tap a result and it lands here.',
   },
-
   baki: {
     title: 'Baki Tally Khata',
     subtitle: 'Your digital credit ledger',
@@ -348,7 +359,6 @@ export const en = {
     never: 'Never',
     dueSince: 'Due since',
   },
-
   notify: {
     title: 'Baki Notifications',
     sms: 'SMS',
@@ -369,10 +379,8 @@ export const en = {
     template: 'Template',
     noPhone: 'This customer has no phone number on file',
     noEmail: 'This customer has no email address on file',
-    previewNotice:
-      'This is a preview. Nothing has been sent because the paid add-on is not active.',
+    previewNotice: 'This is a preview. Nothing has been sent because the paid add-on is not active.',
   },
-
   inventory: {
     title: 'Inventory',
     products: 'Products',
@@ -417,14 +425,17 @@ export const en = {
     adjustStock: 'Adjust stock',
     adjustReason: 'Reason for adjustment',
     movements: 'Stock movements',
-    stockStatus: { ok: 'In stock', low: 'Low stock', out_of_stock: 'Out of stock' },
+    stockStatus: {
+      ok: 'In stock',
+      low: 'Low stock',
+      out_of_stock: 'Out of stock',
+    },
     deadStock: 'Dead stock',
     deadStockHelp: 'In stock but not sold in the last 90 days — capital sitting idle',
     capitalTied: 'Capital tied up',
     daysIdle: 'Days idle',
     multiUnitHelp: 'Sell in kg, gm, pcs, carton or litre',
   },
-
   alerts: {
     title: 'Alerts',
     subtitle: 'What needs your attention today',
@@ -438,7 +449,11 @@ export const en = {
     deadStockAlert: 'Dead stock',
     bakiOverdue: 'Baki overdue',
     vendorDue: 'Vendor payment due',
-    severity: { info: 'Info', warning: 'Warning', critical: 'Critical' },
+    severity: {
+      info: 'Info',
+      warning: 'Warning',
+      critical: 'Critical',
+    },
     markRead: 'Mark as read',
     markAllRead: 'Mark all read',
     resolve: 'Resolve',
@@ -456,15 +471,13 @@ export const en = {
     legend30: '30 days',
     legendExpired: 'Expired',
   },
-
   stockIn: {
     title: 'Stock In',
     subtitle: 'Add stock by scanning an invoice or entering it manually',
     scanTab: 'Scan invoice (AI/OCR)',
     manualTab: 'Manual entry',
     uploadTitle: 'Upload or photograph the vendor invoice',
-    uploadHelp:
-      'Printed or handwritten. We read the product names, pack sizes, quantities, batch numbers, dates and prices for you.',
+    uploadHelp: 'Printed or handwritten. We read the product names, pack sizes, quantities, batch numbers, dates and prices for you.',
     chooseFile: 'Choose a file',
     takePhoto: 'Take a photo',
     dropHere: 'Drop the invoice here',
@@ -474,8 +487,7 @@ export const en = {
     scanFailed: 'We could not read that invoice',
     scanFailedHelp: 'Try a clearer photo, or enter the items manually.',
     reviewTitle: 'Check what we read',
-    reviewSubtitle:
-      'Fields highlighted in amber were missing or unclear on the invoice. Fill those in, then commit to stock.',
+    reviewSubtitle: 'Fields highlighted in amber were missing or unclear on the invoice. Fill those in, then commit to stock.',
     gapFillingNotice: 'Amber fields need your input',
     missingFields: 'Missing',
     confidence: 'Confidence',
@@ -497,10 +509,8 @@ export const en = {
     addRow: 'Add another item',
     removeRow: 'Remove',
     shelfLocation: 'Shelf location',
-    mockNotice:
-      'Running in offline demo mode — a sample invoice is parsed so you can try the whole flow without an API key.',
+    mockNotice: 'Running in offline demo mode — a sample invoice is parsed so you can try the whole flow without an API key.',
   },
-
   vendors: {
     title: 'Vendors',
     subtitle: 'Companies and their MR/SR representatives',
@@ -532,13 +542,20 @@ export const en = {
     qtyReceived: 'Received',
     purchases: 'Purchase invoices',
     recordPayment: 'Record payment',
-    paymentStatus: { unpaid: 'Unpaid', partial: 'Partly paid', paid: 'Paid' },
-    docStatus: { draft: 'Draft', posted: 'Posted', void: 'Void' },
+    paymentStatus: {
+      unpaid: 'Unpaid',
+      partial: 'Partly paid',
+      paid: 'Paid',
+    },
+    docStatus: {
+      draft: 'Draft',
+      posted: 'Posted',
+      void: 'Void',
+    },
     postInvoice: 'Post to stock',
     posted: 'Posted to stock',
     ledger: 'Supplier ledger',
   },
-
   customers: {
     title: 'Customers',
     addCustomer: 'Add customer',
@@ -550,7 +567,6 @@ export const en = {
     purchaseHistory: 'Purchase history',
     noCustomers: 'No customers yet. Add one, or sell in Guest mode.',
   },
-
   restaurant: {
     title: 'Restaurant',
     menu: 'Menu',
@@ -571,11 +587,19 @@ export const en = {
     tables: 'Tables',
     addTable: 'Add table',
     seats: 'Seats',
-    tableStatus: { free: 'Free', occupied: 'Occupied', reserved: 'Reserved' },
+    tableStatus: {
+      free: 'Free',
+      occupied: 'Occupied',
+      reserved: 'Reserved',
+    },
     orders: 'Orders',
     kot: 'Kitchen (KOT)',
     newOrder: 'New order',
-    orderType: { dine_in: 'Dine in', takeaway: 'Takeaway', delivery: 'Delivery' },
+    orderType: {
+      dine_in: 'Dine in',
+      takeaway: 'Takeaway',
+      delivery: 'Delivery',
+    },
     orderStatus: {
       open: 'Open',
       sent_to_kitchen: 'Sent to kitchen',
@@ -601,7 +625,6 @@ export const en = {
     blockedOrderTitle: 'Cannot take this order',
     blockedOrderBody: 'Ingredients for this dish are out of stock.',
   },
-
   reports: {
     title: 'Reports',
     salesReport: 'Sales & revenue',
@@ -631,10 +654,8 @@ export const en = {
     due: 'Due',
     period: 'Period',
     noDataForPeriod: 'No data for the selected period',
-    pnlNote:
-      'Net profit here is gross profit less discounts. Operating expenses are not tracked in this version.',
+    pnlNote: 'Net profit here is gross profit less discounts. Operating expenses are not tracked in this version.',
   },
-
   settings: {
     title: 'Settings',
     business: 'Business profile',
@@ -680,8 +701,11 @@ export const en = {
     trialExpired: 'Your free trial has ended',
     addons: 'Add-ons',
     saved: 'Settings saved',
+    employees: 'Employees',
+    locationsTab: 'Locations',
+    everythingFree: 'Everything is free',
+    everythingFreeBody: 'Every feature is included at no cost, with no trial to run out and nothing to upgrade.',
   },
-
   superAdmin: {
     title: 'Super Admin',
     subtitle: 'Platform control panel',
@@ -745,13 +769,11 @@ export const en = {
     addonActivated: 'Add-on activated',
     addonDisabled: 'Add-on disabled',
     noRequests: 'No pending requests',
-    flagsHelp:
-      'A flag set here overrides the plan and add-on computation for that tenant alone.',
+    flagsHelp: 'A flag set here overrides the plan and add-on computation for that tenant alone.',
     addFlag: 'Add an override',
     flagKey: 'Feature key',
     flagEnabled: 'Enabled',
-    gatewaysHelp:
-      'Credentials are stored server-side and never sent to a tenant browser. Secret values are masked once saved.',
+    gatewaysHelp: 'Credentials are stored server-side and never sent to a tenant browser. Secret values are masked once saved.',
     smsGateway: 'SMS gateway',
     whatsappApi: 'WhatsApp Business API',
     smtpSettings: 'Email (SMTP)',
@@ -771,8 +793,7 @@ export const en = {
     secretNotSet: 'Not set',
     testConnection: 'Test connection',
     demoAccountsTitle: 'Built-in demo accounts',
-    demoAccountsHelp:
-      'Pre-seeded test logins. Use them to walk the whole product, or hand them to a reviewer.',
+    demoAccountsHelp: 'Pre-seeded test logins. Use them to walk the whole product, or hand them to a reviewer.',
     loginAs: 'Sign in as this account',
     copyCredentials: 'Copy credentials',
     copied: 'Copied',
@@ -781,11 +802,9 @@ export const en = {
     accountLabel: 'Account',
     accountPassword: 'Password',
     notConfigured: 'Service role key not configured',
-    notConfiguredHelp:
-      'Set SUPABASE_SERVICE_ROLE_KEY in your environment to use the Super Admin panel.',
+    notConfiguredHelp: 'Set SUPABASE_SERVICE_ROLE_KEY in your environment to use the Super Admin panel.',
     accessDenied: 'This area is restricted to the platform administrator',
   },
-
   testPanel: {
     title: 'QA Test Panel',
     subtitle: 'Switch roles, trigger alerts, preview payloads, probe RLS',
@@ -798,13 +817,11 @@ export const en = {
     refreshAllAlerts: 'Recompute all alerts',
     alertsGenerated: 'alerts currently open',
     notifyPreview: 'Baki notification payloads',
-    notifyPreviewHelp:
-      'Render an SMS, WhatsApp and Email reminder for a real customer without sending anything.',
+    notifyPreviewHelp: 'Render an SMS, WhatsApp and Email reminder for a real customer without sending anything.',
     pickCustomer: 'Pick a customer',
     renderPayloads: 'Render payloads',
     rlsProbe: 'RLS isolation probe',
-    rlsProbeHelp:
-      'Verifies every public table has RLS enabled, forced and backed by policies.',
+    rlsProbeHelp: 'Verifies every public table has RLS enabled, forced and backed by policies.',
     runProbe: 'Run probe',
     tableName: 'Table',
     rlsEnabled: 'RLS',
@@ -816,41 +833,32 @@ export const en = {
     fail: 'FAIL',
     warn: 'WARN',
     crossTenantTest: 'Cross-tenant read test',
-    crossTenantHelp:
-      'Reads another tenant rows with that tenant own credentials and confirms the counts never overlap.',
+    crossTenantHelp: 'Reads another tenant rows with that tenant own credentials and confirms the counts never overlap.',
     runCrossTenant: 'Run isolation test',
     isolationOk: 'Isolation verified — no tenant can see another tenant data',
     isolationFail: 'Isolation FAILED — review the policies immediately',
     disabled: 'The test panel is disabled',
     disabledHelp: 'Set NEXT_PUBLIC_ENABLE_TEST_PANEL=true to enable it.',
   },
-
   landing: {
     heroBadge: 'Free for your first month — every feature',
     heroTitle: 'Know your stock. Collect your Baki.',
-    heroSubtitle:
-      'A mobile-first inventory, POS and digital credit ledger built for grocery shops, pharmacies and restaurants. Scan an invoice, sell in two taps, and never lose track of who owes you.',
+    heroSubtitle: 'A mobile-first inventory, POS and digital credit ledger built for grocery shops, pharmacies and restaurants. Scan an invoice, sell in two taps, and never lose track of who owes you.',
     ctaPrimary: 'Start free',
     ctaSecondary: 'See pricing',
     featuresTitle: 'Everything a small shop actually needs',
     feature1Title: 'Scan the invoice, skip the typing',
-    feature1Body:
-      'Photograph any vendor invoice — printed or handwritten. We read the products, pack sizes, batches and expiry dates, and highlight only what we could not read.',
+    feature1Body: 'Photograph any vendor invoice — printed or handwritten. We read the products, pack sizes, batches and expiry dates, and highlight only what we could not read.',
     feature2Title: 'Digital Baki Tally Khata',
-    feature2Body:
-      'Replace the paper notebook. Record credit sales and partial payments, see a running balance per customer, and send reminders with one tap.',
+    feature2Body: 'Replace the paper notebook. Record credit sales and partial payments, see a running balance per customer, and send reminders with one tap.',
     feature3Title: 'Nothing expires unnoticed',
-    feature3Body:
-      'Colour-coded 90 / 60 / 30-day alerts, strict FEFO dispensing for pharmacies, and an auto-built To-Buy list from your own thresholds.',
+    feature3Body: 'Colour-coded 90 / 60 / 30-day alerts, strict FEFO dispensing for pharmacies, and an auto-built To-Buy list from your own thresholds.',
     feature4Title: 'Find it on the shelf',
-    feature4Body:
-      'Godown → Store → Shelf tracking means the exact location shows up right in the POS search result.',
+    feature4Body: 'Godown → Store → Shelf tracking means the exact location shows up right in the POS search result.',
     feature5Title: 'Built for your trade',
-    feature5Body:
-      'Pick grocery, pharmacy or restaurant at signup and the whole app adapts — multi-unit stock, batch and expiry rules, or menu-to-inventory recipes.',
+    feature5Body: 'Pick grocery, pharmacy or restaurant at signup and the whole app adapts — multi-unit stock, batch and expiry rules, or menu-to-inventory recipes.',
     feature6Title: 'Six languages, right-to-left included',
-    feature6Body:
-      'Switch instantly between English, বাংলা, हिन्दी, اردو, العربية and नेपाली — navigation, POS, Baki Khata, receipts and reports. Arabic and Urdu lay out right-to-left, and the app suggests a language based on where you open it.',
+    feature6Body: 'Switch instantly between English, বাংলা, हिन्दी, اردو, العربية and नेपाली — navigation, POS, Baki Khata, receipts and reports. Arabic and Urdu lay out right-to-left, and the app suggests a language based on where you open it.',
     modesTitle: 'One platform, three trades',
     pricingTitle: 'Simple pricing',
     pricingSubtitle: 'Start free. Pay only when you outgrow it.',
@@ -858,11 +866,9 @@ export const en = {
     mostPopular: 'Most popular',
     choosePlan: 'Choose this plan',
     currentPlanBadge: 'Your plan',
-    addonPricingNote:
-      'Automated Baki notifications over SMS, WhatsApp and Email are a paid add-on at ৳300/month.',
+    addonPricingNote: 'Automated Baki notifications over SMS, WhatsApp and Email are a paid add-on at ৳300/month.',
     footerNote: 'Built for the shops of Bangladesh.',
   },
-
   errors: {
     generic: 'Something went wrong. Please try again.',
     network: 'Could not reach the server. Check your connection.',
@@ -877,13 +883,113 @@ export const en = {
     creditBlocked: 'Baki is turned off for this customer.',
     dishUnavailable: 'This dish cannot be made — an ingredient is out of stock.',
     notConfigured: 'Supabase is not configured yet.',
-    notConfiguredBody:
-      'Copy .env.example to .env.local, fill in your Supabase URL and keys, then restart the dev server.',
+    notConfiguredBody: 'Copy .env.example to .env.local, fill in your Supabase URL and keys, then restart the dev server.',
     goHome: 'Go to dashboard',
     goBack: 'Go back',
   },
+  employees: {
+    title: 'Employees',
+    subtitle: 'Everyone who works here, whether or not they sign in',
+    add: 'Add employee',
+    edit: 'Edit employee',
+    code: 'Staff ID',
+    designation: 'Designation',
+    department: 'Department',
+    employmentType: 'Employment type',
+    types: {
+      full_time: 'Full time',
+      part_time: 'Part time',
+      contract: 'Contract',
+      daily_wage: 'Daily wage',
+      intern: 'Intern',
+    },
+    joinedAt: 'Joined on',
+    leftAt: 'Left on',
+    salary: 'Salary',
+    salaryCycle: 'Paid',
+    cycles: {
+      monthly: 'Monthly',
+      weekly: 'Weekly',
+      daily: 'Daily',
+      hourly: 'Hourly',
+      commission: 'Commission',
+    },
+    paymentAccount: 'bKash / bank account',
+    nationalId: 'NID number',
+    dateOfBirth: 'Date of birth',
+    bloodGroup: 'Blood group',
+    emergencyContact: 'Emergency contact',
+    emergencyPhone: 'Emergency phone',
+    hasLogin: 'Can sign in',
+    noLogin: 'No login',
+    noLoginHelp: 'Staff without a login still get a full HR record — useful for a cleaner, guard or delivery rider.',
+    former: 'Former staff',
+    noEmployees: 'No employees yet. Add the people who work with you.',
+    tabPerson: 'Person',
+    tabJob: 'Job & pay',
+    tabAccess: 'Access',
+    monthlyPayroll: 'Monthly payroll',
+  },
+  permissions: {
+    title: 'What they can do',
+    help: 'Start from the role, then turn individual things on or off.',
+    resetToRole: 'Reset to role defaults',
+    needsLogin: 'Permissions apply to people who can sign in. Add a login first.',
+    keys: {
+      'pos.sell': 'Make sales',
+      'pos.discount': 'Give discounts',
+      'pos.void': 'Cancel a sale',
+      'inventory.view': 'See stock',
+      'inventory.edit': 'Add and edit products',
+      'inventory.adjust': 'Adjust stock counts',
+      'purchase.receive': 'Receive stock',
+      'purchase.scan': 'Scan invoices',
+      'baki.view': 'See the Baki Khata',
+      'baki.collect': 'Collect Baki',
+      'baki.waive': 'Write off Baki',
+      'customers.manage': 'Manage customers',
+      'vendors.manage': 'Manage vendors',
+      'reports.view': 'See reports',
+      'reports.pnl': 'See profit & loss',
+      'expenses.view': 'See expenses',
+      'expenses.manage': 'Record expenses',
+      'employees.manage': 'Manage employees',
+      'settings.manage': 'Change settings',
+    },
+  },
+  expenses: {
+    title: 'Expenses',
+    subtitle: 'Money going out that is not stock',
+    add: 'Add expense',
+    edit: 'Edit expense',
+    spentAt: 'Spent on',
+    category: 'Category',
+    paidTo: 'Paid to',
+    reference: 'Bill / reference no.',
+    thisMonth: 'Spent this month',
+    lastMonth: 'Last month',
+    byCategory: 'Where it went',
+    biggest: 'Biggest category',
+    entries: 'entries',
+    noExpenses: 'No expenses recorded yet. Add the rent, the electricity bill, the staff tea.',
+    manageCategories: 'Categories',
+    addCategory: 'Add category',
+    categoryHelp: 'Add your own, like generator diesel or mosque donation. Switch off the ones you never use.',
+    linkEmployee: 'For which employee',
+    notStock: 'Stock purchases are not expenses here — they already count as cost of goods when you receive them.',
+  },
+  scans: {
+    title: 'Scanned invoices',
+    subtitle: 'Every invoice you have photographed, and what we read from it',
+    noScans: 'No invoices scanned yet.',
+    scannedAt: 'Scanned',
+    itemsFound: 'items read',
+    review: 'Review again',
+    alreadyCommitted: 'Already added to stock',
+    notCommitted: 'Not added to stock yet',
+    committedHelp: 'Reviewing again will not double your stock — committing a second time is blocked.',
+  },
 } as const;
-
 
 /**
  * Widens the literal types produced by `as const` back to `string`, while

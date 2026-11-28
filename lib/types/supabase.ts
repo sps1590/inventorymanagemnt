@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "addons": {
                   Row: {
@@ -279,6 +261,84 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"employees": {
+                  Row: {
+                    "address": string | null,"blood_group": string | null,"created_at": string,"created_by": string | null,"date_of_birth": string | null,"department": string | null,"designation": string | null,"email": string | null,"emergency_contact_name": string | null,"emergency_contact_phone": string | null,"employee_code": string | null,"employment_type": Database["public"]['Enums']["employment_type"],"full_name": string,"full_name_bn": string | null,"id": string,"is_active": boolean,"joined_at": string | null,"left_at": string | null,"national_id": string | null,"notes": string | null,"payment_account": string | null,"payment_method": string | null,"phone": string | null,"photo_url": string | null,"profile_id": string | null,"role": Database["public"]['Enums']["user_role"],"salary_amount": number,"salary_cycle": Database["public"]['Enums']["salary_cycle"],"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"blood_group"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_of_birth"?: string | null,"department"?: string | null,"designation"?: string | null,"email"?: string | null,"emergency_contact_name"?: string | null,"emergency_contact_phone"?: string | null,"employee_code"?: string | null,"employment_type"?: Database["public"]['Enums']["employment_type"],"full_name": string,"full_name_bn"?: string | null,"id"?: string,"is_active"?: boolean,"joined_at"?: string | null,"left_at"?: string | null,"national_id"?: string | null,"notes"?: string | null,"payment_account"?: string | null,"payment_method"?: string | null,"phone"?: string | null,"photo_url"?: string | null,"profile_id"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"salary_amount"?: number,"salary_cycle"?: Database["public"]['Enums']["salary_cycle"],"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"blood_group"?: string | null,"created_at"?: string,"created_by"?: string | null,"date_of_birth"?: string | null,"department"?: string | null,"designation"?: string | null,"email"?: string | null,"emergency_contact_name"?: string | null,"emergency_contact_phone"?: string | null,"employee_code"?: string | null,"employment_type"?: Database["public"]['Enums']["employment_type"],"full_name"?: string,"full_name_bn"?: string | null,"id"?: string,"is_active"?: boolean,"joined_at"?: string | null,"left_at"?: string | null,"national_id"?: string | null,"notes"?: string | null,"payment_account"?: string | null,"payment_method"?: string | null,"phone"?: string | null,"photo_url"?: string | null,"profile_id"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"salary_amount"?: number,"salary_cycle"?: Database["public"]['Enums']["salary_cycle"],"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "employees_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "employees_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expense_categories": {
+                  Row: {
+                    "code": string,"created_at": string,"icon": string | null,"id": string,"is_active": boolean,"is_system": boolean,"name_bn": string,"name_en": string,"sort_order": number,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"icon"?: string | null,"id"?: string,"is_active"?: boolean,"is_system"?: boolean,"name_bn": string,"name_en": string,"sort_order"?: number,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"icon"?: string | null,"id"?: string,"is_active"?: boolean,"is_system"?: boolean,"name_bn"?: string,"name_en"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_categories_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount": number,"category_id": string | null,"created_at": string,"created_by": string | null,"employee_id": string | null,"id": string,"note": string | null,"paid_to": string | null,"payment_method": string,"receipt_url": string | null,"reference_no": string | null,"spent_at": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"employee_id"?: string | null,"id"?: string,"note"?: string | null,"paid_to"?: string | null,"payment_method"?: string,"receipt_url"?: string | null,"reference_no"?: string | null,"spent_at"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"employee_id"?: string | null,"id"?: string,"note"?: string | null,"paid_to"?: string | null,"payment_method"?: string,"receipt_url"?: string | null,"reference_no"?: string | null,"spent_at"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "expense_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_employee_id_fkey"
+      columns: ["employee_id"]
+isOneToOne: false
+      referencedRelation: "employees"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"locations": {
                   Row: {
                     "code": string | null,"created_at": string,"full_path": string | null,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["location_kind"],"name": string,"name_bn": string | null,"parent_id": string | null,"sort_order": number,"tenant_id": string,"updated_at": string
@@ -413,14 +473,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"is_demo": boolean,"last_login_at": string | null,"locale": string,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"tenant_id": string | null,"updated_at": string
+                    "avatar_url": string | null,"created_at": string,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"is_demo": boolean,"last_login_at": string | null,"locale": string,"permissions": NonNullable<Json>,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"tenant_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
+                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
+                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1346,6 +1406,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"v_expense_summary": {
+                  Row: {
+                    "category_code": string | null,"category_icon": string | null,"category_id": string | null,"category_name_bn": string | null,"category_name_en": string | null,"entry_count": number | null,"month": string | null,"tenant_id": string,"total": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "expense_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"v_expiry_watch": {
                   Row: {
                     "batch_id": string,"batch_no": string | null,"color_code": string | null,"cost_price": number,"days_left": number | null,"exp_date": string | null,"expiry_bucket": string | null,"generic_name": string | null,"location_path": string | null,"lot_no": string | null,"mfg_date": string | null,"product_id": string,"product_name": string,"qty_available": number,"sell_price": number,"tenant_id": string,"unit_code": string,"value_at_cost": number | null,"vendor_name": string | null
@@ -1565,6 +1645,9 @@ isOneToOne: false
 "menu_item_max_servings":
 { Args: { "p_menu_product": string,"p_tenant"?: string }; Returns: number
                            },
+"my_permissions":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "platform_metrics":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1598,306 +1681,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "addon_status": "pending"|"active"|"disabled"|"expired","alert_severity": "info"|"warning"|"critical","alert_type": "low_stock"|"out_of_stock"|"expiry_90"|"expiry_60"|"expiry_30"|"expired"|"dead_stock"|"baki_overdue"|"vendor_due","baki_txn_type": "opening"|"credit_sale"|"payment"|"adjustment"|"write_off"|"sale_return","business_type": "grocery"|"pharmacy"|"restaurant","doc_status": "draft"|"posted"|"void","location_kind": "warehouse"|"store"|"rack","movement_type": "purchase"|"purchase_return"|"sale"|"sale_return"|"adjustment"|"transfer_in"|"transfer_out"|"wastage"|"recipe_consume"|"opening","notify_channel": "sms"|"whatsapp"|"email","notify_status": "preview"|"queued"|"sent"|"failed"|"blocked_unpaid","ocr_status": "uploaded"|"processing"|"parsed"|"failed"|"committed","payment_method": "cash"|"bkash"|"nagad"|"rocket"|"card"|"bank"|"credit"|"mixed","payment_status": "unpaid"|"partial"|"paid","product_kind": "goods"|"raw_material"|"menu_item","resto_item_status": "pending"|"preparing"|"ready"|"served"|"void","resto_order_status": "open"|"sent_to_kitchen"|"preparing"|"ready"|"served"|"billed"|"canceled","resto_order_type": "dine_in"|"takeaway"|"delivery","sale_channel": "pos"|"restaurant"|"online","sale_status": "completed"|"parked"|"void","sale_type": "cash"|"credit"|"mixed","subscription_status": "trialing"|"free"|"active"|"past_due"|"canceled"|"suspended","table_status": "free"|"occupied"|"reserved","user_role": "super_admin"|"owner"|"manager"|"cashier"|"staff","vendor_order_status": "open"|"partially_received"|"received"|"canceled"
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"storage": {
-          Tables: {
-            "bucket_lifecycle_states": {
-                  Row: {
-                    "bucket_id": string,"claim_id": string | null,"claim_until": string | null,"continuation": Json | null,"failure_count": number,"generation": string | null,"last_completed_at": string | null,"last_error": Json | null,"last_result": Json | null,"last_started_at": string | null,"last_success_at": string | null,"next_run_at": string | null,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bucket_id": string,"claim_id"?: string | null,"claim_until"?: string | null,"continuation"?: Json | null,"failure_count"?: number,"generation"?: string | null,"last_completed_at"?: string | null,"last_error"?: Json | null,"last_result"?: Json | null,"last_started_at"?: string | null,"last_success_at"?: string | null,"next_run_at"?: string | null,"updated_at"?: string
-                  }
-                  Update: {
-                    "bucket_id"?: string,"claim_id"?: string | null,"claim_until"?: string | null,"continuation"?: Json | null,"failure_count"?: number,"generation"?: string | null,"last_completed_at"?: string | null,"last_error"?: Json | null,"last_result"?: Json | null,"last_started_at"?: string | null,"last_success_at"?: string | null,"next_run_at"?: string | null,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "bucket_lifecycle_states_bucket_id_fkey"
-      columns: ["bucket_id"]
-isOneToOne: true
-      referencedRelation: "buckets"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"buckets": {
-                  Row: {
-                    "allowed_mime_types": (string)[] | null,"avif_autodetection": boolean | null,"created_at": string | null,"file_size_limit": number | null,"id": string,"lifecycle_configuration": Json | null,"lifecycle_configuration_generation": string | null,"name": string,"owner": string | null,"owner_id": string | null,"public": boolean | null,"type": Database["storage"]['Enums']["buckettype"],"updated_at": string | null,"versioning_status": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "allowed_mime_types"?: (string)[] | null,"avif_autodetection"?: boolean | null,"created_at"?: string | null,"file_size_limit"?: number | null,"id": string,"lifecycle_configuration"?: Json | null,"lifecycle_configuration_generation"?: string | null,"name": string,"owner"?: string | null,"owner_id"?: string | null,"public"?: boolean | null,"type"?: Database["storage"]['Enums']["buckettype"],"updated_at"?: string | null,"versioning_status"?: string
-                  }
-                  Update: {
-                    "allowed_mime_types"?: (string)[] | null,"avif_autodetection"?: boolean | null,"created_at"?: string | null,"file_size_limit"?: number | null,"id"?: string,"lifecycle_configuration"?: Json | null,"lifecycle_configuration_generation"?: string | null,"name"?: string,"owner"?: string | null,"owner_id"?: string | null,"public"?: boolean | null,"type"?: Database["storage"]['Enums']["buckettype"],"updated_at"?: string | null,"versioning_status"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"buckets_analytics": {
-                  Row: {
-                    "created_at": string,"deleted_at": string | null,"format": string,"id": string,"name": string,"type": Database["storage"]['Enums']["buckettype"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"format"?: string,"id"?: string,"name": string,"type"?: Database["storage"]['Enums']["buckettype"],"updated_at"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"format"?: string,"id"?: string,"name"?: string,"type"?: Database["storage"]['Enums']["buckettype"],"updated_at"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"buckets_vectors": {
-                  Row: {
-                    "created_at": string,"id": string,"type": Database["storage"]['Enums']["buckettype"],"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"id": string,"type"?: Database["storage"]['Enums']["buckettype"],"updated_at"?: string
-                  }
-                  Update: {
-                    "created_at"?: string,"id"?: string,"type"?: Database["storage"]['Enums']["buckettype"],"updated_at"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"iceberg_namespaces": {
-                  Row: {
-                    "bucket_name": string,"catalog_id": string,"created_at": string,"id": string,"metadata": NonNullable<Json>,"name": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bucket_name": string,"catalog_id": string,"created_at"?: string,"id"?: string,"metadata"?: NonNullable<Json>,"name": string,"updated_at"?: string
-                  }
-                  Update: {
-                    "bucket_name"?: string,"catalog_id"?: string,"created_at"?: string,"id"?: string,"metadata"?: NonNullable<Json>,"name"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "iceberg_namespaces_catalog_id_fkey"
-      columns: ["catalog_id"]
-isOneToOne: false
-      referencedRelation: "buckets_analytics"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"iceberg_tables": {
-                  Row: {
-                    "bucket_name": string,"catalog_id": string,"created_at": string,"id": string,"location": string,"name": string,"namespace_id": string,"remote_table_id": string | null,"shard_id": string | null,"shard_key": string | null,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bucket_name": string,"catalog_id": string,"created_at"?: string,"id"?: string,"location": string,"name": string,"namespace_id": string,"remote_table_id"?: string | null,"shard_id"?: string | null,"shard_key"?: string | null,"updated_at"?: string
-                  }
-                  Update: {
-                    "bucket_name"?: string,"catalog_id"?: string,"created_at"?: string,"id"?: string,"location"?: string,"name"?: string,"namespace_id"?: string,"remote_table_id"?: string | null,"shard_id"?: string | null,"shard_key"?: string | null,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "iceberg_tables_catalog_id_fkey"
-      columns: ["catalog_id"]
-isOneToOne: false
-      referencedRelation: "buckets_analytics"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "iceberg_tables_namespace_id_fkey"
-      columns: ["namespace_id"]
-isOneToOne: false
-      referencedRelation: "iceberg_namespaces"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"lifecycle_abandoned_artifacts": {
-                  Row: {
-                    "attempted_at": string,"bucket_id": string,"key": string,"name": string,"version": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "attempted_at"?: string,"bucket_id": string,"key": string,"name": string,"version"?: string | null
-                  }
-                  Update: {
-                    "attempted_at"?: string,"bucket_id"?: string,"key"?: string,"name"?: string,"version"?: string | null
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"migrations": {
-                  Row: {
-                    "executed_at": string | null,"hash": string,"id": number,"name": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "executed_at"?: string | null,"hash": string,"id": number,"name": string
-                  }
-                  Update: {
-                    "executed_at"?: string | null,"hash"?: string,"id"?: number,"name"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"objects": {
-                  Row: {
-                    "archived_at": string | null,"bucket_id": string | null,"created_at": string | null,"id": string,"is_delete_marker": boolean,"is_versioned": boolean,"last_accessed_at": string | null,"metadata": Json | null,"name": string | null,"owner": string | null,"owner_id": string | null,"path_tokens": (string)[] | null,"updated_at": string | null,"user_metadata": Json | null,"version": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "archived_at"?: string | null,"bucket_id"?: string | null,"created_at"?: string | null,"id"?: string,"is_delete_marker"?: boolean,"is_versioned"?: boolean,"last_accessed_at"?: string | null,"metadata"?: Json | null,"name"?: string | null,"owner"?: string | null,"owner_id"?: string | null,"path_tokens"?: never,"updated_at"?: string | null,"user_metadata"?: Json | null,"version"?: string | null
-                  }
-                  Update: {
-                    "archived_at"?: string | null,"bucket_id"?: string | null,"created_at"?: string | null,"id"?: string,"is_delete_marker"?: boolean,"is_versioned"?: boolean,"last_accessed_at"?: string | null,"metadata"?: Json | null,"name"?: string | null,"owner"?: string | null,"owner_id"?: string | null,"path_tokens"?: never,"updated_at"?: string | null,"user_metadata"?: Json | null,"version"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "objects_bucketId_fkey"
-      columns: ["bucket_id"]
-isOneToOne: false
-      referencedRelation: "buckets"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"s3_multipart_uploads": {
-                  Row: {
-                    "bucket_id": string,"created_at": string,"id": string,"in_progress_size": number,"key": string,"metadata": Json | null,"owner_id": string | null,"upload_signature": string,"user_metadata": Json | null,"version": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bucket_id": string,"created_at"?: string,"id": string,"in_progress_size"?: number,"key": string,"metadata"?: Json | null,"owner_id"?: string | null,"upload_signature": string,"user_metadata"?: Json | null,"version": string
-                  }
-                  Update: {
-                    "bucket_id"?: string,"created_at"?: string,"id"?: string,"in_progress_size"?: number,"key"?: string,"metadata"?: Json | null,"owner_id"?: string | null,"upload_signature"?: string,"user_metadata"?: Json | null,"version"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "s3_multipart_uploads_bucket_id_fkey"
-      columns: ["bucket_id"]
-isOneToOne: false
-      referencedRelation: "buckets"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"s3_multipart_uploads_parts": {
-                  Row: {
-                    "bucket_id": string,"created_at": string,"etag": string,"id": string,"key": string,"owner_id": string | null,"part_number": number,"size": number,"upload_id": string,"version": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bucket_id": string,"created_at"?: string,"etag": string,"id"?: string,"key": string,"owner_id"?: string | null,"part_number": number,"size"?: number,"upload_id": string,"version": string
-                  }
-                  Update: {
-                    "bucket_id"?: string,"created_at"?: string,"etag"?: string,"id"?: string,"key"?: string,"owner_id"?: string | null,"part_number"?: number,"size"?: number,"upload_id"?: string,"version"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "s3_multipart_uploads_parts_bucket_id_fkey"
-      columns: ["bucket_id"]
-isOneToOne: false
-      referencedRelation: "buckets"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "s3_multipart_uploads_parts_upload_id_fkey"
-      columns: ["upload_id"]
-isOneToOne: false
-      referencedRelation: "s3_multipart_uploads"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"vector_indexes": {
-                  Row: {
-                    "bucket_id": string,"created_at": string,"data_type": string,"dimension": number,"distance_metric": string,"id": string,"metadata_configuration": Json | null,"name": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "bucket_id": string,"created_at"?: string,"data_type": string,"dimension": number,"distance_metric": string,"id"?: string,"metadata_configuration"?: Json | null,"name": string,"updated_at"?: string
-                  }
-                  Update: {
-                    "bucket_id"?: string,"created_at"?: string,"data_type"?: string,"dimension"?: number,"distance_metric"?: string,"id"?: string,"metadata_configuration"?: Json | null,"name"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "vector_indexes_bucket_id_fkey"
-      columns: ["bucket_id"]
-isOneToOne: false
-      referencedRelation: "buckets_vectors"
-      referencedColumns: ["id"]
-    }
-                  ]
-                }
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "allow_any_operation":
-{ Args: { "expected_operations": (string)[] }; Returns: boolean
-                           },
-"allow_only_operation":
-{ Args: { "expected_operation": string }; Returns: boolean
-                           },
-"can_insert_object":
-{ Args: { "bucketid": string,"metadata": Json,"name": string,"owner": string }; Returns: undefined
-                           },
-"delete_lifecycle_objects":
-{ Args: { "object_ids": (string)[] }; Returns: {
-              "id": string,"is_delete_marker": boolean,"metadata": Json
-            }[]
-                           },
-"extension":
-{ Args: { "name": string }; Returns: string
-                           },
-"filename":
-{ Args: { "name": string }; Returns: string
-                           },
-"foldername":
-{ Args: { "name": string }; Returns: (string)[]
-                           },
-"get_common_prefix":
-{ Args: { "p_delimiter": string,"p_key": string,"p_prefix": string }; Returns: string
-                           },
-"get_size_by_bucket":
-{ Args: { "delete_markers"?: string,"noncurrent_versions"?: string }; Returns: {
-              "bucket_id": string,"size": number
-            }[]
-                           },
-"list_multipart_uploads_with_delimiter":
-{ Args: { "bucket_id": string,"delimiter_param": string,"max_keys"?: number,"next_key_token"?: string,"next_upload_token"?: string,"prefix_param": string,"raw_prefix_param"?: string }; Returns: {
-              "created_at": string,"id": string,"key": string
-            }[]
-                           },
-"list_objects_with_delimiter":
-{ Args: { "_bucket_id": string,"delete_markers"?: string,"delimiter_param": string,"max_keys"?: number,"next_token"?: string,"next_token_archived_at"?: string,"next_token_version"?: string,"noncurrent_versions"?: string,"prefix_param": string,"sort_order"?: string,"start_after"?: string }; Returns: {
-              "archived_at": string,"created_at": string,"id": string,"is_delete_marker": boolean,"is_versioned": boolean,"last_accessed_at": string,"metadata": Json,"name": string,"updated_at": string,"version": string
-            }[]
-                           },
-"operation":
-{ Args: Record<PropertyKey, never>; Returns: string
-                           },
-"reconcile_lifecycle_state":
-{ Args: { "policy_changed": boolean,"target_bucket_id": string }; Returns: undefined
-                           },
-"search":
-{ Args: { "bucketname": string,"delete_markers"?: string,"levels"?: number,"limits"?: number,"noncurrent_versions"?: string,"offsets"?: number,"prefix": string,"search"?: string,"sortcolumn"?: string,"sortorder"?: string }; Returns: {
-              "archived_at": string,"created_at": string,"id": string,"is_delete_marker": boolean,"is_versioned": boolean,"last_accessed_at": string,"metadata": Json,"name": string,"updated_at": string,"version": string
-            }[]
-                           },
-"search_by_timestamp":
-{ Args: { "delete_markers"?: string,"noncurrent_versions"?: string,"p_bucket_id": string,"p_level": number,"p_limit": number,"p_prefix": string,"p_sort_column": string,"p_sort_column_after": string,"p_sort_order": string,"p_start_after": string,"p_start_after_version"?: string }; Returns: {
-              "archived_at": string,"created_at": string,"id": string,"is_delete_marker": boolean,"is_versioned": boolean,"key": string,"last_accessed_at": string,"metadata": Json,"name": string,"updated_at": string,"version": string
-            }[]
-                           },
-"search_v2":
-{ Args: { "bucket_name": string,"delete_markers"?: string,"levels"?: number,"limits"?: number,"noncurrent_versions"?: string,"prefix": string,"sort_column"?: string,"sort_column_after"?: string,"sort_order"?: string,"start_after"?: string,"start_after_archived_at"?: string,"start_after_is_continuation"?: boolean,"start_after_version"?: string }; Returns: {
-              "archived_at": string,"created_at": string,"id": string,"is_delete_marker": boolean,"is_versioned": boolean,"key": string,"last_accessed_at": string,"metadata": Json,"name": string,"updated_at": string,"version": string
-            }[]
-                           }
-          }
-          Enums: {
-            "buckettype": "STANDARD"|"ANALYTICS"|"VECTOR"
+            "addon_status": "pending"|"active"|"disabled"|"expired","alert_severity": "info"|"warning"|"critical","alert_type": "low_stock"|"out_of_stock"|"expiry_90"|"expiry_60"|"expiry_30"|"expired"|"dead_stock"|"baki_overdue"|"vendor_due","baki_txn_type": "opening"|"credit_sale"|"payment"|"adjustment"|"write_off"|"sale_return","business_type": "grocery"|"pharmacy"|"restaurant","doc_status": "draft"|"posted"|"void","employment_type": "full_time"|"part_time"|"contract"|"daily_wage"|"intern","location_kind": "warehouse"|"store"|"rack","movement_type": "purchase"|"purchase_return"|"sale"|"sale_return"|"adjustment"|"transfer_in"|"transfer_out"|"wastage"|"recipe_consume"|"opening","notify_channel": "sms"|"whatsapp"|"email","notify_status": "preview"|"queued"|"sent"|"failed"|"blocked_unpaid","ocr_status": "uploaded"|"processing"|"parsed"|"failed"|"committed","payment_method": "cash"|"bkash"|"nagad"|"rocket"|"card"|"bank"|"credit"|"mixed","payment_status": "unpaid"|"partial"|"paid","product_kind": "goods"|"raw_material"|"menu_item","resto_item_status": "pending"|"preparing"|"ready"|"served"|"void","resto_order_status": "open"|"sent_to_kitchen"|"preparing"|"ready"|"served"|"billed"|"canceled","resto_order_type": "dine_in"|"takeaway"|"delivery","salary_cycle": "monthly"|"weekly"|"daily"|"hourly"|"commission","sale_channel": "pos"|"restaurant"|"online","sale_status": "completed"|"parked"|"void","sale_type": "cash"|"credit"|"mixed","subscription_status": "trialing"|"free"|"active"|"past_due"|"canceled"|"suspended","table_status": "free"|"occupied"|"reserved","user_role": "super_admin"|"owner"|"manager"|"cashier"|"staff","vendor_order_status": "open"|"partially_received"|"received"|"canceled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2011,17 +1795,9 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
+  "public": {
           Enums: {
-            
-          }
-        },"public": {
-          Enums: {
-            "addon_status": ["pending", "active", "disabled", "expired"],"alert_severity": ["info", "warning", "critical"],"alert_type": ["low_stock", "out_of_stock", "expiry_90", "expiry_60", "expiry_30", "expired", "dead_stock", "baki_overdue", "vendor_due"],"baki_txn_type": ["opening", "credit_sale", "payment", "adjustment", "write_off", "sale_return"],"business_type": ["grocery", "pharmacy", "restaurant"],"doc_status": ["draft", "posted", "void"],"location_kind": ["warehouse", "store", "rack"],"movement_type": ["purchase", "purchase_return", "sale", "sale_return", "adjustment", "transfer_in", "transfer_out", "wastage", "recipe_consume", "opening"],"notify_channel": ["sms", "whatsapp", "email"],"notify_status": ["preview", "queued", "sent", "failed", "blocked_unpaid"],"ocr_status": ["uploaded", "processing", "parsed", "failed", "committed"],"payment_method": ["cash", "bkash", "nagad", "rocket", "card", "bank", "credit", "mixed"],"payment_status": ["unpaid", "partial", "paid"],"product_kind": ["goods", "raw_material", "menu_item"],"resto_item_status": ["pending", "preparing", "ready", "served", "void"],"resto_order_status": ["open", "sent_to_kitchen", "preparing", "ready", "served", "billed", "canceled"],"resto_order_type": ["dine_in", "takeaway", "delivery"],"sale_channel": ["pos", "restaurant", "online"],"sale_status": ["completed", "parked", "void"],"sale_type": ["cash", "credit", "mixed"],"subscription_status": ["trialing", "free", "active", "past_due", "canceled", "suspended"],"table_status": ["free", "occupied", "reserved"],"user_role": ["super_admin", "owner", "manager", "cashier", "staff"],"vendor_order_status": ["open", "partially_received", "received", "canceled"]
-          }
-        },"storage": {
-          Enums: {
-            "buckettype": ["STANDARD", "ANALYTICS", "VECTOR"]
+            "addon_status": ["pending", "active", "disabled", "expired"],"alert_severity": ["info", "warning", "critical"],"alert_type": ["low_stock", "out_of_stock", "expiry_90", "expiry_60", "expiry_30", "expired", "dead_stock", "baki_overdue", "vendor_due"],"baki_txn_type": ["opening", "credit_sale", "payment", "adjustment", "write_off", "sale_return"],"business_type": ["grocery", "pharmacy", "restaurant"],"doc_status": ["draft", "posted", "void"],"employment_type": ["full_time", "part_time", "contract", "daily_wage", "intern"],"location_kind": ["warehouse", "store", "rack"],"movement_type": ["purchase", "purchase_return", "sale", "sale_return", "adjustment", "transfer_in", "transfer_out", "wastage", "recipe_consume", "opening"],"notify_channel": ["sms", "whatsapp", "email"],"notify_status": ["preview", "queued", "sent", "failed", "blocked_unpaid"],"ocr_status": ["uploaded", "processing", "parsed", "failed", "committed"],"payment_method": ["cash", "bkash", "nagad", "rocket", "card", "bank", "credit", "mixed"],"payment_status": ["unpaid", "partial", "paid"],"product_kind": ["goods", "raw_material", "menu_item"],"resto_item_status": ["pending", "preparing", "ready", "served", "void"],"resto_order_status": ["open", "sent_to_kitchen", "preparing", "ready", "served", "billed", "canceled"],"resto_order_type": ["dine_in", "takeaway", "delivery"],"salary_cycle": ["monthly", "weekly", "daily", "hourly", "commission"],"sale_channel": ["pos", "restaurant", "online"],"sale_status": ["completed", "parked", "void"],"sale_type": ["cash", "credit", "mixed"],"subscription_status": ["trialing", "free", "active", "past_due", "canceled", "suspended"],"table_status": ["free", "occupied", "reserved"],"user_role": ["super_admin", "owner", "manager", "cashier", "staff"],"vendor_order_status": ["open", "partially_received", "received", "canceled"]
           }
         }
 } as const

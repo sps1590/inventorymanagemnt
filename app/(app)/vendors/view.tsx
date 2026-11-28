@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Banknote, CalendarDays, Phone, Plus, Truck, UserRound } from 'lucide-react';
+import { Banknote, CalendarDays, Pencil, Phone, Plus, Truck, UserRound } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/toast';
@@ -42,6 +42,7 @@ export function VendorsView({
   const toast = useToast();
 
   const [addOpen, setAddOpen] = React.useState(false);
+  const [editVendor, setEditVendor] = React.useState<Vendor | null>(null);
   const [payFor, setPayFor] = React.useState<Vendor | null>(null);
 
   const totalDue = vendors.reduce((s, v) => s + Number(v.current_due ?? 0), 0);
@@ -152,6 +153,10 @@ export function VendorsView({
                       <Banknote className="size-4" />
                       {t.vendors.recordPayment}
                     </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setEditVendor(v)}>
+                      <Pencil className="size-4" />
+                      <span className="sr-only">{t.common.edit}</span>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -161,10 +166,19 @@ export function VendorsView({
       )}
 
       <AddVendorDialog
-        open={addOpen}
-        onOpenChange={setAddOpen}
+        key={editVendor?.id ?? 'new'}
+        vendor={editVendor}
+        open={addOpen || editVendor !== null}
+        onOpenChange={(o) => {
+          if (!o) {
+            setAddOpen(false);
+            setEditVendor(null);
+          }
+        }}
         onSaved={() => {
-          toast.success(t.common.save);
+          toast.success(editVendor ? t.common.updated : t.common.created);
+          setAddOpen(false);
+          setEditVendor(null);
           router.refresh();
         }}
       />
@@ -183,43 +197,49 @@ export function VendorsView({
 }
 
 function AddVendorDialog({
+  vendor,
   open,
   onOpenChange,
   onSaved,
 }: {
+  vendor: Vendor | null;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onSaved: () => void;
 }) {
   const { t } = useI18n();
   const toast = useToast();
+  const isEdit = vendor !== null;
 
-  const [company, setCompany] = React.useState('');
-  const [rep, setRep] = React.useState('');
-  const [repPhone, setRepPhone] = React.useState('');
-  const [designation, setDesignation] = React.useState('MR');
-  const [phone, setPhone] = React.useState('');
-  const [address, setAddress] = React.useState('');
-  const [terms, setTerms] = React.useState('0');
-  const [visitNote, setVisitNote] = React.useState('');
+  const [company, setCompany] = React.useState(vendor?.company_name ?? '');
+  const [rep, setRep] = React.useState(vendor?.rep_name ?? '');
+  const [repPhone, setRepPhone] = React.useState(vendor?.rep_phone ?? '');
+  const [designation, setDesignation] = React.useState(vendor?.rep_designation ?? 'MR');
+  const [phone, setPhone] = React.useState(vendor?.phone ?? '');
+  const [address, setAddress] = React.useState(vendor?.address ?? '');
+  const [terms, setTerms] = React.useState(String(vendor?.payment_terms_days ?? 0));
+  const [visitNote, setVisitNote] = React.useState(vendor?.visit_note ?? '');
   const [saving, setSaving] = React.useState(false);
 
   async function save() {
     if (company.trim().length < 2) return;
     setSaving(true);
 
-    const { error } = await createClient()
-      .from('vendors')
-      .insert({
-        company_name: company.trim(),
-        rep_name: rep.trim() || null,
-        rep_phone: repPhone.trim() || null,
-        rep_designation: designation || null,
-        phone: phone.trim() || null,
-        address: address.trim() || null,
-        payment_terms_days: Number(terms) || 0,
-        visit_note: visitNote.trim() || null,
-      } as never);
+    const supabase = createClient();
+    const payload = {
+      company_name: company.trim(),
+      rep_name: rep.trim() || null,
+      rep_phone: repPhone.trim() || null,
+      rep_designation: designation || null,
+      phone: phone.trim() || null,
+      address: address.trim() || null,
+      payment_terms_days: Number(terms) || 0,
+      visit_note: visitNote.trim() || null,
+    };
+
+    const { error } = isEdit
+      ? await supabase.from('vendors').update(payload as never).eq('id', vendor.id)
+      : await supabase.from('vendors').insert(payload as never);
 
     setSaving(false);
 
@@ -242,7 +262,7 @@ function AddVendorDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t.vendors.addVendor}</DialogTitle>
+          <DialogTitle>{isEdit ? t.common.edit : t.vendors.addVendor}</DialogTitle>
         </DialogHeader>
 
         <Field label={t.vendors.companyName} required>

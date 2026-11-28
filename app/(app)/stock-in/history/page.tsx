@@ -30,7 +30,10 @@ export default async function ScanHistoryPage() {
       .not('ocr_document_id', 'is', null)
       .order('created_at', { ascending: false })
       .limit(200),
-    supabase.from('vendors').select('*').order('name', { ascending: true }),
+    // `vendors` has company_name, not name. Ordering by a column that does
+    // not exist fails the whole request, which showed up as every vendor
+    // reading "—" rather than as an error.
+    supabase.from('vendors').select('*').order('company_name', { ascending: true }),
     supabase.from('locations').select('*').order('name', { ascending: true }),
     supabase.from('products').select('*').order('name', { ascending: true }).limit(2000),
   ]);

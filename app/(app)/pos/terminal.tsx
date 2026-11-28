@@ -570,6 +570,10 @@ export function PosTerminal({
             </dl>
 
             {/* Payment */}
+            <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t.pos.stepPay}
+            </p>
+
             <div className="space-y-2">
               <Label>{t.pos.paymentMethod}</Label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -587,10 +591,6 @@ export function PosTerminal({
                 ))}
               </div>
             </div>
-
-            <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {t.pos.stepPay}
-            </p>
 
             {/* The two things a shopkeeper actually does, as full-width labelled
                 buttons rather than an "Exact" button and a bare card icon.

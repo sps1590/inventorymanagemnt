@@ -1406,6 +1406,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"v_expense_monthly": {
+                  Row: {
+                    "expense_count": number | null,"expenses": number | null,"period": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"v_expense_summary": {
                   Row: {
                     "category_code": string | null,"category_icon": string | null,"category_id": string | null,"category_name_bn": string | null,"category_name_en": string | null,"entry_count": number | null,"month": string | null,"tenant_id": string,"total": number | null
@@ -1492,17 +1506,11 @@ isOneToOne: false
                   ]
                 },"v_pnl_monthly": {
                   Row: {
-                    "cogs": number | null,"credit_extended": number | null,"discounts": number | null,"gross_margin_pct": number | null,"gross_profit": number | null,"invoice_count": number | null,"period": string | null,"revenue_gross": number | null,"revenue_net": number | null,"tenant_id": string
+                    "cogs": number | null,"credit_extended": number | null,"discounts": number | null,"expense_count": number | null,"expenses": number | null,"gross_margin_pct": number | null,"gross_profit": number | null,"invoice_count": number | null,"net_profit": number | null,"period": string | null,"revenue_gross": number | null,"revenue_net": number | null,"tenant_id": string | null
                   }
                   ComputedFields: never
                   Relationships: [
-                    {
-      foreignKeyName: "sales_tenant_id_fkey"
-      columns: ["tenant_id"]
-isOneToOne: false
-      referencedRelation: "tenants"
-      referencedColumns: ["id"]
-    }
+                    
                   ]
                 },"v_product_stock": {
                   Row: {

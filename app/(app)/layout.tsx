@@ -1,6 +1,7 @@
 import { requireTenant } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/app/shell';
+import type { Permissions } from '@/lib/types/database';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireTenant();
@@ -19,6 +20,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         email: session.email ?? '',
         role: session.profile.role,
         isSuperAdmin: session.isSuperAdmin,
+        // Drives which nav entries appear. RLS still decides what the pages
+        // return; this only avoids offering a link that would be refused.
+        permissions: (session.profile.permissions ?? {}) as Permissions,
       }}
       tenant={{
         name: session.tenant.name,

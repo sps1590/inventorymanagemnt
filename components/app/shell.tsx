@@ -29,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
+import { can } from '@/lib/auth/permissions';
 import { createClient } from '@/lib/supabase/client';
 import { cn, initials } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -42,7 +43,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { BusinessType, Locale, UserRole } from '@/lib/types/database';
+import type {
+  BusinessType,
+  Locale,
+  PermissionKey,
+  Permissions,
+  UserRole,
+} from '@/lib/types/database';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
 import { numberLocale } from '@/lib/i18n/locales';
 
@@ -51,6 +58,8 @@ export interface ShellUser {
   email: string;
   role: UserRole;
   isSuperAdmin: boolean;
+  /** Overrides on top of the role; empty means "use the role defaults". */
+  permissions?: Permissions;
 }
 
 export interface ShellTenant {
@@ -66,6 +75,12 @@ interface NavItem {
   href: string;
   key: NavKey;
   icon: React.ComponentType<{ className?: string }>;
+  /**
+   * Capability needed to use the destination. RLS is what actually protects
+   * the data; this only stops the sidebar offering a cashier a page that will
+   * refuse them, which reads as a broken app rather than a boundary.
+   */
+  requires?: PermissionKey;
   /** Business types this item applies to; omitted = all. */
   only?: BusinessType[];
   badgeCount?: number;
@@ -76,14 +91,19 @@ interface NavSection {
   items: NavItem[];
 }
 
-function buildNav(businessType: BusinessType, alertCount: number): NavSection[] {
+function buildNav(
+  businessType: BusinessType,
+  alertCount: number,
+  role: UserRole,
+  permissions: Permissions,
+): NavSection[] {
   const sections: NavSection[] = [
     {
       group: null,
       items: [
         { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard },
         { href: '/pos', key: 'pos', icon: ShoppingCart },
-        { href: '/baki', key: 'baki', icon: CreditCard },
+        { href: '/baki', key: 'baki', icon: CreditCard, requires: 'baki.view' },
       ],
     },
     {
@@ -104,9 +124,9 @@ function buildNav(businessType: BusinessType, alertCount: number): NavSection[] 
     {
       group: 'stockIn',
       items: [
-        { href: '/stock-in', key: 'scanInvoice', icon: ScanLine },
-        { href: '/stock-in/history', key: 'scanHistory', icon: History },
-        { href: '/vendors', key: 'vendors', icon: Truck },
+        { href: '/stock-in', key: 'scanInvoice', icon: ScanLine, requires: 'purchase.scan' },
+        { href: '/stock-in/history', key: 'scanHistory', icon: History, requires: 'purchase.scan' },
+        { href: '/vendors', key: 'vendors', icon: Truck, requires: 'vendors.manage' },
         { href: '/vendors/orders', key: 'vendorOrders', icon: ClipboardList },
       ],
     },
@@ -122,9 +142,9 @@ function buildNav(businessType: BusinessType, alertCount: number): NavSection[] 
       group: null,
       items: [
         { href: '/customers', key: 'customers', icon: Users },
-        { href: '/expenses', key: 'expenses', icon: Wallet },
-        { href: '/employees', key: 'employees', icon: IdCard },
-        { href: '/reports', key: 'reports', icon: BarChart3 },
+        { href: '/expenses', key: 'expenses', icon: Wallet, requires: 'expenses.view' },
+        { href: '/employees', key: 'employees', icon: IdCard, requires: 'employees.manage' },
+        { href: '/reports', key: 'reports', icon: BarChart3, requires: 'reports.view' },
         { href: '/settings', key: 'settings', icon: Settings },
       ],
     },
@@ -133,7 +153,11 @@ function buildNav(businessType: BusinessType, alertCount: number): NavSection[] 
   return sections
     .map((section) => ({
       ...section,
-      items: section.items.filter((i) => !i.only || i.only.includes(businessType)),
+      items: section.items.filter(
+        (i) =>
+          (!i.only || i.only.includes(businessType)) &&
+          (!i.requires || can(role, permissions, i.requires)),
+      ),
     }))
     .filter((section) => section.items.length > 0);
 }
@@ -141,17 +165,21 @@ function buildNav(businessType: BusinessType, alertCount: number): NavSection[] 
 function NavLinks({
   businessType,
   alertCount,
+  role,
+  permissions,
   onNavigate,
 }: {
   businessType: BusinessType;
   alertCount: number;
+  role: UserRole;
+  permissions: Permissions;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
   const { t } = useI18n();
   const sections = React.useMemo(
-    () => buildNav(businessType, alertCount),
-    [businessType, alertCount],
+    () => buildNav(businessType, alertCount, role, permissions),
+    [businessType, alertCount, role, permissions],
   );
 
   return (
@@ -226,7 +254,12 @@ export function AppShell({
       {/* ---------------- Desktop sidebar ---------------- */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e border-border bg-background lg:flex">
         <BrandHeader tenant={tenant} businessLabel={businessLabel[tenant.businessType]} />
-        <NavLinks businessType={tenant.businessType} alertCount={alertCount} />
+        <NavLinks
+          businessType={tenant.businessType}
+          alertCount={alertCount}
+          role={user.role}
+          permissions={user.permissions ?? {}}
+        />
         <TrialFooter tenant={tenant} locale={locale} t={t} />
       </aside>
 
@@ -256,6 +289,8 @@ export function AppShell({
             </div>
             <NavLinks
               businessType={tenant.businessType}
+              role={user.role}
+              permissions={user.permissions ?? {}}
               alertCount={alertCount}
               onNavigate={() => setMobileOpen(false)}
             />

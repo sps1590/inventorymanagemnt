@@ -19,6 +19,7 @@ import {
   YAxis,
 } from 'recharts';
 import { useI18n } from '@/lib/i18n/provider';
+import { can } from '@/lib/auth/permissions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -34,6 +35,8 @@ import {
 import { EmptyState, InlineNotice, Money, PageHeader, StatTile } from '@/components/app/common';
 import { downloadCsv, toCsv } from '@/lib/utils';
 import type {
+  Permissions,
+  UserRole,
   VBakiCollectionDaily,
   VPnlMonthly,
   VProductStock,
@@ -57,6 +60,8 @@ type Range = 7 | 30 | 90;
 export function ReportsView({
   sales,
   pnl,
+  myRole,
+  myPermissions,
   topProducts,
   purchases,
   collections,
@@ -64,6 +69,8 @@ export function ReportsView({
 }: {
   sales: VSalesDaily[];
   pnl: VPnlMonthly[];
+  myRole: UserRole;
+  myPermissions: Record<string, boolean>;
   topProducts: VTopProducts[];
   purchases: VPurchaseSummary[];
   collections: VBakiCollectionDaily[];
@@ -112,11 +119,21 @@ export function ReportsView({
     { name: t.pos.credit, value: totals.credit, fill: C.amber },
   ].filter((x) => x.value > 0);
 
+  const canSeePnl = can(myRole, myPermissions as Permissions, 'reports.pnl');
+  const canSeeExpenses = can(myRole, myPermissions as Permissions, 'expenses.view');
+
   const pnlSeries = pnl.map((p) => ({
     period: fmtMonth(p.period),
     [t.reports.netRevenue]: Number(p.revenue_net ?? 0),
     [t.reports.cogs]: Number(p.cogs ?? 0),
     [t.reports.grossProfit]: Number(p.gross_profit ?? 0),
+    // Only charted when the reader may see expenses; otherwise the bar would
+    // sit at zero and read as "we spent nothing" rather than "not shown".
+    ...(canSeeExpenses
+      ? {
+          [t.expenses.title]: Number(p.expenses ?? 0),
+        }
+      : {}),
   }));
 
   const collectionSeries = collectionsInRange.map((c) => ({
@@ -177,7 +194,12 @@ export function ReportsView({
       <Tabs defaultValue="sales">
         <TabsList>
           <TabsTrigger value="sales">{t.reports.salesReport}</TabsTrigger>
-          <TabsTrigger value="pnl">{t.reports.pnlReport}</TabsTrigger>
+          {/* Profit and loss is the one report that exposes margins and, now,
+              what the shop spends. Showing the tab to someone the database
+              will refuse only teaches them the app is broken. */}
+          {canSeePnl ? (
+            <TabsTrigger value="pnl">{t.reports.pnlReport}</TabsTrigger>
+          ) : null}
           <TabsTrigger value="baki">{t.reports.bakiReport}</TabsTrigger>
           <TabsTrigger value="purchases">{t.reports.purchaseReport}</TabsTrigger>
           <TabsTrigger value="inventory">{t.reports.inventoryReport}</TabsTrigger>
@@ -369,7 +391,13 @@ export function ReportsView({
 
         {/* ----------------------------- P&L ----------------------------- */}
         <TabsContent value="pnl" className="space-y-4">
-          <InlineNotice tone="info">{t.reports.pnlNote}</InlineNotice>
+          {/* Expenses are gated by RLS, so a reader without expenses.view gets
+              expenses = 0 from the view and a "net profit" that is really gross
+              profit. Rather than show the same label meaning two different
+              things, say plainly which one this is. */}
+          <InlineNotice tone="info">
+            {canSeeExpenses ? t.reports.pnlNote : t.reports.grossOnlyNote}
+          </InlineNotice>
 
           <Card>
             <CardHeader className="pb-2">
@@ -401,6 +429,9 @@ export function ReportsView({
                       <Bar dataKey={t.reports.netRevenue} fill={C.primary} radius={[4, 4, 0, 0]} />
                       <Bar dataKey={t.reports.cogs} fill={C.slate} radius={[4, 4, 0, 0]} />
                       <Bar dataKey={t.reports.grossProfit} fill={C.emerald} radius={[4, 4, 0, 0]} />
+                      {canSeeExpenses ? (
+                        <Bar dataKey={t.expenses.title} fill={C.amber} radius={[4, 4, 0, 0]} />
+                      ) : null}
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

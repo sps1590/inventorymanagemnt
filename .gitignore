@@ -60,3 +60,9 @@ supabase/.env
 
 # Rotated Super Admin credential — never commit
 SUPER_ADMIN_PASSWORD.txt
+
+# ---- Tesseract runtime, copied from node_modules by scripts/copy-ocr-assets.mjs ----
+# The language data beside these IS committed; these must track the package version.
+/public/tesseract/worker.min.js
+/public/tesseract/tesseract-core-*.wasm.js
+/public/tesseract/pdf.worker.min.mjs

@@ -90,6 +90,13 @@ export function SuperAdminView({
     <div className="space-y-5">
       <PageHeader title={t.superAdmin.title} description={t.superAdmin.subtitle} />
 
+      {/* The plan and add-on controls below still work, and the tables behind
+          them are intact, but nothing is charged. Left visible rather than
+          removed so charging again stays a decision instead of a rebuild —
+          and labelled, because a console full of ৳0 plans otherwise reads as
+          a bug. */}
+      <InlineNotice tone="info">{t.settings.billingDormant}</InlineNotice>
+
       {/* ---------------- Overview ---------------- */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile

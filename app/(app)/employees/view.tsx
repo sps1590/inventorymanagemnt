@@ -35,6 +35,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState, InlineNotice, Money, PageHeader, StatTile } from '@/components/app/common';
+import { cn } from '@/lib/utils';
 import {
   PERMISSION_GROUPS,
   can,
@@ -76,11 +77,13 @@ function monthlyEquivalent(amount: number, cycle: SalaryCycle): number {
 export function EmployeesView({
   employees,
   profiles,
+  myProfileId,
   myRole,
   myPermissions,
 }: {
   employees: Employee[];
   profiles: Profile[];
+  myProfileId: string;
   myRole: UserRole;
   myPermissions: Record<string, boolean>;
 }) {
@@ -243,6 +246,7 @@ export function EmployeesView({
         open={adding || editing !== null}
         employee={editing}
         profiles={profiles}
+        myProfileId={myProfileId}
         onOpenChange={(v) => {
           if (!v) {
             setAdding(false);
@@ -260,16 +264,21 @@ export function EmployeesView({
   );
 }
 
+/** Capabilities nobody can take from their own account — see migration 0021. */
+const SELF_CRITICAL: PermissionKey[] = ['employees.manage', 'settings.manage'];
+
 function EmployeeDialog({
   open,
   employee,
   profiles,
+  myProfileId,
   onOpenChange,
   onSaved,
 }: {
   open: boolean;
   employee: Employee | null;
   profiles: Profile[];
+  myProfileId: string;
   onOpenChange: (v: boolean) => void;
   onSaved: () => void;
 }) {
@@ -533,6 +542,10 @@ function EmployeeDialog({
                   </Button>
                 </div>
 
+                {profileId === myProfileId ? (
+                  <InlineNotice tone="info">{t.permissions.selfLock}</InlineNotice>
+                ) : null}
+
                 <div className="space-y-4">
                   {PERMISSION_GROUPS.map((group) => (
                     <div key={group.labelKey} className="rounded-lg border border-border p-3">
@@ -540,17 +553,34 @@ function EmployeeDialog({
                         {t.nav[group.labelKey as keyof typeof t.nav] ?? group.labelKey}
                       </p>
                       <div className="grid gap-2 sm:grid-cols-2">
-                        {group.keys.map((key) => (
-                          <label key={key} className="flex items-center gap-2 text-sm">
-                            <Checkbox
-                              checked={perms[key]}
-                              onCheckedChange={(v) =>
-                                setPerms((prev) => ({ ...prev, [key]: Boolean(v) }))
-                              }
-                            />
-                            {t.permissions.keys[key]}
-                          </label>
-                        ))}
+                        {group.keys.map((key) => {
+                          // Editing your own row: these two cannot be given
+                          // back by anyone else, so the database refuses to
+                          // remove them. Showing a checkbox that always fails
+                          // would just look broken.
+                          const locked =
+                            profileId === myProfileId && SELF_CRITICAL.includes(key);
+
+                          return (
+                            <label
+                              key={key}
+                              className={cn(
+                                'flex items-center gap-2 text-sm',
+                                locked && 'text-muted-foreground',
+                              )}
+                              title={locked ? t.permissions.selfLock : undefined}
+                            >
+                              <Checkbox
+                                checked={perms[key]}
+                                disabled={locked}
+                                onCheckedChange={(v) =>
+                                  setPerms((prev) => ({ ...prev, [key]: Boolean(v) }))
+                                }
+                              />
+                              {t.permissions.keys[key]}
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
                   ))}

@@ -24,6 +24,7 @@ export default async function EmployeesPage() {
     <EmployeesView
       employees={(employeesRes.data as Employee[] | null) ?? []}
       profiles={(profilesRes.data as Profile[] | null) ?? []}
+      myProfileId={session.profile.id}
       myRole={session.profile.role}
       myPermissions={(session.profile.permissions ?? {}) as Record<string, boolean>}
     />

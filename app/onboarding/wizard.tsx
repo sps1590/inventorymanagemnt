@@ -12,7 +12,6 @@ import { Checkbox, Progress } from '@/components/ui/misc';
 import { InlineNotice } from '@/components/app/common';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
 import { cn } from '@/lib/utils';
-import { BAKI_ADDON_DEFAULT_PRICE_BDT } from '@/lib/features/flags';
 import type { BusinessType } from '@/lib/types/database';
 
 const OPTIONS: Array<{

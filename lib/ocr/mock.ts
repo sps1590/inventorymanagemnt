@@ -116,8 +116,8 @@ export function mockParse(fileName: string): OcrParseResult {
     confidence: 0.76,
     raw_text: `[offline demo fixture for ${fileName}]`,
     warnings: [
-      'Offline demo mode: this is a sample invoice, not a reading of your file. ' +
-        'Set OCR_PROVIDER=anthropic and ANTHROPIC_API_KEY to scan real invoices.',
+      'Demo mode: this is a sample invoice, not a reading of your file. ' +
+        'Set OCR_PROVIDER=tesseract to read real invoices free on the device.',
     ],
   };
 }

@@ -14,7 +14,7 @@ export const metadata = { title: 'Reports' };
 export const dynamic = 'force-dynamic';
 
 export default async function ReportsPage() {
-  await requireTenant('/reports');
+  const session = await requireTenant('/reports');
   const supabase = await createClient();
 
   const since = new Date(Date.now() - 89 * 86_400_000).toISOString().slice(0, 10);
@@ -42,6 +42,8 @@ export default async function ReportsPage() {
 
   return (
     <ReportsView
+      myRole={session.profile.role}
+      myPermissions={(session.profile.permissions ?? {}) as Record<string, boolean>}
       sales={(salesRes.data as VSalesDaily[] | null) ?? []}
       pnl={(pnlRes.data as VPnlMonthly[] | null) ?? []}
       topProducts={(topRes.data as VTopProducts[] | null) ?? []}

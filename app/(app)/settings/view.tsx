@@ -3,8 +3,20 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Building2, CreditCard, Save, Settings as Cog, Users } from 'lucide-react';
+import {
+  Building2,
+  ChevronRight,
+  CreditCard,
+  IdCard,
+  MapPin,
+  Save,
+  Settings as Cog,
+  Store,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/toast';
 import { Badge } from '@/components/ui/badge';
@@ -151,6 +163,10 @@ export function SettingsView({
           <TabsTrigger value="rules">
             <Cog className="size-4" />
             {t.settings.inventoryRules}
+          </TabsTrigger>
+          <TabsTrigger value="shop">
+            <Store className="size-4" />
+            {t.settings.shopTab}
           </TabsTrigger>
           <TabsTrigger value="team">
             <Users className="size-4" />
@@ -396,6 +412,53 @@ export function SettingsView({
         </TabsContent>
 
         {/* -------------------- Team -------------------- */}
+        {/* Setup lives here, but the editors themselves stay on their own
+            pages: duplicating the employee or expense editors into tabs would
+            mean two screens to keep in step, and the sidebar is where staff
+            reach them daily. This is the one place an owner comes to set the
+            shop up. */}
+        <TabsContent value="shop" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.settings.shopTab}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <p className="pb-2 text-sm text-muted-foreground">
+                {t.settings.shopTabHelp}
+              </p>
+
+              {[
+                { href: '/employees', icon: IdCard, label: t.settings.employees,
+                  hint: t.employees.subtitle },
+                { href: '/inventory/locations', icon: MapPin, label: t.settings.locationsTab,
+                  hint: t.inventory.locationHierarchy },
+                { href: '/expenses', icon: Wallet, label: t.expenses.manageCategories,
+                  hint: t.expenses.categoryHelp },
+              ].map((row) => (
+                <Link
+                  key={row.href}
+                  href={row.href}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg border border-border p-3',
+                    'transition-colors hover:bg-accent hover:text-accent-foreground',
+                  )}
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <row.icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{row.label}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {row.hint}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="team">
           <Card>
             <CardHeader className="pb-2">

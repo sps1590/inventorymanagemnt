@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/table';
 import { EmptyState, InlineNotice, PageHeader } from '@/components/app/common';
 import { ReviewGrid } from '@/components/stock-in/review-grid';
+import type { ScanProgress } from '@/lib/ocr/client';
 import { ManualEntry } from '@/components/stock-in/manual-entry';
 import { cn } from '@/lib/utils';
 import type {
@@ -69,6 +70,7 @@ export function StockInView({
   const toast = useToast();
 
   const [scanning, setScanning] = React.useState(false);
+  const [progress, setProgress] = React.useState<ScanProgress | null>(null);
   const [dragging, setDragging] = React.useState(false);
   const [result, setResult] = React.useState<ScanResult | null>(null);
   const [reviewInvoiceId, setReviewInvoiceId] = React.useState<string | null>(null);
@@ -78,9 +80,27 @@ export function StockInView({
   async function upload(file: File) {
     setScanning(true);
     setResult(null);
+    setProgress({ value: null, stage: 'loading' });
 
     const body = new FormData();
     body.append('file', file);
+
+    // Recognition happens here, on the device, before anything is sent. The
+    // first scan downloads ~2 MB of language data and caches it; later scans
+    // start immediately. If it fails we still upload, so the original is
+    // stored and the shopkeeper can fill the grid in by hand rather than
+    // losing the photograph.
+    if (provider === 'tesseract') {
+      try {
+        const { readInvoiceText } = await import('@/lib/ocr/client');
+        const text = await readInvoiceText(file, setProgress);
+        body.append('rawText', text);
+      } catch {
+        toast.error(t.stockIn.scanFailed, t.stockIn.scanFailedHelp);
+      }
+    }
+
+    setProgress(null);
 
     const res = await fetch('/api/ocr/scan', { method: 'POST', body });
     const data = await res.json().catch(() => ({}));
@@ -152,6 +172,32 @@ export function StockInView({
                       <p className="text-sm text-muted-foreground">
                         {t.stockIn.scanningHelp}
                       </p>
+
+                      {/* Reading happens on the device and takes seconds. A bar
+                          that moves is the difference between "working" and
+                          "frozen" on a slow phone. The very first scan also
+                          downloads the language data, which is the longest
+                          wait this feature ever imposes. */}
+                      {progress ? (
+                        <div className="w-full max-w-xs space-y-1">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full bg-primary transition-[width] duration-300"
+                              style={{
+                                width:
+                                  progress.value === null
+                                    ? '15%'
+                                    : `${Math.round(progress.value * 100)}%`,
+                              }}
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {progress.stage === 'reading'
+                              ? t.stockIn.scanningOnDevice
+                              : t.stockIn.scanningPreparing}
+                          </p>
+                        </div>
+                      ) : null}
                     </>
                   ) : (
                     <>

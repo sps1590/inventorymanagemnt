@@ -32,6 +32,10 @@ export async function POST(request: Request) {
 
   const form = await request.formData().catch(() => null);
   const file = form?.get('file');
+  // With the default provider the device has already read the page and sends
+  // the text along; the server only has to find structure in it.
+  const rawTextField = form?.get('rawText');
+  const rawText = typeof rawTextField === 'string' ? rawTextField : null;
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'No file was uploaded' }, { status: 400 });
@@ -90,7 +94,12 @@ export async function POST(request: Request) {
   let parsed: OcrParseResult;
 
   try {
-    parsed = await parseInvoice({ base64, mimeType: file.type, fileName: file.name });
+    parsed = await parseInvoice({
+      base64,
+      mimeType: file.type,
+      fileName: file.name,
+      rawText,
+    });
   } catch (error) {
     await supabase
       .from('ocr_documents')

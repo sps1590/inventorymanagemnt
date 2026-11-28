@@ -89,7 +89,11 @@ export function ReminderDialog({
           toast.success(t.notify.queued);
           onSent?.();
         } else {
-          toast.warn(t.addon.blockedTitle, t.addon.blockedBody);
+          // The server knows precisely why (no gateway, no phone number on
+          // file, a provider error) and says so. Echoing its reason beats a
+          // generic warning that leaves the shopkeeper guessing.
+          const reason = data.results.find((r) => r.error)?.error;
+          toast.warn(t.notify.failed, reason ?? t.notify.noGateway);
         }
       }
     },
@@ -117,15 +121,13 @@ export function ReminderDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {/* This used to be a paywall: "not active", with a ৳300/month upgrade
+            link. Nothing is paid now, so the only thing that can stop a
+            reminder is the absence of a gateway — which is the platform
+            administrator's job, not something the shopkeeper can buy. */}
         {!enabled ? (
-          <InlineNotice tone="warn" title={t.addon.blockedTitle} icon={Lock}>
-            <p>{t.addon.blockedBody}</p>
-            <Link
-              href="/settings/billing"
-              className="mt-1 inline-block font-medium underline underline-offset-2"
-            >
-              {t.addon.requestAddon} · ৳300{t.common.perMonth}
-            </Link>
+          <InlineNotice tone="warn" title={t.notify.blockedUnpaid} icon={Lock}>
+            <p>{t.notify.noGateway}</p>
           </InlineNotice>
         ) : null}
 

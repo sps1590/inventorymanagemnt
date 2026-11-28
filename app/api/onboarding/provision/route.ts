@@ -184,11 +184,15 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (addon) {
+      // Enabled outright. This used to file a 'pending' request "awaiting
+      // payment and activation" — but nothing is paid and nothing processes
+      // that queue any more, so every new shop left a request that would sit
+      // in the Super Admin panel forever.
       await supabase.from('tenant_addons').insert({
         tenant_id: tenant.id,
         addon_id: addon.id,
-        status: 'pending',
-        note: 'Requested during registration. Awaiting payment and activation.',
+        status: 'active',
+        note: 'Enabled at registration. The product is free, so no approval is needed.',
       });
     }
   }

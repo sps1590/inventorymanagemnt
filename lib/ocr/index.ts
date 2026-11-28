@@ -2,18 +2,31 @@ import Anthropic from '@anthropic-ai/sdk';
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema';
 import { computeMissingFields, EXTRACTION_PROMPT, INVOICE_SCHEMA } from './schema';
 import { mockParse } from './mock';
+import { parseInvoiceText } from './text-parse';
 import type { OcrLine, OcrParseResult } from '@/lib/types/database';
 
-export type OcrProvider = 'anthropic' | 'mock';
+export type OcrProvider = 'tesseract' | 'anthropic' | 'mock';
 
 export { computeMissingFields };
 
 const SUPPORTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const;
 
+/**
+ * Which reader handles a scan.
+ *
+ *   tesseract  (default) — runs in the shopkeeper's browser. Free, no key,
+ *                          English only, and cannot read handwriting.
+ *   anthropic            — opt-in upgrade. Reads messy and handwritten
+ *                          invoices, and costs money per scan, so it is only
+ *                          reachable by deliberately setting BOTH the provider
+ *                          and an API key.
+ *   mock                 — the offline fixture, for demos and tests.
+ */
 function resolveProvider(): OcrProvider {
-  const configured = (process.env.OCR_PROVIDER ?? 'mock').toLowerCase();
+  const configured = (process.env.OCR_PROVIDER ?? 'tesseract').toLowerCase();
   if (configured === 'anthropic' && process.env.ANTHROPIC_API_KEY) return 'anthropic';
-  return 'mock';
+  if (configured === 'mock') return 'mock';
+  return 'tesseract';
 }
 
 export function activeOcrProvider(): OcrProvider {
@@ -21,21 +34,43 @@ export function activeOcrProvider(): OcrProvider {
 }
 
 /**
- * Reads a vendor invoice image or PDF into structured line items.
+ * Turns a scanned vendor invoice into structured line items.
  *
- * Falls back to a deterministic offline parser when no API key is configured,
- * so the entire scan -> review -> commit flow stays demonstrable and testable
- * with zero external dependencies.
+ * With the default provider the recognition has ALREADY happened, in the
+ * browser, and `rawText` carries the result — the server's job is only to find
+ * structure in it. The paid provider instead sends the image itself to a vision
+ * model. Both return the same shape, so everything downstream is unaware of
+ * which one ran.
  */
 export async function parseInvoice(input: {
   base64: string;
   mimeType: string;
   fileName?: string;
+  /** Text recognised on the device, required by the `tesseract` provider. */
+  rawText?: string | null;
 }): Promise<OcrParseResult> {
   const provider = resolveProvider();
 
   if (provider === 'mock') {
     return mockParse(input.fileName ?? 'invoice');
+  }
+
+  if (provider === 'tesseract') {
+    const text = (input.rawText ?? '').trim();
+    if (!text) {
+      // The device read nothing. Saying so is more useful than returning an
+      // empty invoice that looks like a successful scan of a blank page.
+      return {
+        vendor: { name: null, phone: null, order_no: null },
+        invoice: { no: null, date: null, subtotal: null, discount: null, tax: null, total: null },
+        items: [],
+        provider: 'tesseract',
+        confidence: 0,
+        raw_text: null,
+        warnings: ['no_text'],
+      };
+    }
+    return parseInvoiceText(text);
   }
 
   const started = Date.now();

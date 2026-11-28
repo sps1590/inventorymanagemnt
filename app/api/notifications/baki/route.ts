@@ -1,10 +1,35 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createAdminClient, hasServiceRole } from '@/lib/supabase/server';
 import { getSession } from '@/lib/auth/session';
 import { defaultTemplate, renderTemplate } from '@/lib/notifications/templates';
 import type { Locale, NotifyChannel } from '@/lib/types/database';
 import { dateLocale, numberLocale } from '@/lib/i18n/locales';
+
+/**
+ * Channels with a usable gateway. A row exists for each from the seed with
+ * `enabled: false` and empty credentials, so presence alone proves nothing —
+ * it has to be switched on AND carry the field that actually sends.
+ */
+async function readConfiguredChannels(): Promise<Set<NotifyChannel>> {
+  const ready = new Set<NotifyChannel>();
+  if (!hasServiceRole()) return ready;
+
+  const { data } = await createAdminClient()
+    .from('platform_settings')
+    .select('key, value')
+    .in('key', ['sms_gateway', 'whatsapp_api', 'smtp']);
+
+  for (const row of data ?? []) {
+    const v = (row.value ?? {}) as Record<string, unknown>;
+    if (v.enabled !== true) continue;
+
+    if (row.key === 'sms_gateway' && v.api_key) ready.add('sms');
+    if (row.key === 'whatsapp_api' && v.api_key) ready.add('whatsapp');
+    if (row.key === 'smtp' && v.host) ready.add('email');
+  }
+  return ready;
+}
 
 const Body = z.object({
   customerId: z.string().uuid(),
@@ -54,6 +79,17 @@ export async function POST(request: Request) {
   }
 
   const featureActive = Boolean(session.features.baki_notifications);
+
+  /**
+   * Which channels can actually deliver.
+   *
+   * The feature is free and always "active" now, so `featureActive` no longer
+   * tells us anything about whether a message can leave the building. Without
+   * this check a send was recorded as `queued` and sat there forever, because
+   * no gateway exists to pick it up — silent limbo in place of the old, clear
+   * "not active" refusal. Read server-side only: these rows hold credentials.
+   */
+  const configuredChannels = await readConfiguredChannels();
   const willSend = input.send && featureActive;
 
   // Tenant-specific templates win over the global defaults.
@@ -114,11 +150,13 @@ export async function POST(request: Request) {
       status = 'failed';
       error = channel === 'email' ? 'No email address on file' : 'No phone number on file';
     } else if (!willSend) {
-      // Either the caller asked for a preview, or the add-on is not active.
-      status = input.send && !featureActive ? 'blocked_unpaid' : 'preview';
-      if (status === 'blocked_unpaid') {
-        error = 'The Baki notification add-on is not active for this shop';
-      }
+      status = 'preview';
+    } else if (!configuredChannels.has(channel)) {
+      // Honest refusal beats a queue nothing drains.
+      status = 'failed';
+      error =
+        `No ${channel} gateway is configured yet, so nothing was sent. ` +
+        'Ask the platform administrator to set one up.';
     } else {
       // The add-on is active. Dispatch runs through the Super Admin's
       // configured gateway; with no gateway configured the row is queued so

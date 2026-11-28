@@ -113,6 +113,13 @@ export const config = {
      * Run on every path except static assets and image files, which never
      * need a session refresh.
      */
-    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.json|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
+    /*
+     * `tesseract/` holds the on-device OCR runtime: a 4 MB worker, a 4 MB
+     * WASM core and 2 MB of language data. Without this exclusion the session
+     * middleware ran on each of them and redirected to /login, so scanning
+     * failed outright — and even signed in, putting an auth round trip in
+     * front of 10 MB of static files is pure waste.
+     */
+    '/((?!_next/static|_next/image|favicon.ico|icons/|tesseract/|manifest.json|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)',
   ],
 };

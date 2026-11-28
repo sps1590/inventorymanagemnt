@@ -307,7 +307,19 @@ declare
   v_addon_id   uuid;
 
   -- Demo passwords. Throwaway credentials for seeded demo shops.
-  c_super_pw  constant text := 'SuperAdmin#2026';
+  -- The platform administrator's password is deliberately NOT hard-coded.
+  -- This repository is public, so a literal here would ship a known admin
+  -- credential to every clone and every fresh deploy.
+  --
+  -- It is taken from the `invosmart.super_admin_password` database setting when
+  -- an operator has set one (handy for local development), and otherwise from a
+  -- random value that nobody — including whoever ran this migration — ever
+  -- sees. In that case the password must be set deliberately afterwards;
+  -- docs/DEPLOYMENT.md section 5 has the snippet.
+  c_super_pw  constant text := coalesce(
+    nullif(current_setting('invosmart.super_admin_password', true), ''),
+    'unset-rotate-me-' || replace(extensions.gen_random_uuid()::text, '-', '')
+  );
   c_pharma_pw constant text := 'DemoPharma#2026';
   c_grocer_pw constant text := 'DemoGrocer#2026';
   c_resto_pw  constant text := 'DemoResto#2026';
@@ -401,11 +413,14 @@ begin
     (v_resto_uid, v_resto_tid, 'demo.restaurant@invosmart.app', c_resto_pw,
      'Demo Restaurant (recipes + KOT)', 'ডেমো রেস্টুরেন্ট (রেসিপি + কেওটি)',
      'restaurant', 'owner',
-     'Menu-to-inventory recipes. One dish is deliberately out of stock.'),
-    (v_super_id, null, 'superadmin@invosmart.app', c_super_pw,
-     'Platform Super Admin', 'প্ল্যাটফর্ম সুপার অ্যাডমিন',
-     null, 'super_admin',
-     'Full platform access: plans, add-on pricing, feature flags, gateways, QA panel.')
+     'Menu-to-inventory recipes. One dish is deliberately out of stock.')
+  -- The platform administrator is intentionally absent from this table.
+  -- `demo_accounts` stores PLAINTEXT passwords so the Super Admin and Test
+  -- Panel UIs can offer one-click sign-in to throwaway demo shops. The person
+  -- reading that panel IS the administrator, so a row for their own account
+  -- would buy nothing and would put the platform owner's live password in a
+  -- queryable table. The spec's "demo accounts with one-click auto-login" is
+  -- satisfied by the three shops above.
   on conflict (email) do update set
     password_plain = excluded.password_plain,
     label_en       = excluded.label_en,

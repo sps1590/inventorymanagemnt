@@ -74,19 +74,25 @@ npm run dev
 ### Seeded accounts
 
 Migration `20260101000009_seed.sql` creates one platform administrator and three demo shops.
-**These are throwaway credentials for a system with no real users yet — change the Super Admin
-password immediately after the first sign-in.**
 
 | Account | Email | Password | What it demonstrates |
 |---|---|---|---|
-| Super Admin | `superadmin@invosmart.app` | `SuperAdmin#2026` | Plans, add-on pricing, feature flags, gateways, QA panel |
 | Demo Pharmacy | `demo.pharmacy@invosmart.app` | `DemoPharma#2026` | Strict FEFO, batch/expiry, an **expired** batch and short-dated stock |
 | Demo Grocery | `demo.grocery@invosmart.app` | `DemoGrocer#2026` | Multi-unit stock, a busy Baki Khata with dues across every ageing bucket |
 | Demo Restaurant | `demo.restaurant@invosmart.app` | `DemoResto#2026` | Menu→inventory recipes; Beef Curry is deliberately unorderable |
 
 The spec asked for two demo accounts; three are seeded so all three business modes can be
-exercised. They are also listed in the `demo_accounts` table and surfaced in the Super Admin
-and Test Panel UIs, as required.
+exercised. These three are also listed in the `demo_accounts` table and surfaced in the Super
+Admin and Test Panel UIs, as required. They are deliberately throwaway: the table stores their
+passwords in plaintext so the panel can offer one-click sign-in, and they hold nothing but
+generated sample data.
+
+**The Super Admin password is not in this repository and never should be.** The administrator
+signs in as `superadmin@invosmart.app`, but the seed assigns that account a random password
+nobody sees, so you set one deliberately as part of deploying — see
+[section 5 of the deployment runbook](docs/DEPLOYMENT.md). A constraint on `demo_accounts`
+(`demo_accounts_no_super_admin_chk`) stops the administrator's own credential from ever landing
+in the plaintext demo table.
 
 ### AI/OCR
 
@@ -226,22 +232,27 @@ The direct host `db.<ref>.supabase.co` is IPv6-only on the free tier. On an
 IPv4-only network it hangs and times out, which is why `.env.local` holds the
 `aws-1-ap-southeast-1.pooler.supabase.com` string instead.
 
+### Done since first deploy
+
+**The Super Admin password has been rotated** on the live project, and the seed
+no longer hard-codes one. Verified against the auth API: the old `SuperAdmin#2026`
+is rejected, the new password is accepted, and all three demo shop logins still
+work. The administrator row was also removed from `demo_accounts`, and migration
+0014 adds a constraint so no re-seed can put it back. The old literal remains in
+git history — unavoidable, and harmless now that nothing accepts it.
+
 ### Outstanding
 
-1. **Rotate the Super Admin password.** The repository is public and the seed
-   contains `SuperAdmin#2026` in plain text, permanently in git history. Anyone
-   who finds the deployed URL can sign in as the platform administrator and read
-   every tenant's sales, Baki ledgers and gateway credentials. SQL in
-   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) step 5. **Do this before sharing the
-   URL.**
-2. **Mark `SUPABASE_SERVICE_ROLE_KEY` as Secret in Vercel.** It is currently
+1. **Mark `SUPABASE_SERVICE_ROLE_KEY` as Secret in Vercel.** It is currently
    stored as a Config variable, which members with project access can read.
    Vercel flags this as "Needs Attention".
-3. **Set `NEXT_PUBLIC_SITE_URL`** to the production URL once the domain is known,
-   and add `<domain>/auth/callback` to Supabase → Authentication → URL
-   Configuration, or email confirmation links will break.
-4. **Turn on email confirmation** for production (Supabase → Authentication →
+2. **Turn on email confirmation** for production (Supabase → Authentication →
    Providers → Email). It is off for local convenience.
+3. **Set up database backups** (Supabase → Database → Backups). The free tier
+   keeps daily backups for 7 days; a paid tier adds point-in-time recovery.
+4. **Configure the SMS / WhatsApp / SMTP gateways** in `/super-admin` before
+   selling the Baki notification add-on. The gate and the payload previews work
+   today, but nothing is actually delivered until a gateway is wired up.
 
 ---
 

@@ -57,3 +57,6 @@ supabase/.env
 .vscode/*
 !.vscode/extensions.json
 .db-password.tmp
+
+# Rotated Super Admin credential — never commit
+SUPER_ADMIN_PASSWORD.txt

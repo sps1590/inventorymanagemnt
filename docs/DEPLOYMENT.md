@@ -9,22 +9,28 @@ Nothing here needs Docker.
 
 ## 0. Before you start — read this
 
-**The target GitHub repository `sps1590/inventorymanagemnt` is PUBLIC.**
+**The target GitHub repository `sps1590/inventorymanagemnt` is PUBLIC.** Nothing in it unlocks
+a running deployment, and it must stay that way.
 
-Migration `20260101000009_seed.sql` contains the seeded Super Admin password in plain text
-(`SuperAdmin#2026`). Pushing to a public repository publishes it. Anyone who then finds your
-deployed URL can sign in as the platform administrator and see every tenant's sales, Baki
-ledgers and gateway credentials.
+The seed used to hard-code the Super Admin password, which published a working administrator
+credential to every clone. It no longer does: `20260101000009_seed.sql` assigns that account a
+random password nobody sees, and you set a real one yourself in step 5. An earlier revision of
+this repository did contain the literal `SuperAdmin#2026`, so it is **permanently in the git
+history** — harmless only because no live deployment accepts it any more. If you build on an
+old checkout, set the password again before exposing the URL.
 
-Pick one before you push:
+What is safe to publish, and what is not:
 
-| Option | What to do |
+| | |
 |---|---|
-| **Make the repo private** (recommended) | This is a commercial product, not a library. GitHub → repo → Settings → General → Danger Zone → Change visibility. |
-| **Keep it public, rotate immediately** | Push, deploy, then run the rotation SQL in step 5 **before** sharing the URL with anyone. |
+| **Safe** | The three demo *shop* passwords. They unlock throwaway seeded data in demo tenants, and the spec asks for them to be visible. |
+| **Safe** | `NEXT_PUBLIC_SUPABASE_URL` and the publishable key. They are designed for browsers, and RLS is what protects the data. |
+| **Never** | `SUPABASE_SERVICE_ROLE_KEY`. It bypasses RLS entirely. Vercel environment variables and `.env.local` only — `.env.local` is gitignored. |
+| **Never** | The Super Admin password, and `SUPABASE_DB_URL` (it embeds the database password). |
 
-The three *demo shop* passwords are fine either way — they unlock throwaway seeded data. Only
-the Super Admin account is a real exposure.
+Making the repository private is still reasonable for a commercial product — GitHub → repo →
+Settings → General → Danger Zone → Change visibility — but it is no longer load-bearing for
+security.
 
 ---
 
@@ -85,9 +91,23 @@ Fill the same three values into `.env.local`, then:
 npm run dev
 ```
 
-Sign in at <http://localhost:3000/login> as `superadmin@invosmart.app` / `SuperAdmin#2026`
-and confirm the Super Admin panel lists three demo tenants. **Do this before deploying** — it
-is much easier to debug locally than on Vercel.
+The seed gives `superadmin@invosmart.app` a random password that is never printed, so set one
+for yourself first — Supabase Dashboard → SQL Editor, or `psql`:
+
+```sql
+update auth.users
+   set encrypted_password = extensions.crypt('<A-PASSWORD-FOR-LOCAL-DEV>', extensions.gen_salt('bf')),
+       updated_at = now()
+ where email = 'superadmin@invosmart.app';
+```
+
+Then sign in at <http://localhost:3000/login> and confirm the Super Admin panel lists three
+demo tenants. **Do this before deploying** — it is much easier to debug locally than on
+Vercel.
+
+> If you reset the local database often, set the password once at the database level and the
+> seed will pick it up on every reset:
+> `alter database postgres set invosmart.super_admin_password = '<A-PASSWORD-FOR-LOCAL-DEV>';`
 
 ---
 
@@ -182,17 +202,15 @@ Dashboard → **Authentication → URL Configuration**:
 - **Site URL**: your production URL
 - **Redirect URLs**: add `https://YOUR-DOMAIN.vercel.app/auth/callback`
 
-Email confirmation links break without this.
+Email confirmation links break without this. This is the only place the production URL has to
+be registered — the app itself never reads a configured site URL. `app/auth/callback/route.ts`
+takes the origin from the incoming request and `app/(auth)/register/page.tsx` uses
+`window.location.origin`, so both follow whatever domain the user actually arrived on, and
+preview deployments work without extra configuration.
 
-Then set `NEXT_PUBLIC_SITE_URL` to the same production URL and redeploy:
-
-```powershell
-npx vercel env add NEXT_PUBLIC_SITE_URL
-```
-
-```powershell
-npx vercel --prod
-```
+`NEXT_PUBLIC_SITE_URL` is therefore optional. It is listed in `.env.example` for completeness,
+but no code path depends on it; if you add a custom domain later, update Supabase's **Site URL**
+and **Redirect URLs** and nothing else.
 
 ---
 
@@ -208,31 +226,39 @@ In order, on the live URL:
 6. `/baki` — ageing buckets are populated; open a customer and record a payment.
 7. `/inventory/alerts` — the expired Alatrol batch shows in red.
 8. Switch language to **বাংলা** — navigation, POS and amounts all switch, including digits.
-9. Sign out, sign in as Super Admin, open `/super-admin` — three tenants listed with GMV.
+9. Sign out, sign in as Super Admin (section 5 sets that password), open `/super-admin`
+   — three tenants listed with GMV, and the demo-account list shows the three shops only.
 
 If step 3 is empty but step 2 worked, the migrations applied but the seed did not — re-run
 `npx supabase db push --remote --include-all`.
 
 ---
 
-## 5. Rotate the Super Admin password
+## 5. Set the Super Admin password
 
-**Do this immediately if the repository is public.** Supabase Dashboard → SQL Editor:
+The seed does not ship a password for `superadmin@invosmart.app`. It assigns a random one that
+is never printed or stored anywhere readable, so a fresh deploy of this repository has no known
+administrator credential — you have to set one on purpose. Supabase Dashboard → SQL Editor:
 
 ```sql
--- 1. Set a new password for the platform administrator
 update auth.users
-   set encrypted_password = extensions.crypt('<A-STRONG-NEW-PASSWORD>', extensions.gen_salt('bf'))
- where email = 'superadmin@invosmart.app';
-
--- 2. Remove the Super Admin row from the demo credential list.
---    That table exists to display throwaway demo logins in the UI; the
---    platform owner's own password does not belong in it.
-delete from public.demo_accounts
+   set encrypted_password = extensions.crypt('<A-STRONG-PASSWORD>', extensions.gen_salt('bf')),
+       updated_at = now()
  where email = 'superadmin@invosmart.app';
 ```
 
-The three demo shop accounts can stay as they are — they hold only seeded data.
+Generate the password with a password manager, paste it into the statement, and store it in
+that manager — not in a file in this repository, and not in `demo_accounts`. A check
+constraint (`demo_accounts_no_super_admin_chk`, migration 0014) rejects any attempt to put an
+administrator row in that table, because it stores passwords in plaintext for the one-click
+demo sign-in and the platform owner's credential has no business being there.
+
+Run the same statement whenever you need to rotate. Nothing else has to change: the app reads
+nothing but the bcrypt hash in `auth.users`, and sessions already issued stay valid until they
+expire, so sign out everywhere afterwards if the old password may be known.
+
+The three demo shop accounts can stay as they are — they hold only seeded data, and their
+passwords are published in the README on purpose.
 
 ---
 

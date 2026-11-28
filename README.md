@@ -241,16 +241,35 @@ work. The administrator row was also removed from `demo_accounts`, and migration
 0014 adds a constraint so no re-seed can put it back. The old literal remains in
 git history — unavoidable, and harmless now that nothing accepts it.
 
+`SUPABASE_SERVICE_ROLE_KEY` is now stored as a Vercel **Secret** rather than a
+Config variable, so it is write-only — neither the dashboard nor the CLI can
+read it back. Confirmed by a production build that uses it.
+
+### Known fragility: `next/font/google`
+
+`app/layout.tsx` loads Inter and Noto Sans Bengali through `next/font/google`,
+which fetches them from Google **at build time**. When that request fails the
+build dies with a confusing error:
+
+```
+An error occurred in `next/font`.
+TypeError: Cannot read properties of null (reading '1')
+```
+
+That is the loader failing to parse a response it expected to be font CSS. It
+has already taken down one deploy here; the retry succeeded with no code change.
+The fonts themselves are fine — they are self-hosted into `/_next/static/media`
+and served from the CDN at runtime — so this is purely a build-time dependency
+on Google being reachable. Vendoring the `.woff2` files and switching to
+`next/font/local` would remove it.
+
 ### Outstanding
 
-1. **Mark `SUPABASE_SERVICE_ROLE_KEY` as Secret in Vercel.** It is currently
-   stored as a Config variable, which members with project access can read.
-   Vercel flags this as "Needs Attention".
-2. **Turn on email confirmation** for production (Supabase → Authentication →
+1. **Turn on email confirmation** for production (Supabase → Authentication →
    Providers → Email). It is off for local convenience.
-3. **Set up database backups** (Supabase → Database → Backups). The free tier
+2. **Set up database backups** (Supabase → Database → Backups). The free tier
    keeps daily backups for 7 days; a paid tier adds point-in-time recovery.
-4. **Configure the SMS / WhatsApp / SMTP gateways** in `/super-admin` before
+3. **Configure the SMS / WhatsApp / SMTP gateways** in `/super-admin` before
    selling the Baki notification add-on. The gate and the payload previews work
    today, but nothing is actually delivered until a gateway is wired up.
 

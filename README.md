@@ -94,21 +94,46 @@ nobody sees, so you set one deliberately as part of deploying — see
 (`demo_accounts_no_super_admin_chk`) stops the administrator's own credential from ever landing
 in the plaintext demo table.
 
-### AI/OCR
+### Invoice scanning — free, on the device
 
-Out of the box `OCR_PROVIDER=mock` uses a built-in offline fixture, so the whole
-scan → review → commit flow is demonstrable **with no API key**. The UI says so plainly
-wherever the fixture is used. For real scanning:
+`OCR_PROVIDER=tesseract` (the default) reads the invoice **in the shopkeeper's own
+browser**. No API key, no account, no per-scan charge, and the photograph never leaves
+the phone to be read. English printed invoices only.
+
+Recognition deliberately does *not* run on the server. On Vercel's Hobby plan a
+serverless run would fetch ~10 MB of language data on every cold start, inside a 60-second
+limit — fragile, and it burns the one resource that plan actually rations. In the browser
+it costs nothing, cannot time out, and the model caches in IndexedDB after the first scan.
+
+Everything is served from `/tesseract/` on our own origin. tesseract.js defaults to
+pulling its worker, core and language data from third-party CDNs *at scan time*; for a PWA
+used in shops on unreliable connections that is a failure in the middle of the one action
+the feature exists for. `scripts/copy-ocr-assets.mjs` copies the worker and cores out of
+`node_modules` on every build (they must match the installed version), and
+`eng.traineddata.gz` is committed — downloading it at build time would reintroduce exactly
+the build-time network dependency that already cost this project a failed deploy.
+
+**What it cannot do: handwriting.** A vision model reads a messy handwritten invoice and
+returns structure; Tesseract returns text and `lib/ocr/text-parse.ts` infers structure from
+it. Expect clean printed invoices to land product name, quantity and price; expect cramped
+or skewed photographs to produce more amber cells.
+
+That is safe because the parser never invents. It accepts a quantity, rate and amount only
+when the arithmetic reconciles, and anything it cannot establish stays `null` — which the
+review grid already renders as an amber "you fill this in" cell. A wrong expiry date on a
+medicine is far worse than a blank one, and a wrong unit cost silently corrupts every
+margin the shop reports afterwards. `npm run ocr:check` runs the parser against three
+fixtures, including a deliberately messy one.
+
+**Optional paid upgrade.** Claude vision still reads handwriting. It is reachable only by
+setting *both* of these, so it can never bill you by accident:
 
 ```ini
 OCR_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-opus-5-5
 ```
 
-The extraction prompt instructs the model to return `null` rather than guess — a hallucinated
-expiry date on a medicine is far worse than a blank one, and a blank simply becomes an amber
-cell for the user to fill.
+`OCR_PROVIDER=mock` returns a fixed sample invoice, for demos and tests.
 
 ---
 

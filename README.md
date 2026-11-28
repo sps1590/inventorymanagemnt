@@ -4,7 +4,7 @@
 for grocery stores (*mudikhana*), small pharmacies and small restaurants.
 
 Next.js 15 (App Router, TypeScript) · Supabase (PostgreSQL + Auth + Storage) · Tailwind CSS ·
-shadcn-style UI · Recharts · bilingual English / বাংলা.
+shadcn-style UI · Recharts · six languages, including right-to-left.
 
 **Live demo: https://invosmart-steel.vercel.app** — sign in with any of the
 [seeded accounts](#seeded-accounts) below.
@@ -171,7 +171,7 @@ because the trigger ran before the sale total existed.
   Baki, restaurant, business-logic triggers, RLS, reporting views, seed data, transactional
   POS/stock RPCs. Verified against a live PostgreSQL instance (table above).
 - **Library layer** — Supabase clients (browser / server / service-role), session and
-  authorisation helpers, full EN/BN dictionaries, feature-flag registry, OCR engine with
+  authorisation helpers, six full dictionaries, feature-flag registry, OCR engine with
   Anthropic vision + offline-fixture providers.
 - **All 34 routes**:
 
@@ -231,6 +231,76 @@ npx supabase db push --remote="$env:SUPABASE_DB_URL"
 The direct host `db.<ref>.supabase.co` is IPv6-only on the free tier. On an
 IPv4-only network it hangs and times out, which is why `.env.local` holds the
 `aws-1-ap-southeast-1.pooler.supabase.com` string instead.
+
+## Languages
+
+Six, each a complete translation of all 783 interface strings — not a partial
+overlay with English showing through.
+
+| Code | Language | Direction | Digits |
+|---|---|---|---|
+| `en` | English | left-to-right | Western |
+| `bn` | বাংলা | left-to-right | Bangla (১২৩) |
+| `hi` | हिन्दी | left-to-right | Western |
+| `ur` | اردو | **right-to-left** | Western |
+| `ar` | العربية | **right-to-left** | Western |
+| `ne` | नेपाली | left-to-right | Western |
+
+Bangla keeps its native digits because the spec asked for it. Arabic and Urdu
+deliberately do not: those screens show money beside a ৳ sign and Latin SKUs,
+and Eastern Arabic numerals in that mix make a receipt harder to check at a
+glance. Arabic also pins the Gregorian calendar — some runtimes default `ar`
+to Hijri, and a batch expiry silently changing calendar system is a
+stock-safety problem, not a cosmetic one.
+
+**Adding a seventh language** means three edits: an entry in
+`lib/i18n/locales.ts`, a dictionary in `lib/i18n/dictionaries/`, and one value
+in the `locale` CHECK constraints (migration 0016). Everything else — the
+picker, the detection, the `dir` attribute — reads the registry. `en` defines
+the key shape and every other dictionary is typed `Dictionary`, so adding an
+English string without translating it fails the build in five files rather
+than leaking English into a shopkeeper's screen.
+
+### How a language gets chosen
+
+The middleware decides once per request, so every server component in that
+render agrees:
+
+1. an explicit choice (cookie) — never second-guessed;
+2. the country the request came from (`x-vercel-ip-country`);
+3. the browser's `Accept-Language`;
+4. English, if the country is known but unmapped — anyone reaching this point
+   is a foreign visitor, and the configured Bangla default serves them worse;
+5. `NEXT_PUBLIC_DEFAULT_LOCALE`, when there is no geo signal at all.
+
+When the choice was *ours*, a dismissible bar offers English in one click. It
+contains no translated copy on purpose — only language names and icons — so it
+stays readable to someone the guess got badly wrong. India and Pakistan are
+multilingual and a Bengali shopkeeper in Dubai gets Arabic, so the guess will
+miss regularly; it is an opening offer, not a verdict.
+
+### Right-to-left
+
+Arabic and Urdu set `dir="rtl"` on `<html>`, and the UI uses logical Tailwind
+utilities (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`)
+rather than physical ones, so margins, padding, icon gaps and table alignment
+mirror instead of breaking. Money and quantity columns are `unicode-bidi:
+isolate`d so figures and the ৳ sign keep their order inside right-to-left text.
+
+**Bundle cost.** All six dictionaries are bundled rather than fetched per
+language, which adds roughly 50 kB of raw JavaScript to first load (far less
+over the wire, since the text compresses well). That is a deliberate trade:
+bundled means cached once and no loading state on switch, where per-locale
+fetching would put the active dictionary in every RSC payload instead. For a
+shopkeeper who opens the app daily, paying once beats paying per navigation.
+If first paint on a 3G connection becomes the priority, split
+`lib/i18n/dictionaries/index.ts` into dynamic imports.
+
+> **Review before selling.** These translations are good enough to ship and
+> have consistent terminology, but no native speaker has reviewed them. Have
+> one read the POS, the Baki ledger and the reminder templates in
+> `lib/notifications/templates.ts` before taking money in those markets — the
+> reminder templates are the only strings a *customer* ever sees.
 
 ### Done since first deploy
 

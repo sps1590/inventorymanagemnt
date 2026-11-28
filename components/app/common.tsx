@@ -8,6 +8,7 @@ import { useI18n } from '@/lib/i18n/provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { dateLocale } from '@/lib/i18n/locales';
 
 /* ------------------------------------------------------------- PageHeader */
 
@@ -178,7 +179,7 @@ export function ExpiryBadge({
   const label =
     bucket === 'expired'
       ? t.alerts.expiredAlert
-      : `${n(days)} ${locale === 'bn' ? 'দিন' : 'days'}`;
+      : `${n(days)} ${t.common.days}`;
 
   return (
     <span className="inline-flex items-center gap-2">
@@ -193,7 +194,7 @@ export function ExpiryBadge({
       </span>
       {showDate ? (
         <span className="text-xs text-muted-foreground tabular">
-          {new Date(expDate).toLocaleDateString(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+          {new Date(expDate).toLocaleDateString(dateLocale(locale), {
             day: '2-digit',
             month: 'short',
             year: 'numeric',

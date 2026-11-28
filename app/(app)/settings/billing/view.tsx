@@ -14,6 +14,7 @@ import { AddonPricingDialog } from '@/components/app/addon-pricing-dialog';
 import { cn } from '@/lib/utils';
 import { FEATURES, type FeatureKey, type FeatureMap } from '@/lib/features/flags';
 import type { Addon, Plan, Tenant, TenantAddon } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 export function BillingView({
   tenant,
@@ -97,7 +98,7 @@ export function BillingView({
         <StatTile
           label={t.settings.trialEnds}
           value={new Date(tenant.trial_ends_at).toLocaleDateString(
-            locale === 'bn' ? 'bn-BD' : 'en-GB',
+            dateLocale(locale),
             { day: '2-digit', month: 'short', year: 'numeric' },
           )}
           hint={
@@ -175,7 +176,7 @@ export function BillingView({
                     ) : null}
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-end">
                     <p className="text-lg font-bold tabular">
                       ৳{n(price)}
                       <span className="text-sm font-medium">{t.common.perMonth}</span>

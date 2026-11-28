@@ -87,6 +87,40 @@
     line-height: 1.65;
   }
 
+  /* Devanagari (Hindi, Nepali) and Arabic script (Urdu, Arabic) need their own
+     faces: Inter carries no glyphs for either, so without these the browser
+     substitutes whatever the device happens to have and the metrics jump. */
+  html[data-locale='hi'] body,
+  html[data-locale='ne'] body {
+    @apply font-devanagari;
+    line-height: 1.7;
+  }
+
+  html[data-locale='ur'] body,
+  html[data-locale='ar'] body {
+    @apply font-arabic;
+    line-height: 1.8;
+  }
+
+  /* Anything that must stay left-to-right inside a right-to-left page: Latin
+     SKUs, invoice numbers, emails, phone numbers, code. `unicode-bidi: isolate`
+     stops a Latin run from dragging the surrounding punctuation with it. */
+  html[dir='rtl'] [data-ltr],
+  html[dir='rtl'] code,
+  html[dir='rtl'] kbd,
+  html[dir='rtl'] samp {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: start;
+  }
+
+  /* Money and quantity columns stay left-to-right in every language. A figure
+     that changes reading direction with the UI language is a counting hazard
+     in a shop, and the ৳ sign belongs on the same side of it everywhere. */
+  html[dir='rtl'] .tabular {
+    unicode-bidi: isolate;
+  }
+
   /* Tabular figures keep money columns aligned in tables */
   .tabular {
     font-variant-numeric: tabular-nums;

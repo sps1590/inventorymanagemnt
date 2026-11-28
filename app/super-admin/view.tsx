@@ -53,6 +53,7 @@ import type {
   PlatformTenantRow,
   TenantAddon,
 } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 async function callAdmin(body: unknown): Promise<{ ok: boolean; error?: string }> {
   const res = await fetch('/api/super-admin', {
@@ -185,7 +186,7 @@ export function SuperAdminView({
       </Tabs>
 
       <p className="text-center text-xs text-muted-foreground">
-        {locale === 'bn' ? 'প্ল্যাটফর্ম প্রশাসক' : 'Platform administrator'} ·{' '}
+        {t.settings.roles.super_admin} ·{' '}
         {n(tenants.length)} {t.superAdmin.tenants}
       </p>
     </div>
@@ -239,14 +240,14 @@ function TenantsTab({
                 <TableHead>{t.superAdmin.tenantName}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t.superAdmin.owner}</TableHead>
                 <TableHead>{t.superAdmin.plan}</TableHead>
-                <TableHead className="hidden text-right md:table-cell">
+                <TableHead className="hidden text-end md:table-cell">
                   {t.superAdmin.salesTotal}
                 </TableHead>
-                <TableHead className="hidden text-right md:table-cell">
+                <TableHead className="hidden text-end md:table-cell">
                   {t.superAdmin.bakiOutstanding}
                 </TableHead>
                 <TableHead>{t.superAdmin.addonState}</TableHead>
-                <TableHead className="text-right">{t.common.actions}</TableHead>
+                <TableHead className="text-end">{t.common.actions}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -309,14 +310,14 @@ function TenantsTab({
                       </span>
                     </TableCell>
 
-                    <TableCell className="hidden text-right tabular md:table-cell">
+                    <TableCell className="hidden text-end tabular md:table-cell">
                       {money(Number(tn.sales_total))}
                       <span className="block text-xs text-muted-foreground">
                         {n(Number(tn.sales_count))}
                       </span>
                     </TableCell>
 
-                    <TableCell className="hidden text-right tabular md:table-cell">
+                    <TableCell className="hidden text-end tabular md:table-cell">
                       {money(Number(tn.baki_outstanding))}
                     </TableCell>
 
@@ -528,7 +529,7 @@ function PlansTab({ plans, metrics }: { plans: Plan[]; metrics: PlatformMetrics 
                       onChange={(e) =>
                         setPrices((p) => ({ ...p, [plan.id]: e.target.value }))
                       }
-                      className="h-9 text-right tabular"
+                      className="h-9 text-end tabular"
                     />
                     <Button
                       size="sm"
@@ -667,7 +668,7 @@ function AddonsTab({
                       onChange={(e) =>
                         setPrices((p) => ({ ...p, [addon.id]: e.target.value }))
                       }
-                      className="h-9 text-right tabular"
+                      className="h-9 text-end tabular"
                     />
                     <Button
                       size="sm"
@@ -708,7 +709,7 @@ function AddonsTab({
                   <TableHead>{t.superAdmin.tenantName}</TableHead>
                   <TableHead>{t.common.date}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t.common.note}</TableHead>
-                  <TableHead className="text-right">{t.common.actions}</TableHead>
+                  <TableHead className="text-end">{t.common.actions}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -719,14 +720,14 @@ function AddonsTab({
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-xs tabular">
                       {new Date(link.requested_at).toLocaleDateString(
-                        locale === 'bn' ? 'bn-BD' : 'en-GB',
+                        dateLocale(locale),
                         { day: '2-digit', month: 'short', year: 'numeric' },
                       )}
                     </TableCell>
                     <TableCell className="hidden text-xs text-muted-foreground sm:table-cell">
                       {link.note}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <div className="flex justify-end gap-1.5">
                         <Button
                           variant="ghost"

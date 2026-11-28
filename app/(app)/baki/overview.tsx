@@ -37,6 +37,7 @@ import {
 import { EmptyState, Money, PageHeader, StatTile } from '@/components/app/common';
 import { downloadCsv, toCsv, cn } from '@/lib/utils';
 import type { Customer, VBakiAging, VBakiCollectionDaily } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 export function BakiOverview({
   aging,
@@ -83,7 +84,7 @@ export function BakiOverview({
 
   const chartData = collections.map((c) => ({
     date: c.collection_date
-      ? new Date(c.collection_date).toLocaleDateString(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+      ? new Date(c.collection_date).toLocaleDateString(dateLocale(locale), {
           day: '2-digit',
           month: 'short',
         })
@@ -167,7 +168,7 @@ export function BakiOverview({
           <CardHeader className="pb-2">
             <CardTitle>{t.baki.collectionLog}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-0 pr-3">
+          <CardContent className="ps-0 pe-3">
             {chartData.length > 0 ? (
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -243,14 +244,14 @@ export function BakiOverview({
           <CardTitle>{t.baki.agingReport}</CardTitle>
           <div className="relative w-full max-w-xs">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.common.search}
-              className="h-9 pl-8"
+              className="h-9 ps-8"
             />
           </div>
         </CardHeader>
@@ -264,18 +265,18 @@ export function BakiOverview({
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.customers.customerName}</TableHead>
-                  <TableHead className="text-right">{t.baki.totalDue}</TableHead>
-                  <TableHead className="hidden text-right sm:table-cell">
+                  <TableHead className="text-end">{t.baki.totalDue}</TableHead>
+                  <TableHead className="hidden text-end sm:table-cell">
                     {t.baki.aging0_30}
                   </TableHead>
-                  <TableHead className="hidden text-right md:table-cell">
+                  <TableHead className="hidden text-end md:table-cell">
                     {t.baki.aging31_60}
                   </TableHead>
-                  <TableHead className="hidden text-right md:table-cell">
+                  <TableHead className="hidden text-end md:table-cell">
                     {t.baki.aging61_90}
                   </TableHead>
-                  <TableHead className="text-right">{t.baki.aging90plus}</TableHead>
-                  <TableHead className="hidden text-right lg:table-cell">
+                  <TableHead className="text-end">{t.baki.aging90plus}</TableHead>
+                  <TableHead className="hidden text-end lg:table-cell">
                     {t.baki.lastPayment}
                   </TableHead>
                   <TableHead />
@@ -299,19 +300,19 @@ export function BakiOverview({
                           {row.phone ?? '—'}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <Money value={Number(row.total_due)} className="font-semibold" />
                       </TableCell>
-                      <TableCell className="hidden text-right tabular sm:table-cell">
+                      <TableCell className="hidden text-end tabular sm:table-cell">
                         {Number(row.bucket_0_30) > 0 ? money(Number(row.bucket_0_30)) : '—'}
                       </TableCell>
-                      <TableCell className="hidden text-right tabular md:table-cell">
+                      <TableCell className="hidden text-end tabular md:table-cell">
                         {Number(row.bucket_31_60) > 0 ? money(Number(row.bucket_31_60)) : '—'}
                       </TableCell>
-                      <TableCell className="hidden text-right tabular md:table-cell">
+                      <TableCell className="hidden text-end tabular md:table-cell">
                         {Number(row.bucket_61_90) > 0 ? money(Number(row.bucket_61_90)) : '—'}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         {Number(row.bucket_90_plus) > 0 ? (
                           <Badge variant="danger" size="sm">
                             {money(Number(row.bucket_90_plus))}
@@ -320,15 +321,15 @@ export function BakiOverview({
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="hidden text-right text-xs text-muted-foreground lg:table-cell">
+                      <TableCell className="hidden text-end text-xs text-muted-foreground lg:table-cell">
                         {row.last_payment_at
                           ? new Date(row.last_payment_at).toLocaleDateString(
-                              locale === 'bn' ? 'bn-BD' : 'en-GB',
+                              dateLocale(locale),
                               { day: '2-digit', month: 'short', year: '2-digit' },
                             )
                           : t.baki.never}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <div className="flex justify-end gap-1">
                           {notificationsEnabled ? (
                             <Button asChild variant="ghost" size="icon-sm" title={t.baki.sendReminder}>

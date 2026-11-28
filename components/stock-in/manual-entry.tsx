@@ -240,7 +240,7 @@ export function ManualEntry({
                 placeholder={t.common.qty}
                 value={line.qty}
                 onChange={(e) => updateLine(line.key, { qty: e.target.value })}
-                className="h-9 text-right text-sm tabular"
+                className="h-9 text-end text-sm tabular"
               />
               <Input
                 type="number"
@@ -248,7 +248,7 @@ export function ManualEntry({
                 placeholder={t.inventory.costPrice}
                 value={line.unitCost}
                 onChange={(e) => updateLine(line.key, { unitCost: e.target.value })}
-                className="h-9 text-right text-sm tabular"
+                className="h-9 text-end text-sm tabular"
               />
               <Input
                 type="number"
@@ -256,7 +256,7 @@ export function ManualEntry({
                 placeholder={t.inventory.sellPrice}
                 value={line.sellPrice}
                 onChange={(e) => updateLine(line.key, { sellPrice: e.target.value })}
-                className="h-9 text-right text-sm tabular"
+                className="h-9 text-end text-sm tabular"
               />
               <Input
                 placeholder={t.inventory.batchNo}

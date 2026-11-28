@@ -39,7 +39,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[calc(100vw-2rem)] -translate-x-1/2',
+        'fixed start-1/2 top-1/2 z-50 flex max-h-[92vh] w-[calc(100vw-2rem)] -translate-x-1/2',
         '-translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl border border-border',
         'bg-background p-5 shadow-pop duration-200',
         'data-[state=open]:animate-in data-[state=closed]:animate-out',
@@ -58,7 +58,7 @@ const DialogContent = React.forwardRef<
       {!hideClose ? (
         <DialogPrimitive.Close
           className={cn(
-            'absolute right-4 top-4 rounded-md p-1 text-muted-foreground opacity-70',
+            'absolute end-4 top-4 rounded-md p-1 text-muted-foreground opacity-70',
             'transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring',
           )}
         >
@@ -72,7 +72,7 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = 'DialogContent';
 
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col gap-1.5 pr-8 text-left', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-1.5 pe-8 text-start', className)} {...props} />;
 }
 
 function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

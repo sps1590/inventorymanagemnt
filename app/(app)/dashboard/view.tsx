@@ -44,6 +44,7 @@ import type {
   VSalesDaily,
   VTopProducts,
 } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 /* Chart palette — emerald primary, amber warning, rose danger, slate neutral */
 const C = {
@@ -83,7 +84,7 @@ export function DashboardView({
 
   const dateFmt = (d: string | null) =>
     d
-      ? new Date(d).toLocaleDateString(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+      ? new Date(d).toLocaleDateString(dateLocale(locale), {
           day: '2-digit',
           month: 'short',
         })
@@ -228,7 +229,7 @@ export function DashboardView({
           <CardHeader className="pb-2">
             <CardTitle>{t.dashboard.salesTrend}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-0 pr-3">
+          <CardContent className="ps-0 pe-3">
             {hasSales ? (
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -352,7 +353,7 @@ export function DashboardView({
           <CardHeader className="pb-2">
             <CardTitle>{t.dashboard.topProducts}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-0 pr-3">
+          <CardContent className="ps-0 pe-3">
             {topSeries.length > 0 ? (
               <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -397,7 +398,7 @@ export function DashboardView({
           <CardHeader className="pb-2">
             <CardTitle>{t.dashboard.expiryBreakdown}</CardTitle>
           </CardHeader>
-          <CardContent className="pl-0 pr-3">
+          <CardContent className="ps-0 pe-3">
             <div className="h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -512,7 +513,7 @@ export function DashboardView({
                       <p className="truncate text-xs text-muted-foreground">
                         {c.phone ?? '—'} ·{' '}
                         {c.oldest_due_days !== null
-                          ? `${n(c.oldest_due_days)} ${locale === 'bn' ? 'দিন' : 'days'}`
+                          ? `${n(c.oldest_due_days)} ${t.common.days}`
                           : '—'}
                       </p>
                     </div>

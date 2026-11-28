@@ -240,7 +240,7 @@ export function OrdersView({
                       orderItems.map((i) => (
                         <li key={i.id} className="flex items-baseline justify-between gap-2">
                           <span className="min-w-0 truncate">
-                            <span className="mr-1.5 font-medium tabular">
+                            <span className="me-1.5 font-medium tabular">
                               {n(Number(i.qty))}×
                             </span>
                             {i.product_name_snapshot}
@@ -460,7 +460,7 @@ function NewOrderDialog({
                 inputMode="numeric"
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
-                className="text-right tabular"
+                className="text-end tabular"
               />
             </Field>
           </div>
@@ -575,7 +575,7 @@ function AddItemDialog({
                   disabled={disabled || busy === item.product_id}
                   onClick={() => add(item)}
                   className={cn(
-                    'flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left transition-colors',
+                    'flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-start transition-colors',
                     disabled
                       ? 'cursor-not-allowed border-transparent opacity-50'
                       : 'border-transparent hover:border-border hover:bg-accent',
@@ -682,7 +682,7 @@ function BillDialog({
             inputMode="decimal"
             value={paid}
             onChange={(e) => setPaid(e.target.value)}
-            className="text-right text-lg tabular"
+            className="text-end text-lg tabular"
             autoFocus
           />
         </Field>

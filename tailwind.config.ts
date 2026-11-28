@@ -91,6 +91,8 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         bangla: ['var(--font-bangla)', 'var(--font-sans)', 'sans-serif'],
+        devanagari: ['var(--font-devanagari)', 'var(--font-sans)', 'sans-serif'],
+        arabic: ['var(--font-arabic)', 'var(--font-sans)', 'sans-serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       boxShadow: {

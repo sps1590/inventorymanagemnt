@@ -103,7 +103,7 @@ export function LocationsView({
     const s = stock[id];
     if (!s) return null;
     return (
-      <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+      <span className="ms-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
         <Badge variant="muted" size="sm">
           {n(s.batches)} {t.inventory.batches}
         </Badge>
@@ -164,7 +164,7 @@ export function LocationsView({
                   </div>
 
                   {stores.length > 0 ? (
-                    <div className="mt-3 space-y-2 border-l-2 border-border pl-4">
+                    <div className="mt-3 space-y-2 border-l-2 border-border ps-4">
                       {stores.map(({ node: store, children: racks }) => {
                         const StoreIcon = KIND_ICON.store;
                         return (
@@ -186,7 +186,7 @@ export function LocationsView({
                             </div>
 
                             {racks.length > 0 ? (
-                              <ul className="mt-1.5 space-y-1 border-l-2 border-border pl-4">
+                              <ul className="mt-1.5 space-y-1 border-l-2 border-border ps-4">
                                 {racks.map((rack) => {
                                   const RackIcon = KIND_ICON.rack;
                                   const s = stock[rack.id];

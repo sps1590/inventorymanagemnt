@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/table';
 import { EmptyState, Money, PageHeader, StatTile } from '@/components/app/common';
 import type { Customer } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 export function CustomersView({
   customers,
@@ -129,14 +130,14 @@ export function CustomersView({
 
       <div className="relative max-w-md">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.common.search}
-          className="pl-9"
+          className="ps-9"
         />
       </div>
 
@@ -163,8 +164,8 @@ export function CustomersView({
                 <TableRow>
                   <TableHead>{t.customers.customerName}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t.common.phone}</TableHead>
-                  <TableHead className="text-right">{t.customers.bakiBalance}</TableHead>
-                  <TableHead className="hidden text-right md:table-cell">
+                  <TableHead className="text-end">{t.customers.bakiBalance}</TableHead>
+                  <TableHead className="hidden text-end md:table-cell">
                     {t.baki.creditLimit}
                   </TableHead>
                   <TableHead className="hidden lg:table-cell">{t.baki.lastPayment}</TableHead>
@@ -197,21 +198,21 @@ export function CustomersView({
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <Money value={Number(c.baki_balance)} className="font-semibold" />
                     </TableCell>
-                    <TableCell className="hidden text-right tabular md:table-cell">
+                    <TableCell className="hidden text-end tabular md:table-cell">
                       {Number(c.credit_limit) > 0 ? money(Number(c.credit_limit)) : t.baki.noLimit}
                     </TableCell>
                     <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
                       {c.last_payment_at
                         ? new Date(c.last_payment_at).toLocaleDateString(
-                            locale === 'bn' ? 'bn-BD' : 'en-GB',
+                            dateLocale(locale),
                             { day: '2-digit', month: 'short', year: '2-digit' },
                           )
                         : t.baki.never}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <Button asChild variant="outline" size="sm">
                         <Link href={`/baki/${c.id}`}>{t.baki.openLedger}</Link>
                       </Button>
@@ -249,7 +250,7 @@ export function CustomersView({
                 inputMode="decimal"
                 value={limit}
                 onChange={(e) => setLimit(e.target.value)}
-                className="text-right tabular"
+                className="text-end tabular"
               />
             </Field>
           </div>

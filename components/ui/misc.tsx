@@ -124,7 +124,7 @@ const ScrollArea = React.forwardRef<
     </ScrollAreaPrimitive.Viewport>
     <ScrollAreaPrimitive.Scrollbar
       orientation="vertical"
-      className="flex w-2.5 touch-none select-none border-l border-l-transparent p-[1px] transition-colors"
+      className="flex w-2.5 touch-none select-none border-s border-l-transparent p-[1px] transition-colors"
     >
       <ScrollAreaPrimitive.Thumb className="relative flex-1 rounded-full bg-border" />
     </ScrollAreaPrimitive.Scrollbar>

@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Noto_Sans_Bengali } from 'next/font/google';
-import { getLocale } from '@/lib/i18n';
+import {
+  Inter,
+  Noto_Sans_Bengali,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Arabic,
+} from 'next/font/google';
+import { getLocale, getLocaleWasGuessed, localeDir } from '@/lib/i18n';
+import { LocaleSuggestion } from '@/components/app/locale-suggestion';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { ToastProvider } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/misc';
@@ -15,6 +21,25 @@ const inter = Inter({
 const bengali = Noto_Sans_Bengali({
   subsets: ['bengali'],
   variable: '--font-bangla',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+});
+
+// Hindi and Nepali. Inter has no Devanagari glyphs, so without this the
+// browser substitutes a system face and the whole page shifts metrics.
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  variable: '--font-devanagari',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+});
+
+// Urdu and Arabic. Noto Sans Arabic rather than Nastaliq: Nastaliq is the
+// beautiful choice for Urdu prose, but its steep diagonal baseline breaks
+// down in dense tables and at the small sizes a POS uses.
+const arabic = Noto_Sans_Arabic({
+  subsets: ['arabic'],
+  variable: '--font-arabic',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
@@ -58,13 +83,20 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
+  const dir = localeDir(locale);
+  const wasGuessed = await getLocaleWasGuessed();
 
   return (
-    <html lang={locale} data-locale={locale} suppressHydrationWarning>
-      <body className={`${inter.variable} ${bengali.variable} min-h-dvh`}>
+    <html lang={locale} dir={dir} data-locale={locale} suppressHydrationWarning>
+      <body
+        className={`${inter.variable} ${bengali.variable} ${devanagari.variable} ${arabic.variable} min-h-dvh`}
+      >
         <I18nProvider initialLocale={locale}>
           <TooltipProvider delayDuration={300}>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              {wasGuessed ? <LocaleSuggestion locale={locale} /> : null}
+              {children}
+            </ToastProvider>
           </TooltipProvider>
         </I18nProvider>
       </body>

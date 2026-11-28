@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 
-const Body = z.object({ locale: z.enum(['en', 'bn']) });
+// Mirrors the Locale union in lib/types/database.ts and the
+// profiles_locale_check constraint added in migration 0016. A value the
+// database would reject must be rejected here first, with a clear 400.
+const Body = z.object({ locale: z.enum(['en', 'bn', 'hi', 'ur', 'ar', 'ne']) });
 
 /**
  * Persists the language choice to the signed-in user's profile so it follows

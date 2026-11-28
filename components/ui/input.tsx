@@ -65,7 +65,7 @@ const Label = React.forwardRef<
     {...props}
   >
     {children}
-    {required ? <span className="ml-0.5 text-danger">*</span> : null}
+    {required ? <span className="ms-0.5 text-danger">*</span> : null}
   </LabelPrimitive.Root>
 ));
 Label.displayName = 'Label';

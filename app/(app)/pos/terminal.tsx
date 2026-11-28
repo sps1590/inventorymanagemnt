@@ -310,7 +310,7 @@ export function PosTerminal({
         <div className="space-y-3">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
@@ -318,7 +318,7 @@ export function PosTerminal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.pos.searchProducts}
-              className="h-12 pl-9 text-base"
+              className="h-12 ps-9 text-base"
               autoFocus
               aria-label={t.pos.searchProducts}
             />
@@ -326,7 +326,7 @@ export function PosTerminal({
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 aria-label={t.common.close}
               >
                 <X className="size-4" />
@@ -350,7 +350,7 @@ export function PosTerminal({
                     onClick={() => addToCart(item)}
                     disabled={disabled}
                     className={cn(
-                      'flex flex-col items-start gap-1.5 rounded-xl border bg-card p-3 text-left',
+                      'flex flex-col items-start gap-1.5 rounded-xl border bg-card p-3 text-start',
                       'shadow-card transition-all hover:shadow-card-hover',
                       disabled
                         ? 'cursor-not-allowed opacity-60'
@@ -476,7 +476,7 @@ export function PosTerminal({
                 <p className="mt-2 text-sm text-muted-foreground">{t.pos.emptyCart}</p>
               </div>
             ) : (
-              <ul className="max-h-[38vh] space-y-2 overflow-y-auto pr-1">
+              <ul className="max-h-[38vh] space-y-2 overflow-y-auto pe-1">
                 {cart.map((line) => (
                   <li key={line.key} className="rounded-lg border border-border p-2.5">
                     <div className="flex items-start justify-between gap-2">
@@ -517,7 +517,7 @@ export function PosTerminal({
                         >
                           <Plus className="size-3.5" />
                         </Button>
-                        <span className="ml-1 text-xs text-muted-foreground">{line.unit}</span>
+                        <span className="ms-1 text-xs text-muted-foreground">{line.unit}</span>
                       </div>
                       <span className="text-sm font-semibold tabular">
                         {money(round2(line.qty * line.unitPrice))}
@@ -545,7 +545,7 @@ export function PosTerminal({
                     min={0}
                     value={discount || ''}
                     onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
-                    className="h-8 w-24 text-right text-sm tabular"
+                    className="h-8 w-24 text-end text-sm tabular"
                     placeholder="0"
                     aria-label={t.common.discount}
                   />
@@ -586,7 +586,7 @@ export function PosTerminal({
                   value={paidInput}
                   onChange={(e) => setPaidInput(e.target.value)}
                   placeholder={String(total)}
-                  className="h-10 text-right text-base tabular"
+                  className="h-10 text-end text-base tabular"
                 />
                 <Button
                   type="button"
@@ -688,7 +688,7 @@ export function PosTerminal({
                       setCustomerId(c.id);
                       setCustomerPickerOpen(false);
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition-colors hover:border-border hover:bg-accent"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-2 text-start transition-colors hover:border-border hover:bg-accent"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">

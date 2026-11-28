@@ -174,7 +174,7 @@ export function RecipesView({
                           <span className="min-w-0 truncate">
                             {p?.name ?? '—'}
                             {ing.is_optional ? (
-                              <Badge variant="muted" size="sm" className="ml-1.5">
+                              <Badge variant="muted" size="sm" className="ms-1.5">
                                 {t.common.optional}
                               </Badge>
                             ) : null}
@@ -314,7 +314,7 @@ function AddRecipeDialog({
               inputMode="decimal"
               value={yieldQty}
               onChange={(e) => setYieldQty(e.target.value)}
-              className="text-right tabular"
+              className="text-end tabular"
             />
           </Field>
 
@@ -324,7 +324,7 @@ function AddRecipeDialog({
               inputMode="numeric"
               value={prep}
               onChange={(e) => setPrep(e.target.value)}
-              className="text-right tabular"
+              className="text-end tabular"
             />
           </Field>
         </div>
@@ -361,7 +361,7 @@ function AddRecipeDialog({
                 placeholder={t.common.qty}
                 value={row.qty}
                 onChange={(e) => update(row.key, { qty: e.target.value })}
-                className="h-9 text-right text-sm tabular"
+                className="h-9 text-end text-sm tabular"
               />
 
               <Input

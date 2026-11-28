@@ -41,6 +41,7 @@ import type {
   VSalesDaily,
   VTopProducts,
 } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 const C = {
   primary: '#0F766E',
@@ -71,7 +72,7 @@ export function ReportsView({
   const { t, locale, n, money } = useI18n();
   const [range, setRange] = React.useState<Range>(30);
 
-  const intl = locale === 'bn' ? 'bn-BD' : 'en-GB';
+  const intl = dateLocale(locale);
   const cutoff = React.useMemo(
     () => new Date(Date.now() - (range - 1) * 86_400_000).toISOString().slice(0, 10),
     [range],
@@ -189,7 +190,7 @@ export function ReportsView({
               <CardHeader className="pb-2">
                 <CardTitle>{t.reports.dailyTrend}</CardTitle>
               </CardHeader>
-              <CardContent className="pl-0 pr-3">
+              <CardContent className="ps-0 pe-3">
                 {hasSales ? (
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
@@ -324,13 +325,13 @@ export function ReportsView({
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.inventory.productName}</TableHead>
-                      <TableHead className="text-right">{t.reports.qtySold}</TableHead>
-                      <TableHead className="text-right">{t.reports.revenue}</TableHead>
-                      <TableHead className="hidden text-right sm:table-cell">
+                      <TableHead className="text-end">{t.reports.qtySold}</TableHead>
+                      <TableHead className="text-end">{t.reports.revenue}</TableHead>
+                      <TableHead className="hidden text-end sm:table-cell">
                         {t.reports.cogs}
                       </TableHead>
-                      <TableHead className="text-right">{t.reports.profit}</TableHead>
-                      <TableHead className="hidden text-right md:table-cell">
+                      <TableHead className="text-end">{t.reports.profit}</TableHead>
+                      <TableHead className="hidden text-end md:table-cell">
                         {t.reports.timesSold}
                       </TableHead>
                     </TableRow>
@@ -342,19 +343,19 @@ export function ReportsView({
                           <span className="block font-medium">{p.product_name}</span>
                           <span className="block text-xs text-muted-foreground">{p.sku}</span>
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {n(Number(p.qty_sold))} {p.unit_code}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(p.revenue))}
                         </TableCell>
-                        <TableCell className="hidden text-right tabular sm:table-cell">
+                        <TableCell className="hidden text-end tabular sm:table-cell">
                           {money(Number(p.cost))}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Money value={Number(p.profit)} colored className="font-medium" />
                         </TableCell>
-                        <TableCell className="hidden text-right tabular md:table-cell">
+                        <TableCell className="hidden text-end tabular md:table-cell">
                           {n(Number(p.times_sold))}
                         </TableCell>
                       </TableRow>
@@ -374,7 +375,7 @@ export function ReportsView({
             <CardHeader className="pb-2">
               <CardTitle>{t.reports.monthlyTrend}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-0 pr-3">
+            <CardContent className="ps-0 pe-3">
               {pnlSeries.length === 0 ? (
                 <div className="px-5">
                   <EmptyState title={t.reports.noDataForPeriod} />
@@ -413,14 +414,14 @@ export function ReportsView({
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t.reports.period}</TableHead>
-                    <TableHead className="text-right">{t.reports.grossRevenue}</TableHead>
-                    <TableHead className="hidden text-right sm:table-cell">
+                    <TableHead className="text-end">{t.reports.grossRevenue}</TableHead>
+                    <TableHead className="hidden text-end sm:table-cell">
                       {t.common.discount}
                     </TableHead>
-                    <TableHead className="text-right">{t.reports.netRevenue}</TableHead>
-                    <TableHead className="text-right">{t.reports.cogs}</TableHead>
-                    <TableHead className="text-right">{t.reports.grossProfit}</TableHead>
-                    <TableHead className="text-right">{t.reports.grossMargin}</TableHead>
+                    <TableHead className="text-end">{t.reports.netRevenue}</TableHead>
+                    <TableHead className="text-end">{t.reports.cogs}</TableHead>
+                    <TableHead className="text-end">{t.reports.grossProfit}</TableHead>
+                    <TableHead className="text-end">{t.reports.grossMargin}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -434,22 +435,22 @@ export function ReportsView({
                     pnl.map((p) => (
                       <TableRow key={p.period}>
                         <TableCell className="font-medium">{fmtMonth(p.period)}</TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(p.revenue_gross))}
                         </TableCell>
-                        <TableCell className="hidden text-right tabular sm:table-cell">
+                        <TableCell className="hidden text-end tabular sm:table-cell">
                           {money(Number(p.discounts))}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(p.revenue_net))}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(p.cogs))}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Money value={Number(p.gross_profit)} colored className="font-medium" />
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {n(Number(p.gross_margin_pct))}%
                         </TableCell>
                       </TableRow>
@@ -460,17 +461,17 @@ export function ReportsView({
                   <TableFooter>
                     <TableRow>
                       <TableCell className="font-semibold">{t.common.total}</TableCell>
-                      <TableCell className="text-right font-semibold tabular">
+                      <TableCell className="text-end font-semibold tabular">
                         {money(pnl.reduce((s, p) => s + Number(p.revenue_gross ?? 0), 0))}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell" />
-                      <TableCell className="text-right font-semibold tabular">
+                      <TableCell className="text-end font-semibold tabular">
                         {money(pnl.reduce((s, p) => s + Number(p.revenue_net ?? 0), 0))}
                       </TableCell>
-                      <TableCell className="text-right font-semibold tabular">
+                      <TableCell className="text-end font-semibold tabular">
                         {money(pnl.reduce((s, p) => s + Number(p.cogs ?? 0), 0))}
                       </TableCell>
-                      <TableCell className="text-right font-semibold tabular">
+                      <TableCell className="text-end font-semibold tabular">
                         {money(pnl.reduce((s, p) => s + Number(p.gross_profit ?? 0), 0))}
                       </TableCell>
                       <TableCell />
@@ -488,7 +489,7 @@ export function ReportsView({
             <CardHeader className="pb-2">
               <CardTitle>{t.baki.collectionLog}</CardTitle>
             </CardHeader>
-            <CardContent className="pl-0 pr-3">
+            <CardContent className="ps-0 pe-3">
               {collectionSeries.length === 0 ? (
                 <div className="px-5">
                   <EmptyState title={t.reports.noDataForPeriod} />
@@ -538,10 +539,10 @@ export function ReportsView({
                     <TableRow>
                       <TableHead>{t.reports.period}</TableHead>
                       <TableHead>{t.vendors.companyName}</TableHead>
-                      <TableHead className="text-right">{t.reports.invoiceCount}</TableHead>
-                      <TableHead className="text-right">{t.reports.purchased}</TableHead>
-                      <TableHead className="text-right">{t.reports.paid}</TableHead>
-                      <TableHead className="text-right">{t.reports.due}</TableHead>
+                      <TableHead className="text-end">{t.reports.invoiceCount}</TableHead>
+                      <TableHead className="text-end">{t.reports.purchased}</TableHead>
+                      <TableHead className="text-end">{t.reports.paid}</TableHead>
+                      <TableHead className="text-end">{t.reports.due}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -549,16 +550,16 @@ export function ReportsView({
                       <TableRow key={`${p.vendor_id}-${p.period}-${i}`}>
                         <TableCell className="whitespace-nowrap">{fmtMonth(p.period)}</TableCell>
                         <TableCell className="font-medium">{p.vendor_name}</TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {n(Number(p.invoice_count))}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(p.purchased))}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(p.paid))}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Money value={Number(p.due)} className="font-medium" />
                         </TableCell>
                       </TableRow>
@@ -621,9 +622,9 @@ export function ReportsView({
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.inventory.productName}</TableHead>
-                      <TableHead className="text-right">{t.inventory.sellable}</TableHead>
-                      <TableHead className="text-right">{t.dashboard.stockValue}</TableHead>
-                      <TableHead className="hidden text-right sm:table-cell">
+                      <TableHead className="text-end">{t.inventory.sellable}</TableHead>
+                      <TableHead className="text-end">{t.dashboard.stockValue}</TableHead>
+                      <TableHead className="hidden text-end sm:table-cell">
                         {t.dashboard.stockValueRetail}
                       </TableHead>
                     </TableRow>
@@ -641,13 +642,13 @@ export function ReportsView({
                             <span className="block font-medium">{s.name}</span>
                             <span className="block text-xs text-muted-foreground">{s.sku}</span>
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             {n(Number(s.qty_sellable))} {s.unit_code}
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             {money(Number(s.stock_value_cost))}
                           </TableCell>
-                          <TableCell className="hidden text-right tabular sm:table-cell">
+                          <TableCell className="hidden text-end tabular sm:table-cell">
                             {money(Number(s.stock_value_retail))}
                           </TableCell>
                         </TableRow>

@@ -4,12 +4,13 @@ import { createClient } from '@/lib/supabase/server';
 import { getSession } from '@/lib/auth/session';
 import { defaultTemplate, renderTemplate } from '@/lib/notifications/templates';
 import type { Locale, NotifyChannel } from '@/lib/types/database';
+import { dateLocale, numberLocale } from '@/lib/i18n/locales';
 
 const Body = z.object({
   customerId: z.string().uuid(),
   channels: z.array(z.enum(['sms', 'whatsapp', 'email'])).min(1),
   templateKey: z.string().default('baki_due_reminder'),
-  locale: z.enum(['en', 'bn']).optional(),
+  locale: z.enum(['en', 'bn', 'hi', 'ur', 'ar', 'ne']).optional(),
   /** false = render only; true = actually attempt delivery. */
   send: z.boolean().default(false),
 });
@@ -66,12 +67,12 @@ export async function POST(request: Request) {
     customer_name: locale === 'bn' && customer.name_bn ? customer.name_bn : customer.name,
     shop_name: session.tenant.name,
     shop_phone: session.tenant.phone ?? '',
-    amount_due: new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US').format(
+    amount_due: new Intl.NumberFormat(numberLocale(locale)).format(
       Number(customer.baki_balance ?? 0),
     ),
     last_payment_date: customer.last_payment_at
       ? new Date(customer.last_payment_at).toLocaleDateString(
-          locale === 'bn' ? 'bn-BD' : 'en-GB',
+          dateLocale(locale),
           { day: '2-digit', month: 'short', year: 'numeric' },
         )
       : locale === 'bn'

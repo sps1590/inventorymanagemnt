@@ -262,7 +262,7 @@ function SimulateTab({ tenants }: { tenants: PlatformTenantRow[] }) {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t.superAdmin.tenantName}</TableHead>
-                    <TableHead className="text-right">{t.alerts.title}</TableHead>
+                    <TableHead className="text-end">{t.alerts.title}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -271,7 +271,7 @@ function SimulateTab({ tenants }: { tenants: PlatformTenantRow[] }) {
                       <TableCell className="text-sm">
                         {tenants.find((x) => x.id === r.tenantId)?.name ?? r.tenantId}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         {r.error ? (
                           <Badge variant="danger" size="sm">
                             {r.error}
@@ -623,18 +623,18 @@ function RlsTab() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.superAdmin.tenantName}</TableHead>
-                  <TableHead className="text-right">{t.superAdmin.productsCount}</TableHead>
-                  <TableHead className="text-right">{t.customers.title}</TableHead>
-                  <TableHead className="text-right">{t.nav.sales}</TableHead>
+                  <TableHead className="text-end">{t.superAdmin.productsCount}</TableHead>
+                  <TableHead className="text-end">{t.customers.title}</TableHead>
+                  <TableHead className="text-end">{t.nav.sales}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {cross.rows.map((r) => (
                   <TableRow key={r.tenantId}>
                     <TableCell className="font-medium">{r.name}</TableCell>
-                    <TableCell className="text-right tabular">{n(r.products)}</TableCell>
-                    <TableCell className="text-right tabular">{n(r.customers)}</TableCell>
-                    <TableCell className="text-right tabular">{n(r.sales)}</TableCell>
+                    <TableCell className="text-end tabular">{n(r.products)}</TableCell>
+                    <TableCell className="text-end tabular">{n(r.customers)}</TableCell>
+                    <TableCell className="text-end tabular">{n(r.sales)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

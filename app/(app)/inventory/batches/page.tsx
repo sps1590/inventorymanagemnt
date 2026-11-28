@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/table';
 import { EmptyState, ExpiryBadge, PageHeader } from '@/components/app/common';
 import { formatMoney, formatNumber } from '@/lib/utils';
+import { numberLocale } from '@/lib/i18n/locales';
 
 export const metadata = { title: 'Batches' };
 export const dynamic = 'force-dynamic';
@@ -51,7 +52,7 @@ export default async function BatchesPage() {
     .limit(500);
 
   const rows = (data as unknown as BatchRow[] | null) ?? [];
-  const intl = locale === 'bn' ? 'bn-BD' : 'en-US';
+  const intl = numberLocale(locale);
 
   return (
     <div className="space-y-5">
@@ -74,8 +75,8 @@ export default async function BatchesPage() {
                   <TableHead>{t.inventory.batchNo}</TableHead>
                   <TableHead className="hidden md:table-cell">{t.inventory.mfgDate}</TableHead>
                   <TableHead>{t.inventory.expDate}</TableHead>
-                  <TableHead className="text-right">{t.common.qty}</TableHead>
-                  <TableHead className="hidden text-right lg:table-cell">
+                  <TableHead className="text-end">{t.common.qty}</TableHead>
+                  <TableHead className="hidden text-end lg:table-cell">
                     {t.inventory.costPrice}
                   </TableHead>
                   <TableHead className="hidden lg:table-cell">{t.pos.location}</TableHead>
@@ -103,10 +104,10 @@ export default async function BatchesPage() {
                     <TableCell>
                       <ExpiryBadge expDate={b.exp_date} />
                     </TableCell>
-                    <TableCell className="text-right font-medium tabular">
+                    <TableCell className="text-end font-medium tabular">
                       {formatNumber(Number(b.qty_available), intl)} {b.products?.unit_code}
                     </TableCell>
-                    <TableCell className="hidden text-right tabular lg:table-cell">
+                    <TableCell className="hidden text-end tabular lg:table-cell">
                       {formatMoney(Number(b.cost_price), intl)}
                     </TableCell>
                     <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">

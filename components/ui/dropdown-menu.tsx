@@ -21,13 +21,13 @@ const DropdownMenuSubTrigger = React.forwardRef<
     className={cn(
       'flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm',
       'outline-none focus:bg-accent data-[state=open]:bg-accent',
-      inset && 'pl-8',
+      inset && 'ps-8',
       className,
     )}
     {...props}
   >
     {children}
-    <ChevronRight className="ml-auto size-4" />
+    <ChevronRight className="ms-auto size-4" />
   </DropdownMenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName = 'DropdownMenuSubTrigger';
@@ -84,7 +84,7 @@ const DropdownMenuItem = React.forwardRef<
       'relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5',
       'text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4',
-      inset && 'pl-8',
+      inset && 'ps-8',
       destructive && 'text-danger focus:bg-danger-soft focus:text-danger-fg',
       className,
     )}
@@ -101,14 +101,14 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     ref={ref}
     checked={checked}
     className={cn(
-      'relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2',
+      'relative flex cursor-pointer select-none items-center rounded-md py-1.5 ps-8 pe-2',
       'text-sm outline-none transition-colors focus:bg-accent',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}
   >
-    <span className="absolute left-2 flex size-4 items-center justify-center">
+    <span className="absolute start-2 flex size-4 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
         <Check className="size-4" />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -125,14 +125,14 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2',
+      'relative flex cursor-pointer select-none items-center rounded-md py-1.5 ps-8 pe-2',
       'text-sm outline-none transition-colors focus:bg-accent',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}
   >
-    <span className="absolute left-2 flex size-4 items-center justify-center">
+    <span className="absolute start-2 flex size-4 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
         <Circle className="size-2 fill-current" />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -150,7 +150,7 @@ const DropdownMenuLabel = React.forwardRef<
     ref={ref}
     className={cn(
       'px-2 py-1.5 text-xs font-semibold text-muted-foreground',
-      inset && 'pl-8',
+      inset && 'ps-8',
       className,
     )}
     {...props}

@@ -35,7 +35,7 @@ export default async function TestPanelPage() {
               </span>
             </span>
           </Link>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             <LanguageSwitcher variant="pill" />
             <Button asChild variant="outline" size="sm">
               <Link href="/super-admin">

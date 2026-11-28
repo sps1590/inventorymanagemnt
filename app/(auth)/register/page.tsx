@@ -260,7 +260,7 @@ export default function RegisterPage() {
                       onClick={() => setBusinessType(value)}
                       aria-pressed={selected}
                       className={cn(
-                        'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
+                        'flex items-start gap-3 rounded-lg border p-3 text-start transition-colors',
                         selected
                           ? 'border-primary bg-primary/5 ring-1 ring-primary'
                           : 'border-border hover:bg-accent',
@@ -285,7 +285,7 @@ export default function RegisterPage() {
                         </span>
                       </span>
                       {selected ? (
-                        <Check className="ml-auto size-4 shrink-0 text-primary" aria-hidden />
+                        <Check className="ms-auto size-4 shrink-0 text-primary" aria-hidden />
                       ) : null}
                     </button>
                   );

@@ -48,6 +48,7 @@ import type {
   PaymentMethod,
   Sale,
 } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 /** Methods a Joma (payment) can be received by. */
 const METHODS = ['cash', 'bkash', 'nagad', 'rocket', 'card', 'bank'] as const;
@@ -195,7 +196,7 @@ export function CustomerLedger({
           value={
             customer.last_payment_at
               ? new Date(customer.last_payment_at).toLocaleDateString(
-                  locale === 'bn' ? 'bn-BD' : 'en-GB',
+                  dateLocale(locale),
                   { day: '2-digit', month: 'short', year: 'numeric' },
                 )
               : t.baki.never
@@ -243,9 +244,9 @@ export function CustomerLedger({
                       <TableHead>{t.common.date}</TableHead>
                       <TableHead>{t.common.status}</TableHead>
                       <TableHead className="hidden sm:table-cell">{t.common.note}</TableHead>
-                      <TableHead className="text-right">{t.baki.bakiLabel}</TableHead>
-                      <TableHead className="text-right">{t.baki.joma}</TableHead>
-                      <TableHead className="text-right">{t.baki.runningBalance}</TableHead>
+                      <TableHead className="text-end">{t.baki.bakiLabel}</TableHead>
+                      <TableHead className="text-end">{t.baki.joma}</TableHead>
+                      <TableHead className="text-end">{t.baki.runningBalance}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -256,7 +257,7 @@ export function CustomerLedger({
                         <TableRow key={txn.id}>
                           <TableCell className="whitespace-nowrap text-xs">
                             {new Date(txn.occurred_at).toLocaleDateString(
-                              locale === 'bn' ? 'bn-BD' : 'en-GB',
+                              dateLocale(locale),
                               { day: '2-digit', month: 'short', year: 'numeric' },
                             )}
                           </TableCell>
@@ -271,21 +272,21 @@ export function CustomerLedger({
                             ) : null}
                             {txn.note}
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             {!isPayment ? (
                               <span className="font-medium text-warn-fg">{money(amt)}</span>
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             {isPayment ? (
                               <span className="font-medium text-ok-fg">{money(-amt)}</span>
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-right font-semibold tabular">
+                          <TableCell className="text-end font-semibold tabular">
                             {money(Number(txn.balance_after))}
                           </TableCell>
                         </TableRow>
@@ -312,9 +313,9 @@ export function CustomerLedger({
                     <TableRow>
                       <TableHead>{t.pos.invoiceNo}</TableHead>
                       <TableHead>{t.common.date}</TableHead>
-                      <TableHead className="text-right">{t.common.total}</TableHead>
-                      <TableHead className="text-right">{t.baki.joma}</TableHead>
-                      <TableHead className="text-right">{t.baki.bakiLabel}</TableHead>
+                      <TableHead className="text-end">{t.common.total}</TableHead>
+                      <TableHead className="text-end">{t.baki.joma}</TableHead>
+                      <TableHead className="text-end">{t.baki.bakiLabel}</TableHead>
                       <TableHead>{t.common.status}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -324,17 +325,17 @@ export function CustomerLedger({
                         <TableCell className="font-mono text-xs">{sale.invoice_no}</TableCell>
                         <TableCell className="whitespace-nowrap text-xs">
                           {new Date(sale.sold_at).toLocaleDateString(
-                            locale === 'bn' ? 'bn-BD' : 'en-GB',
+                            dateLocale(locale),
                             { day: '2-digit', month: 'short', year: 'numeric' },
                           )}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(sale.total))}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(sale.paid_amount))}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Money value={Number(sale.due_amount)} className="font-medium" />
                         </TableCell>
                         <TableCell>
@@ -372,7 +373,7 @@ export function CustomerLedger({
                       <TableHead className="hidden md:table-cell">
                         {t.notify.messagePreview}
                       </TableHead>
-                      <TableHead className="text-right">{t.baki.totalDue}</TableHead>
+                      <TableHead className="text-end">{t.baki.totalDue}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -380,7 +381,7 @@ export function CustomerLedger({
                       <TableRow key={r.id}>
                         <TableCell className="whitespace-nowrap text-xs">
                           {new Date(r.created_at).toLocaleDateString(
-                            locale === 'bn' ? 'bn-BD' : 'en-GB',
+                            dateLocale(locale),
                             { day: '2-digit', month: 'short' },
                           )}
                         </TableCell>
@@ -412,7 +413,7 @@ export function CustomerLedger({
                         <TableCell className="hidden max-w-sm truncate text-xs text-muted-foreground md:table-cell">
                           {r.rendered_body}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {money(Number(r.amount_due))}
                         </TableCell>
                       </TableRow>
@@ -444,7 +445,7 @@ export function CustomerLedger({
               max={balance}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="text-right text-lg tabular"
+              className="text-end text-lg tabular"
               autoFocus
             />
           </Field>

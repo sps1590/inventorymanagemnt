@@ -150,7 +150,7 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
                       onClick={() => setBusinessType(value)}
                       aria-pressed={selected}
                       className={cn(
-                        'flex items-start gap-3 rounded-xl border p-4 text-left transition-all',
+                        'flex items-start gap-3 rounded-xl border p-4 text-start transition-all',
                         selected
                           ? 'border-primary bg-primary/5 ring-1 ring-primary'
                           : 'border-border hover:border-primary/40 hover:bg-accent',

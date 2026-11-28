@@ -276,7 +276,7 @@ function AddVendorDialog({
               type="number"
               value={terms}
               onChange={(e) => setTerms(e.target.value)}
-              className="text-right tabular"
+              className="text-end tabular"
             />
           </Field>
         </div>
@@ -373,7 +373,7 @@ function PayVendorDialog({
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="text-right text-lg tabular"
+            className="text-end text-lg tabular"
             autoFocus
           />
         </Field>

@@ -21,6 +21,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
 import { InlineNotice } from '@/components/app/common';
 import type { Addon, Plan } from '@/lib/types/database';
+import { numberLocale } from '@/lib/i18n/locales';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,7 @@ export default async function LandingPage() {
     addon = (addonRes.data as Addon | null) ?? null;
   }
 
-  const nf = new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US');
+  const nf = new Intl.NumberFormat(numberLocale(locale));
 
   const features = [
     { icon: ScanLine, title: t.landing.feature1Title, body: t.landing.feature1Body },

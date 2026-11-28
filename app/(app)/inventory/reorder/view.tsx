@@ -122,12 +122,12 @@ export function ReorderView({
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t.inventory.productName}</TableHead>
-                        <TableHead className="text-right">{t.inventory.stockOnHand}</TableHead>
-                        <TableHead className="hidden text-right sm:table-cell">
+                        <TableHead className="text-end">{t.inventory.stockOnHand}</TableHead>
+                        <TableHead className="hidden text-end sm:table-cell">
                           {t.inventory.reorderLevel}
                         </TableHead>
-                        <TableHead className="text-right">{t.alerts.suggestQty}</TableHead>
-                        <TableHead className="text-right">{t.alerts.estCost}</TableHead>
+                        <TableHead className="text-end">{t.alerts.suggestQty}</TableHead>
+                        <TableHead className="text-end">{t.alerts.estCost}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -139,7 +139,7 @@ export function ReorderView({
                               {[r.sku, r.pack_size].filter(Boolean).join(' · ')}
                             </span>
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             <Badge
                               variant={Number(r.qty_sellable) <= 0 ? 'danger' : 'warn'}
                               size="sm"
@@ -147,13 +147,13 @@ export function ReorderView({
                               {n(Number(r.qty_sellable))} {r.unit_code}
                             </Badge>
                           </TableCell>
-                          <TableCell className="hidden text-right tabular sm:table-cell">
+                          <TableCell className="hidden text-end tabular sm:table-cell">
                             {n(Number(r.reorder_level))}
                           </TableCell>
-                          <TableCell className="text-right font-semibold tabular">
+                          <TableCell className="text-end font-semibold tabular">
                             {n(Number(r.suggest_qty))} {r.unit_code}
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             {money(Number(r.est_cost))}
                           </TableCell>
                         </TableRow>
@@ -164,7 +164,7 @@ export function ReorderView({
                         <TableCell colSpan={4} className="font-medium">
                           {t.common.total}
                         </TableCell>
-                        <TableCell className="text-right font-semibold tabular">
+                        <TableCell className="text-end font-semibold tabular">
                           {money(items.reduce((s, r) => s + Number(r.est_cost ?? 0), 0))}
                         </TableCell>
                       </TableRow>
@@ -192,9 +192,9 @@ export function ReorderView({
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.inventory.productName}</TableHead>
-                      <TableHead className="text-right">{t.inventory.stockOnHand}</TableHead>
-                      <TableHead className="text-right">{t.inventory.daysIdle}</TableHead>
-                      <TableHead className="text-right">{t.inventory.capitalTied}</TableHead>
+                      <TableHead className="text-end">{t.inventory.stockOnHand}</TableHead>
+                      <TableHead className="text-end">{t.inventory.daysIdle}</TableHead>
+                      <TableHead className="text-end">{t.inventory.capitalTied}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -204,13 +204,13 @@ export function ReorderView({
                           <span className="block font-medium">{r.name}</span>
                           <span className="block text-xs text-muted-foreground">{r.sku}</span>
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {n(Number(r.qty_sellable))} {r.unit_code}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           {n(Number(r.days_idle ?? 0))}
                         </TableCell>
-                        <TableCell className="text-right font-medium tabular">
+                        <TableCell className="text-end font-medium tabular">
                           {money(Number(r.capital_tied))}
                         </TableCell>
                       </TableRow>

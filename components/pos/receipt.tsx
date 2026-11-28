@@ -2,6 +2,7 @@
 
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
+import { dateLocale } from '@/lib/i18n/locales';
 
 export interface ReceiptData {
   id: string;
@@ -45,7 +46,7 @@ export function Receipt({
 }) {
   const { t, locale, n, money } = useI18n();
 
-  const when = new Date(data.sold_at).toLocaleString(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+  const when = new Date(data.sold_at).toLocaleString(dateLocale(locale), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -72,28 +73,28 @@ export function Receipt({
 
       <dl className="grid grid-cols-2 gap-x-2 text-[11px]">
         <dt className="text-slate-600">{t.pos.invoiceNo}</dt>
-        <dd className="text-right font-medium tabular">{data.invoice_no}</dd>
+        <dd className="text-end font-medium tabular">{data.invoice_no}</dd>
         <dt className="text-slate-600">{t.common.date}</dt>
-        <dd className="text-right tabular">{when}</dd>
+        <dd className="text-end tabular">{when}</dd>
         <dt className="text-slate-600">{t.pos.paymentMethod}</dt>
-        <dd className="text-right capitalize">{data.payment_method}</dd>
+        <dd className="text-end capitalize">{data.payment_method}</dd>
       </dl>
 
       <div className="my-2 border-t border-dashed border-slate-400" />
 
       <table className="w-full text-[11px]">
         <thead>
-          <tr className="border-b border-slate-300 text-left">
+          <tr className="border-b border-slate-300 text-start">
             <th className="pb-1 font-semibold">{t.common.name}</th>
-            <th className="pb-1 text-right font-semibold">{t.common.qty}</th>
-            <th className="pb-1 text-right font-semibold">{t.common.price}</th>
-            <th className="pb-1 text-right font-semibold">{t.common.total}</th>
+            <th className="pb-1 text-end font-semibold">{t.common.qty}</th>
+            <th className="pb-1 text-end font-semibold">{t.common.price}</th>
+            <th className="pb-1 text-end font-semibold">{t.common.total}</th>
           </tr>
         </thead>
         <tbody>
           {data.items.map((item, i) => (
             <tr key={i} className="align-top">
-              <td className="py-1 pr-1">
+              <td className="py-1 pe-1">
                 {item.product_name}
                 {item.batch_no ? (
                   <span className="block text-[10px] text-slate-500">
@@ -102,11 +103,11 @@ export function Receipt({
                   </span>
                 ) : null}
               </td>
-              <td className="py-1 text-right tabular">
+              <td className="py-1 text-end tabular">
                 {n(Number(item.qty))} {item.unit_code}
               </td>
-              <td className="py-1 text-right tabular">{n(Number(item.unit_price))}</td>
-              <td className="py-1 text-right tabular">{n(Number(item.line_total))}</td>
+              <td className="py-1 text-end tabular">{n(Number(item.unit_price))}</td>
+              <td className="py-1 text-end tabular">{n(Number(item.line_total))}</td>
             </tr>
           ))}
         </tbody>

@@ -198,8 +198,8 @@ export function VendorOrdersView({
                         <TableHeader>
                           <TableRow>
                             <TableHead>{t.vendors.itemsOrdered}</TableHead>
-                            <TableHead className="text-right">{t.vendors.qtyOrdered}</TableHead>
-                            <TableHead className="text-right">{t.vendors.qtyReceived}</TableHead>
+                            <TableHead className="text-end">{t.vendors.qtyOrdered}</TableHead>
+                            <TableHead className="text-end">{t.vendors.qtyReceived}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -213,10 +213,10 @@ export function VendorOrdersView({
                                     products.find((p) => p.id === i.product_id)?.name ??
                                     '—'}
                                 </TableCell>
-                                <TableCell className="text-right tabular">
+                                <TableCell className="text-end tabular">
                                   {n(Number(i.qty_ordered))}
                                 </TableCell>
-                                <TableCell className="text-right">
+                                <TableCell className="text-end">
                                   <Badge variant={complete ? 'ok' : 'warn'} size="sm">
                                     {n(Number(i.qty_received))}
                                   </Badge>
@@ -336,7 +336,7 @@ export function VendorOrdersView({
                       p.map((x) => (x.key === line.key ? { ...x, qty: e.target.value } : x)),
                     )
                   }
-                  className="h-9 text-right text-sm tabular"
+                  className="h-9 text-end text-sm tabular"
                 />
                 <Input
                   type="number"
@@ -347,7 +347,7 @@ export function VendorOrdersView({
                       p.map((x) => (x.key === line.key ? { ...x, unitCost: e.target.value } : x)),
                     )
                   }
-                  className="h-9 text-right text-sm tabular"
+                  className="h-9 text-end text-sm tabular"
                 />
                 <Button
                   variant="ghost"

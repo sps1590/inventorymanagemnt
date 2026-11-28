@@ -38,7 +38,7 @@ export default async function SuperAdminLayout({
             {t.settings.roles.super_admin}
           </Badge>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             <LanguageSwitcher variant="pill" />
             <Button asChild variant="outline" size="sm">
               <Link href="/test-panel">

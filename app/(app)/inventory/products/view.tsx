@@ -150,14 +150,14 @@ export function ProductsView({
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.common.searchPlaceholder}
-            className="pl-9"
+            className="ps-9"
           />
         </div>
         <Select value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
@@ -200,11 +200,11 @@ export function ProductsView({
                       {t.inventory.genericName}
                     </TableHead>
                   ) : null}
-                  <TableHead className="text-right">{t.inventory.stockOnHand}</TableHead>
-                  <TableHead className="hidden text-right sm:table-cell">
+                  <TableHead className="text-end">{t.inventory.stockOnHand}</TableHead>
+                  <TableHead className="hidden text-end sm:table-cell">
                     {t.inventory.sellPrice}
                   </TableHead>
-                  <TableHead className="hidden text-right md:table-cell">
+                  <TableHead className="hidden text-end md:table-cell">
                     {t.dashboard.stockValue}
                   </TableHead>
                   <TableHead className="hidden lg:table-cell">{t.inventory.expDate}</TableHead>
@@ -231,7 +231,7 @@ export function ProductsView({
                         {r.generic_name ?? '—'}
                       </TableCell>
                     ) : null}
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <span className="font-medium tabular">
                         {n(Number(r.qty_sellable))} {r.unit_code}
                       </span>
@@ -241,10 +241,10 @@ export function ProductsView({
                         </span>
                       ) : null}
                     </TableCell>
-                    <TableCell className="hidden text-right tabular sm:table-cell">
+                    <TableCell className="hidden text-end tabular sm:table-cell">
                       {money(Number(r.default_sell_price))}
                     </TableCell>
-                    <TableCell className="hidden text-right tabular md:table-cell">
+                    <TableCell className="hidden text-end tabular md:table-cell">
                       {money(Number(r.stock_value_cost))}
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
@@ -478,7 +478,7 @@ function AddProductDialog({
               inputMode="decimal"
               value={cost}
               onChange={(e) => setCost(e.target.value)}
-              className="text-right tabular"
+              className="text-end tabular"
             />
           </Field>
 
@@ -488,7 +488,7 @@ function AddProductDialog({
               inputMode="decimal"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="text-right tabular"
+              className="text-end tabular"
             />
           </Field>
 
@@ -498,7 +498,7 @@ function AddProductDialog({
               inputMode="decimal"
               value={reorder}
               onChange={(e) => setReorder(e.target.value)}
-              className="text-right tabular"
+              className="text-end tabular"
             />
           </Field>
 

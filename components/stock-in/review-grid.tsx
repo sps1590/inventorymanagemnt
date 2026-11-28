@@ -225,28 +225,28 @@ export function ReviewGrid({
           <table className="w-full min-w-[1100px] border-collapse text-sm">
             <thead>
               <tr className="border-y border-border bg-muted/40">
-                <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.stockIn.mapProduct}
                 </th>
-                <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.common.qty}
                 </th>
-                <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.inventory.costPrice}
                 </th>
-                <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.inventory.sellPrice}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.inventory.batchNo}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.inventory.expDate}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.stockIn.shelfLocation}
                 </th>
-                <th className="px-2 py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-2 py-2 text-end text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t.common.total}
                 </th>
               </tr>
@@ -262,7 +262,7 @@ export function ReviewGrid({
                       {row.ocr_confidence !== null ? (
                         <span
                           className={cn(
-                            'ml-1.5',
+                            'ms-1.5',
                             Number(row.ocr_confidence) < 0.6
                               ? 'font-semibold text-warn-fg'
                               : '',
@@ -313,10 +313,10 @@ export function ReviewGrid({
                       value={row.qty ?? ''}
                       gap={isGap(row, 'qty')}
                       onChange={(e) => update(row.id, { qty: Number(e.target.value) })}
-                      className="h-8 w-20 text-right text-xs tabular"
+                      className="h-8 w-20 text-end text-xs tabular"
                     />
                     {Number(row.free_qty) > 0 ? (
-                      <span className="mt-0.5 block text-right text-[10px] text-ok-fg">
+                      <span className="mt-0.5 block text-end text-[10px] text-ok-fg">
                         +{n(Number(row.free_qty))}
                       </span>
                     ) : null}
@@ -330,7 +330,7 @@ export function ReviewGrid({
                       value={row.unit_cost ?? ''}
                       gap={isGap(row, 'unit_cost')}
                       onChange={(e) => update(row.id, { unit_cost: Number(e.target.value) })}
-                      className="h-8 w-24 text-right text-xs tabular"
+                      className="h-8 w-24 text-end text-xs tabular"
                     />
                   </td>
 
@@ -347,7 +347,7 @@ export function ReviewGrid({
                           sell_price: e.target.value === '' ? null : Number(e.target.value),
                         })
                       }
-                      className="h-8 w-24 text-right text-xs tabular"
+                      className="h-8 w-24 text-end text-xs tabular"
                     />
                   </td>
 
@@ -394,7 +394,7 @@ export function ReviewGrid({
                     </Select>
                   </td>
 
-                  <td className="px-3 py-2 text-right font-medium tabular">
+                  <td className="px-3 py-2 text-end font-medium tabular">
                     {money(Number(row.line_total ?? 0))}
                   </td>
                 </tr>
@@ -402,10 +402,10 @@ export function ReviewGrid({
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-border bg-muted/30">
-                <td colSpan={7} className="px-3 py-2 text-right font-medium">
+                <td colSpan={7} className="px-3 py-2 text-end font-medium">
                   {t.common.total}
                 </td>
-                <td className="px-3 py-2 text-right font-semibold tabular">{money(total)}</td>
+                <td className="px-3 py-2 text-end font-semibold tabular">{money(total)}</td>
               </tr>
             </tfoot>
           </table>
@@ -413,7 +413,7 @@ export function ReviewGrid({
 
         <div className="flex flex-wrap items-center justify-between gap-3 px-5">
           <p className="text-xs text-muted-foreground">
-            <span className="mr-1 inline-block size-3 rounded border border-warn-border bg-warn-soft align-middle" />
+            <span className="me-1 inline-block size-3 rounded border border-warn-border bg-warn-soft align-middle" />
             {t.stockIn.gapFillingNotice}
           </p>
           <div className="flex gap-2">

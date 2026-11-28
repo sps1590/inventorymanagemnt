@@ -9,7 +9,7 @@ const Body = z.object({
   businessType: z.enum(['grocery', 'pharmacy', 'restaurant']),
   phone: z.string().max(32).optional().default(''),
   address: z.string().max(400).optional().default(''),
-  locale: z.enum(['en', 'bn']).optional().default('bn'),
+  locale: z.enum(['en', 'bn', 'hi', 'ur', 'ar', 'ne']).optional().default('bn'),
   wantsBakiNotifications: z.boolean().optional().default(false),
 });
 

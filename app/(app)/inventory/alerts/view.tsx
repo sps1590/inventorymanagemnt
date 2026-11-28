@@ -22,6 +22,7 @@ import { EmptyState, PageHeader, StatTile } from '@/components/app/common';
 import { cn, downloadCsv, toCsv, EXPIRY_STYLES } from '@/lib/utils';
 import type { Alert, AlertType, VExpiryWatch } from '@/lib/types/database';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
+import { dateLocale } from '@/lib/i18n/locales';
 
 /** Maps each alert type onto its key in the alerts dictionary. */
 const ALERT_LABELS = {
@@ -183,7 +184,7 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                       <TableHead>{t.common.status}</TableHead>
                       <TableHead>{t.common.name}</TableHead>
                       <TableHead className="hidden sm:table-cell">{t.common.note}</TableHead>
-                      <TableHead className="text-right">{t.alerts.severity.info}</TableHead>
+                      <TableHead className="text-end">{t.alerts.severity.info}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -213,9 +214,9 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                         <TableCell className="hidden text-sm text-muted-foreground sm:table-cell">
                           {a.message}
                         </TableCell>
-                        <TableCell className="text-right text-xs text-muted-foreground">
+                        <TableCell className="text-end text-xs text-muted-foreground">
                           {new Date(a.created_at).toLocaleDateString(
-                            locale === 'bn' ? 'bn-BD' : 'en-GB',
+                            dateLocale(locale),
                             { day: '2-digit', month: 'short' },
                           )}
                         </TableCell>
@@ -253,10 +254,10 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                     <TableRow>
                       <TableHead>{t.inventory.productName}</TableHead>
                       <TableHead>{t.inventory.batchNo}</TableHead>
-                      <TableHead className="text-right">{t.inventory.daysLeft}</TableHead>
+                      <TableHead className="text-end">{t.inventory.daysLeft}</TableHead>
                       <TableHead>{t.inventory.expDate}</TableHead>
-                      <TableHead className="text-right">{t.common.qty}</TableHead>
-                      <TableHead className="hidden text-right md:table-cell">
+                      <TableHead className="text-end">{t.common.qty}</TableHead>
+                      <TableHead className="hidden text-end md:table-cell">
                         {t.alerts.estCost}
                       </TableHead>
                       <TableHead className="hidden lg:table-cell">{t.pos.location}</TableHead>
@@ -279,7 +280,7 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                             ) : null}
                           </TableCell>
                           <TableCell className="font-mono text-xs">{e.batch_no ?? '—'}</TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-end">
                             <span
                               className={cn(
                                 'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
@@ -289,16 +290,16 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                               <span className={cn('size-1.5 rounded-full', styles.dot)} />
                               {Number(e.days_left) < 0
                                 ? t.alerts.expiredAlert
-                                : `${n(Number(e.days_left))} ${locale === 'bn' ? 'দিন' : 'days'}`}
+                                : `${n(Number(e.days_left))} ${t.common.days}`}
                             </span>
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-xs tabular">
                             {e.exp_date}
                           </TableCell>
-                          <TableCell className="text-right tabular">
+                          <TableCell className="text-end tabular">
                             {n(Number(e.qty_available))} {e.unit_code}
                           </TableCell>
-                          <TableCell className="hidden text-right tabular md:table-cell">
+                          <TableCell className="hidden text-end tabular md:table-cell">
                             {money(Number(e.value_at_cost))}
                           </TableCell>
                           <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">

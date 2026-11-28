@@ -53,7 +53,9 @@ export type TableStatus = Enums<'table_status'>;
 export type AlertType = Enums<'alert_type'>;
 export type AlertSeverity = Enums<'alert_severity'>;
 
-export type Locale = 'en' | 'bn';
+// Keep in sync with LOCALE_META in lib/i18n/locales.ts and the
+// profiles_locale_check / tenants_locale_check constraints (migration 0016).
+export type Locale = 'en' | 'bn' | 'hi' | 'ur' | 'ar' | 'ne';
 
 /* ----------------------------------------------------------------- tables */
 

@@ -1,16 +1,21 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { dictionaries, type Dictionary } from './dictionaries';
+import { LOCALE_META } from './locales';
 import type { Locale } from '@/lib/types/database';
 
 const LOCALE_COOKIE = 'invosmart_locale';
+const LOCALE_GUESS_COOKIE = 'invosmart_locale_guessed';
+const ONE_YEAR = 60 * 60 * 24 * 365;
 
 interface I18nContextValue {
   locale: Locale;
+  dir: 'ltr' | 'rtl';
   t: Dictionary;
   setLocale: (next: Locale) => void;
-  /** Formats a number as Bangla or Western digits to match the active locale. */
+  /** Formats a number in the active locale's digits. */
   n: (value: number, opts?: Intl.NumberFormatOptions) => string;
   /** Money, always with the ৳ sign. */
   money: (value: number) => string;
@@ -20,6 +25,10 @@ interface I18nContextValue {
 
 const I18nContext = React.createContext<I18nContextValue | null>(null);
 
+function writeCookie(name: string, value: string, maxAge: number) {
+  document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; samesite=lax`;
+}
+
 export function I18nProvider({
   initialLocale,
   children,
@@ -28,32 +37,63 @@ export function I18nProvider({
   children: React.ReactNode;
 }) {
   const [locale, setLocaleState] = React.useState<Locale>(initialLocale);
+  const router = useRouter();
 
-  const setLocale = React.useCallback((next: Locale) => {
-    setLocaleState(next);
+  // The server is the source of truth for anything rendered as a Server
+  // Component. If it resolves a different locale than we are holding — another
+  // tab switched, or signing in restored a saved preference — adopt it rather
+  // than keeping stale client state and rendering two languages at once.
+  React.useEffect(() => {
+    setLocaleState(initialLocale);
+  }, [initialLocale]);
 
-    // 1 year, readable by the server on the next request so SSR matches.
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = next;
-    document.documentElement.dataset.locale = next;
+  const setLocale = React.useCallback(
+    (next: Locale) => {
+      setLocaleState(next);
 
-    // Persist to the signed-in user's profile, best effort: a failure here
-    // must never block the instant switch the user just asked for.
-    void fetch('/api/preferences/locale', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ locale: next }),
-    }).catch(() => undefined);
-  }, []);
+      writeCookie(LOCALE_COOKIE, next, ONE_YEAR);
+
+      // The visitor has now chosen for themselves, so the middleware's guess
+      // is no longer a guess and the "we picked this for you" bar must not
+      // come back on the next page.
+      writeCookie(LOCALE_GUESS_COOKIE, '', 0);
+
+      const meta = LOCALE_META[next];
+      document.documentElement.lang = next;
+      document.documentElement.dir = meta.dir;
+      document.documentElement.dataset.locale = next;
+
+      // Client components re-render from context immediately, but anything
+      // rendered on the server — the landing page, the onboarding shell, the
+      // auth and super-admin layouts — still holds strings from the PREVIOUS
+      // locale, because those were baked into the RSC payload. Without this
+      // refresh the page ends up half translated: a Bangla heading above an
+      // English form. The cookie is written first, so the refetch renders in
+      // the new language.
+      router.refresh();
+
+      // Persist to the signed-in user's profile, best effort: a failure here
+      // must never block the instant switch the user just asked for.
+      void fetch('/api/preferences/locale', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ locale: next }),
+      }).catch(() => undefined);
+    },
+    [router],
+  );
 
   const value = React.useMemo<I18nContextValue>(() => {
-    const numberLocale = locale === 'bn' ? 'bn-BD' : 'en-US';
+    const meta = LOCALE_META[locale];
 
     const n = (val: number, opts?: Intl.NumberFormatOptions) =>
-      new Intl.NumberFormat(numberLocale, opts).format(Number.isFinite(val) ? val : 0);
+      new Intl.NumberFormat(meta.numberLocale, opts).format(
+        Number.isFinite(val) ? val : 0,
+      );
 
     return {
       locale,
+      dir: meta.dir,
       t: dictionaries[locale],
       setLocale,
       n,
@@ -62,6 +102,9 @@ export function I18nProvider({
           minimumFractionDigits: 0,
           maximumFractionDigits: 2,
         })}`,
+      // Product and customer names are stored per shop in English and Bangla
+      // only — they are the shopkeeper's own data, not UI strings, so there is
+      // nothing to show a Hindi or Arabic reader beyond what was typed in.
       pick: (enVal, bnVal) =>
         locale === 'bn' ? (bnVal?.trim() || enVal || '') : (enVal || bnVal || ''),
     };

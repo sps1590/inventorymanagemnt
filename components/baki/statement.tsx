@@ -2,6 +2,7 @@
 
 import { useI18n } from '@/lib/i18n/provider';
 import type { BakiTransaction, Customer } from '@/lib/types/database';
+import { dateLocale } from '@/lib/i18n/locales';
 
 /** Printable / shareable Baki statement for one customer. */
 export function BakiStatement({
@@ -15,7 +16,7 @@ export function BakiStatement({
 }) {
   const { t, locale, money } = useI18n();
   const fmt = (d: string) =>
-    new Date(d).toLocaleDateString(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+    new Date(d).toLocaleDateString(dateLocale(locale), {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -36,7 +37,7 @@ export function BakiStatement({
           {shop.address ? <p className="text-xs text-slate-600">{shop.address}</p> : null}
           {shop.phone ? <p className="text-xs text-slate-600">{shop.phone}</p> : null}
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <p className="text-sm font-semibold">{t.baki.statement}</p>
           <p className="text-xs text-slate-600">
             {fmt(new Date().toISOString())}
@@ -53,7 +54,7 @@ export function BakiStatement({
           {customer.phone ? <p className="text-xs text-slate-600">{customer.phone}</p> : null}
           {customer.address ? <p className="text-xs text-slate-600">{customer.address}</p> : null}
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <p className="text-xs uppercase tracking-wide text-slate-500">{t.baki.totalDue}</p>
           <p className="text-xl font-bold tabular">{money(Number(customer.baki_balance))}</p>
         </div>
@@ -61,13 +62,13 @@ export function BakiStatement({
 
       <table className="w-full text-xs">
         <thead>
-          <tr className="border-y border-slate-300 text-left">
+          <tr className="border-y border-slate-300 text-start">
             <th className="py-1.5 font-semibold">{t.common.date}</th>
             <th className="py-1.5 font-semibold">{t.common.status}</th>
             <th className="py-1.5 font-semibold">{t.common.note}</th>
-            <th className="py-1.5 text-right font-semibold">{t.baki.bakiLabel}</th>
-            <th className="py-1.5 text-right font-semibold">{t.baki.joma}</th>
-            <th className="py-1.5 text-right font-semibold">{t.baki.runningBalance}</th>
+            <th className="py-1.5 text-end font-semibold">{t.baki.bakiLabel}</th>
+            <th className="py-1.5 text-end font-semibold">{t.baki.joma}</th>
+            <th className="py-1.5 text-end font-semibold">{t.baki.runningBalance}</th>
           </tr>
         </thead>
         <tbody>
@@ -87,11 +88,11 @@ export function BakiStatement({
                   <td className="py-1.5 text-slate-600">
                     {[txn.reference, txn.note].filter(Boolean).join(' · ')}
                   </td>
-                  <td className="py-1.5 text-right tabular">
+                  <td className="py-1.5 text-end tabular">
                     {amt > 0 ? money(amt) : '—'}
                   </td>
-                  <td className="py-1.5 text-right tabular">{amt < 0 ? money(-amt) : '—'}</td>
-                  <td className="py-1.5 text-right font-medium tabular">
+                  <td className="py-1.5 text-end tabular">{amt < 0 ? money(-amt) : '—'}</td>
+                  <td className="py-1.5 text-end font-medium tabular">
                     {money(Number(txn.balance_after))}
                   </td>
                 </tr>
@@ -104,7 +105,7 @@ export function BakiStatement({
             <td colSpan={5} className="py-2">
               {t.baki.totalDue}
             </td>
-            <td className="py-2 text-right tabular">{money(Number(customer.baki_balance))}</td>
+            <td className="py-2 text-end tabular">{money(Number(customer.baki_balance))}</td>
           </tr>
         </tfoot>
       </table>

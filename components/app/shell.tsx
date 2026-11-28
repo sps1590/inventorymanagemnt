@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { BusinessType, Locale, UserRole } from '@/lib/types/database';
 import type { Dictionary } from '@/lib/i18n/dictionaries';
+import { numberLocale } from '@/lib/i18n/locales';
 
 export interface ShellUser {
   name: string;
@@ -217,7 +218,7 @@ export function AppShell({
   return (
     <div className="flex min-h-dvh bg-slate-50 dark:bg-slate-950">
       {/* ---------------- Desktop sidebar ---------------- */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-background lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e border-border bg-background lg:flex">
         <BrandHeader tenant={tenant} businessLabel={businessLabel[tenant.businessType]} />
         <NavLinks businessType={tenant.businessType} alertCount={alertCount} />
         <TrialFooter tenant={tenant} locale={locale} t={t} />
@@ -231,7 +232,7 @@ export function AppShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-background shadow-pop animate-in slide-in-from-left">
+          <aside className="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col bg-background shadow-pop animate-in slide-in-from-left">
             <div className="flex items-center justify-between border-b border-border p-3">
               <BrandHeader
                 tenant={tenant}
@@ -274,7 +275,7 @@ export function AppShell({
             <span className="font-semibold tracking-tight">{t.common.appName}</span>
           </Link>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
               <Link href="/pos">
                 <ShoppingCart className="size-4" />
@@ -402,7 +403,7 @@ function TrialFooter({
   }
 
   const expired = tenant.trialDaysLeft <= 0;
-  const days = new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US').format(
+  const days = new Intl.NumberFormat(numberLocale(locale)).format(
     tenant.trialDaysLeft,
   );
 

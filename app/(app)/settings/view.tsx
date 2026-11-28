@@ -288,7 +288,7 @@ export function SettingsView({
                     inputMode="numeric"
                     value={deadDays}
                     onChange={(e) => setDeadDays(e.target.value)}
-                    className="text-right tabular"
+                    className="text-end tabular"
                     disabled={!canEdit}
                   />
                 </Field>
@@ -298,7 +298,7 @@ export function SettingsView({
                     inputMode="decimal"
                     value={lowStock}
                     onChange={(e) => setLowStock(e.target.value)}
-                    className="text-right tabular"
+                    className="text-end tabular"
                     disabled={!canEdit}
                   />
                 </Field>
@@ -324,7 +324,7 @@ export function SettingsView({
                     inputMode="decimal"
                     value={bakiLimit}
                     onChange={(e) => setBakiLimit(e.target.value)}
-                    className="text-right tabular"
+                    className="text-end tabular"
                     disabled={!canEdit}
                   />
                 </Field>
@@ -334,7 +334,7 @@ export function SettingsView({
                     inputMode="numeric"
                     value={reminderDays}
                     onChange={(e) => setReminderDays(e.target.value)}
-                    className="text-right tabular"
+                    className="text-end tabular"
                     disabled={!canEdit}
                   />
                 </Field>
@@ -418,7 +418,7 @@ export function SettingsView({
                     <TableHead>{t.common.name}</TableHead>
                     <TableHead className="hidden sm:table-cell">{t.common.email}</TableHead>
                     <TableHead>{t.settings.role}</TableHead>
-                    <TableHead className="text-right">{t.common.status}</TableHead>
+                    <TableHead className="text-end">{t.common.status}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -447,7 +447,7 @@ export function SettingsView({
                           {t.settings.roles[m.role]}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <Badge variant={m.is_active ? 'ok' : 'danger'} size="sm" dot>
                           {m.is_active ? t.common.yes : t.common.no}
                         </Badge>

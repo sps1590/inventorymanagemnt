@@ -37,6 +37,7 @@ import type {
   PurchaseInvoice,
   Vendor,
 } from '@/lib/types/database';
+import { numberLocale } from '@/lib/i18n/locales';
 
 interface ScanResult {
   invoiceId: string;
@@ -276,7 +277,7 @@ export function StockInView({
                       <TableHead className="hidden sm:table-cell">
                         {t.vendors.title}
                       </TableHead>
-                      <TableHead className="text-right">{t.common.total}</TableHead>
+                      <TableHead className="text-end">{t.common.total}</TableHead>
                       <TableHead />
                     </TableRow>
                   </TableHeader>
@@ -290,13 +291,13 @@ export function StockInView({
                         <TableCell className="hidden text-xs text-muted-foreground sm:table-cell">
                           {vendors.find((v) => v.id === d.vendor_id)?.company_name ?? '—'}
                         </TableCell>
-                        <TableCell className="text-right tabular">
+                        <TableCell className="text-end tabular">
                           ৳
-                          {new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en-US').format(
+                          {new Intl.NumberFormat(numberLocale(locale)).format(
                             Number(d.total),
                           )}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Button
                             size="sm"
                             variant="outline"

@@ -273,11 +273,20 @@ render agrees:
    is a foreign visitor, and the configured Bangla default serves them worse;
 5. `NEXT_PUBLIC_DEFAULT_LOCALE`, when there is no geo signal at all.
 
-When the choice was *ours*, a dismissible bar offers English in one click. It
+When the choice was *ours*, a dismissible bar offers a way out in one click. It
 contains no translated copy on purpose — only language names and icons — so it
 stays readable to someone the guess got badly wrong. India and Pakistan are
 multilingual and a Bengali shopkeeper in Dubai gets Arabic, so the guess will
 miss regularly; it is an opening offer, not a verdict.
+
+The bar offers up to two alternatives: the language the *device* asked for,
+when the country overrode it, and English. The first matters more than it
+looks — an expat shopkeeper in the Gulf has usually had their phone set to
+their own language for years, and offering only English would make them switch
+twice to reach it. Country still outranks `Accept-Language` for the initial
+pick, because phones in these markets ship defaulted to English and are rarely
+changed, so trusting the header would quietly hand almost everyone English and
+defeat the point.
 
 ### Right-to-left
 

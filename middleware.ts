@@ -8,6 +8,8 @@ import {
 
 const LOCALE_COOKIE = 'invosmart_locale';
 const LOCALE_GUESS_COOKIE = 'invosmart_locale_guessed';
+/** The browser's own preference, when the country guess overrode it. */
+const LOCALE_ALT_COOKIE = 'invosmart_locale_alt';
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /**
@@ -81,6 +83,26 @@ export async function middleware(request: NextRequest) {
     maxAge: ONE_YEAR,
     sameSite: 'lax',
   });
+
+  // When the country overrode a browser language we actually ship, remember
+  // that language so the suggestion bar can offer it.
+  //
+  // This is the expat case, and it is not an edge case for this product: a
+  // Bengali shopkeeper working in the Gulf gets Arabic from their IP while
+  // their phone has been set to Bangla for years. Offering only English would
+  // leave them switching twice to reach the language they already told their
+  // device they read.
+  const browserPreference = localeFromAcceptLanguage(
+    request.headers.get('accept-language'),
+  );
+
+  if (browserPreference && browserPreference !== detected.locale) {
+    response.cookies.set(LOCALE_ALT_COOKIE, browserPreference, {
+      path: '/',
+      maxAge: ONE_YEAR,
+      sameSite: 'lax',
+    });
+  }
 
   return response;
 }

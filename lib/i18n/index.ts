@@ -13,6 +13,8 @@ import type { Locale } from '@/lib/types/database';
 export const LOCALE_COOKIE = 'invosmart_locale';
 /** Set by the middleware when it guesses; read once to offer an undo. */
 export const LOCALE_GUESS_COOKIE = 'invosmart_locale_guessed';
+/** The browser language the country guess overrode, if we ship it. */
+export const LOCALE_ALT_COOKIE = 'invosmart_locale_alt';
 
 export const DEFAULT_LOCALE: Locale = isLocale(process.env.NEXT_PUBLIC_DEFAULT_LOCALE)
   ? process.env.NEXT_PUBLIC_DEFAULT_LOCALE
@@ -57,6 +59,16 @@ export async function getLocale(): Promise<Locale> {
 export async function getLocaleWasGuessed(): Promise<boolean> {
   const store = await cookies();
   return store.get(LOCALE_GUESS_COOKIE)?.value === '1';
+}
+
+/**
+ * The language the visitor's own browser asked for, when the country guess
+ * chose something else. Offered alongside English in the suggestion bar.
+ */
+export async function getBrowserPreferredLocale(): Promise<Locale | null> {
+  const store = await cookies();
+  const value = store.get(LOCALE_ALT_COOKIE)?.value;
+  return isLocale(value) ? value : null;
 }
 
 export async function getTranslations(): Promise<{

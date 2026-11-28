@@ -5,7 +5,12 @@ import {
   Noto_Sans_Devanagari,
   Noto_Sans_Arabic,
 } from 'next/font/google';
-import { getLocale, getLocaleWasGuessed, localeDir } from '@/lib/i18n';
+import {
+  getBrowserPreferredLocale,
+  getLocale,
+  getLocaleWasGuessed,
+  localeDir,
+} from '@/lib/i18n';
 import { LocaleSuggestion } from '@/components/app/locale-suggestion';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { ToastProvider } from '@/components/ui/toast';
@@ -85,6 +90,7 @@ export default async function RootLayout({
   const locale = await getLocale();
   const dir = localeDir(locale);
   const wasGuessed = await getLocaleWasGuessed();
+  const browserPreference = wasGuessed ? await getBrowserPreferredLocale() : null;
 
   return (
     <html lang={locale} dir={dir} data-locale={locale} suppressHydrationWarning>
@@ -94,7 +100,12 @@ export default async function RootLayout({
         <I18nProvider initialLocale={locale}>
           <TooltipProvider delayDuration={300}>
             <ToastProvider>
-              {wasGuessed ? <LocaleSuggestion locale={locale} /> : null}
+              {wasGuessed ? (
+                <LocaleSuggestion
+                  locale={locale}
+                  browserPreference={browserPreference}
+                />
+              ) : null}
               {children}
             </ToastProvider>
           </TooltipProvider>

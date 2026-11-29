@@ -12,6 +12,7 @@ import {
   Clock,
   CreditCard,
   FlaskConical,
+  HelpCircle,
   History,
   IdCard,
   LayoutDashboard,
@@ -146,6 +147,9 @@ function buildNav(
         { href: '/employees', key: 'employees', icon: IdCard, requires: 'employees.manage' },
         { href: '/reports', key: 'reports', icon: BarChart3, requires: 'reports.view' },
         { href: '/settings', key: 'settings', icon: Settings },
+        // No `requires`: the manual is the one page everyone should reach,
+        // including a cashier who cannot open anything else on this list.
+        { href: '/help', key: 'help', icon: HelpCircle },
       ],
     },
   ];

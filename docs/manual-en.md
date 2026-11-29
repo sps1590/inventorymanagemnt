@@ -1,0 +1,196 @@
+# Owner's Manual
+
+*From opening the shop to finding a setting, in the order you meet them*
+
+> Everything here is free. There is no trial, no card, and no feature held back — if you can see it, you can use it.
+
+## Where do I find this?
+
+| I want to… | Go here |
+| --- | --- |
+| Sell something | POS / Sell |
+| See who owes me money | Baki Khata |
+| Take a Baki payment | Baki Khata → open the customer → Joma |
+| Set a customer credit limit | Customers → pencil on the row |
+| Scan a supplier invoice | Stock In → Scan Invoice |
+| Look at an invoice I scanned before | Stock In → Scan History |
+| Add a supplier | Stock In → Vendors |
+| Check what I ordered and what arrived | Stock In → MR/SR Orders |
+| Add or edit a product | Inventory → Products |
+| Add a batch or expiry date | Inventory → Batches |
+| Set up shelves and the godown | Inventory → Locations |
+| See what is running out or expiring | Inventory → Alerts |
+| Decide what to buy next | Inventory → To-Buy List |
+| Record electricity, rent, tea or snacks | Expenses → Add expense |
+| Add a staff member | Employees → Add employee |
+| Change what a staff member can see | Employees → pencil → Permissions |
+| See my profit | Reports → Profit & Loss |
+| See my best sellers | Reports → Sales & revenue |
+| Change the shop name on receipts | Settings → Business profile |
+| Change receipt paper size | Settings → Inventory rules |
+| Turn FEFO or expiry blocking on or off | Settings → Inventory rules |
+| Turn Baki on or off | Settings → Shop setup |
+| Invite someone to sign in | Settings → Team |
+| Change the language | Globe button, top of any screen |
+| Change my own password | My Profile, top right |
+
+## 1. Creating your account
+
+One account owns one shop. Sign up once, and everyone else who works for you is added later as an employee rather than signing up separately.
+
+1. Open the site and choose **Create your free account**.
+2. Enter your name, your mobile number and a password you will remember. The mobile number is how a customer recognises your shop on a receipt, so use the one your customers know.
+3. Check your email for the confirmation link and open it. Until you do, you can sign in but some pages will ask you to confirm.
+4. You are now signed in and the shop setup screen opens by itself.
+
+> - Forgot your password? Use **Forgot password** on the sign-in screen. The link goes to the email you registered with.
+> - Never share your password with staff. Give them their own login instead — see *Employees* below. That way you can see who sold what, and you can remove one person without changing everybody else.
+
+## 2. Opening your shop
+
+This runs once, the first time you sign in. It decides which screens you get, so take the two minutes.
+
+1. Enter the shop name as you want it printed on receipts, plus the address and phone.
+2. Choose the business type: **Grocery**, **Pharmacy** or **Restaurant**. A pharmacy gets batch numbers, expiry dates and strict FEFO; a restaurant gets a menu and recipes instead of plain products. A grocery gets neither and stays simpler.
+3. Pick your language. You can change it at any time from the globe button at the top of every screen.
+4. Finish. You land on the Dashboard.
+
+> - The business type can be changed later in **Settings → Business profile**, but changing it after you have stock is disruptive. Choose carefully now.
+> - If the country you open from uses Arabic, Urdu, Hindi, Nepali or Bangla, the app picks that language by itself on the first visit. Your own choice always wins over the guess.
+
+## 3. Your first sale
+
+The POS is built to be faster than a calculator and a notebook. The target is a sale in a few seconds, without touching a mouse.
+
+1. Open **POS / Sell** in the sidebar.
+2. Type the first few letters of the product name. The best match is outlined and marked **Enter adds this**.
+3. Press **Enter**. The product is in the cart and the cursor is already in its quantity box.
+4. Type the quantity and press **Enter** again. You are back in the search box, ready for the next item.
+5. When the cart is right, choose **Guest (walk-in)** or **Registered customer**. A walk-in needs no details; a registered customer can owe you money.
+6. Pick how they paid — Cash, bKash, Nagad, Rocket, Card or Bank — then **Paid in full**, or type the amount they actually handed over.
+7. Press **F9** (or the **Complete sale** button). The receipt appears and can be printed.
+
+> - Keyboard: **F2** jumps to the search box, **F4** to the amount, **F9** completes the sale. Enter never completes a sale by itself — a stray Enter must not be able to take money.
+> - A barcode scanner works with no setup. Scan, and the item is added straight away.
+> - On a phone the screen shows one half at a time: **Products** and **Cart**. The bar at the bottom always shows the running total and the one thing to do next, so it is under your thumb.
+> - If the customer pays less than the total, the rest goes to their Baki automatically — but only for a registered customer, because an unnamed debt cannot be collected.
+> - Pharmacy: the earliest-expiring batch is picked for you (FEFO). Expired stock cannot be sold at all.
+
+## 4. Putting stock in
+
+Two ways in: photograph the supplier invoice and let the app read it, or type it. Scanning is free and runs on your own phone or computer — nothing is uploaded.
+
+1. Open **Stock In → Scan Invoice**.
+2. Take a photo of the supplier invoice, or choose a PDF. Hold the paper flat, fill the frame, and keep the light even — a crooked, shadowed photo is the main reason a scan comes out wrong.
+3. Wait while it reads. A long invoice takes longer; every page of a PDF is read, not only the first.
+4. Check the table it produces. Anything it could not read is tinted amber. Correct those cells, and correct anything else that looks wrong.
+5. If a warning says rows are missing, scroll the original and add them by hand before saving. The app compares what it read against the invoice total and tells you when the two do not agree.
+6. Choose the vendor, then save. Stock, batches and expiry dates all update together.
+
+> - Scanning reads **printed English** invoices. Handwriting is not supported — type those.
+> - No internet is needed to scan. It runs in your browser.
+> - To put stock in without an invoice, use **Products → Add product**, or open a product and add a batch.
+> - Every scan is kept. See *Scan History* below.
+
+## 5. Looking at an old scan
+
+Every invoice you have scanned stays, so you can check what a supplier charged.
+
+1. Open **Stock In → Scan History**.
+2. Each row shows when it was scanned, which vendor, how many items were found and whether it was saved.
+3. Open one to see the invoice as it was read, line by line.
+
+## 6. The Baki Khata
+
+Your credit ledger, replacing the paper one. Every unpaid sale lands here by itself — you never write a Baki entry by hand.
+
+1. Open **Baki Khata** in the sidebar.
+2. The top shows the total owed to you, how many customers owe it, what you collected today, and how much is more than 90 days old.
+3. Each customer is a row — on a phone, a card — with the amount owed broken into 0–30, 31–60, 61–90 and 90+ days. Old debt is the debt that does not come back, which is why it has its own column.
+4. Open a customer to see every sale and every payment, and the running balance after each.
+5. When they pay, press **Joma** and enter the amount. The balance updates and a receipt can be printed.
+
+> - Set a credit limit per customer in **Customers**. The POS warns you before a sale pushes someone past it.
+> - You can turn credit off for one customer without touching anyone else.
+> - The reminder button sends a message about the balance, if you have set a channel up in Settings. Without one configured, it tells you plainly rather than pretending to send.
+
+## 7. Customers
+
+Needed for anyone who buys on credit. Walk-in buyers need no record at all.
+
+1. Open **Customers → Add customer**.
+2. Name and mobile number are enough. A credit limit is worth setting for anyone who takes Baki.
+3. Use the pencil on a row to change any of it later.
+
+## 8. Vendors and orders
+
+Who you buy from, and what you have asked them for.
+
+1. Open **Stock In → Vendors** to add a supplier: company name, contact, phone.
+2. Scanned invoices are filed against the vendor you pick, so you can see one supplier's history.
+3. **MR/SR Orders** holds what you have ordered and what has actually arrived, so a part-delivered order is visible rather than forgotten.
+
+## 9. Employees and what they can see
+
+Everyone who works for you, whether or not they sign in. Both the HR record and the permissions live here.
+
+1. Open **Employees → Add employee**.
+2. Fill in the HR side: name, designation, employment type, joining date, salary and cycle, phone and address.
+3. Choose a role — **Manager**, **Cashier**, **Stock keeper** or **Accountant**. Each starts with sensible permissions.
+4. Tick or untick individual permissions if one person needs something different. The role is the starting point, not a cage.
+5. To let them sign in, give an email address and send the invitation. Someone with no login is still recorded, paid and reported on.
+
+> - You cannot remove your own ability to manage employees. The app refuses, so you cannot lock yourself out of your own shop.
+> - A cashier sees selling and nothing else by default — not your profit, not your purchase prices.
+
+## 10. Expenses
+
+What the shop spends outside buying stock: electricity, water, internet, rent, staff tea, biscuits, transport, repairs. Without these, your profit figure is a fiction.
+
+1. Open **Expenses → Add expense**.
+2. Pick a category, enter the amount, the date and who it was paid to.
+3. Save. It appears immediately in Profit & Loss.
+
+> - Profit & Loss subtracts expenses only when you can see expenses. If your account cannot, the figure is labelled **Gross profit** instead, so nothing lies to you about what it includes.
+
+## 11. Stock, shelves and warnings
+
+What you have, where it is, and what is about to become a problem.
+
+1. **Inventory → Products**: everything you sell, with stock on hand, selling price, stock value and shelf. The pencil edits any of it.
+2. **Inventory → Batches**: for a pharmacy, each batch with its number, expiry and quantity.
+3. **Inventory → Locations**: your godown, shop floor, shelves and cold box. Once set, the POS tells a new helper where to find the item.
+4. **Inventory → Alerts**: low stock, short-dated and expired, all in one place. The sidebar shows the count.
+5. **Inventory → To-Buy List**: what to order, with suggested quantity and the cost, plus what has been sitting unsold and tying up your money.
+
+## 12. Reports
+
+What the shop actually did. Choose 7, 30 or 90 days at the top.
+
+1. Open **Reports**.
+2. **Sales & revenue**: the daily trend, your best sellers and how people paid.
+3. **Profit & Loss**: revenue, cost of goods, expenses and what is left.
+4. **Baki collection**: what you gave on credit against what came back.
+5. **Print** produces a clean copy for your records or your accountant.
+
+## 13. Settings
+
+Four tabs. Everything about how your shop works is in one of them.
+
+1. **Business profile** — shop name, address, phone, business type, currency and what prints at the bottom of a receipt.
+2. **Inventory rules** — strict FEFO, blocking expired stock, showing shelf locations on the POS, low-stock level, and receipt width (58mm, 80mm or A4).
+3. **Shop setup** — whether Baki is on, default credit limit, and the other day-to-day switches.
+4. **Team** — who can sign in, and what each of them may do.
+
+## 14. Language
+
+English, বাংলা, हिन्दी, اردو, العربية and नेपाली. Arabic and Urdu lay the whole screen out right to left.
+
+1. Press the globe button at the top of any screen.
+2. Choose a language. The page changes at once and stays that way next time.
+
+> - This manual is written in English and Bangla. The rest of the app is in all six.
+
+---
+
+*Generated from `lib/help/en.ts` by `npm run manual`. Edit that file, not this one.*

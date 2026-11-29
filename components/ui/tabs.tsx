@@ -13,8 +13,17 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex h-10 items-center justify-start gap-1 overflow-x-auto rounded-lg',
-      'bg-muted p-1 text-muted-foreground',
+      /*
+       * `flex w-full`, not `inline-flex`.
+       *
+       * An inline-flex list sizes itself to its tabs, so `overflow-x-auto`
+       * never had anything to clip: six report tabs measured 626px and
+       * dragged the whole page sideways on a 360px phone — every screen, not
+       * just the tab strip. Filling the parent makes the scroll happen inside
+       * the strip, where it belongs.
+       */
+      'flex h-10 w-full max-w-full items-center justify-start gap-1 overflow-x-auto rounded-lg',
+      'no-scrollbar bg-muted p-1 text-muted-foreground',
       className,
     )}
     {...props}
@@ -29,7 +38,10 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5',
+      // shrink-0 so a scrolling strip scrolls rather than squeezing its tabs
+      // into unreadable slivers.
+      'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md',
+      'px-3 py-1.5',
       'text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2',
       'focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
       'data-[state=active]:bg-background data-[state=active]:text-foreground',

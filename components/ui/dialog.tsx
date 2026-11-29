@@ -39,9 +39,22 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed start-1/2 top-1/2 z-50 flex max-h-[92vh] w-[calc(100vw-2rem)] -translate-x-1/2',
-        '-translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl border border-border',
+        /*
+         * A sheet on a phone, a centred dialog from `sm` up.
+         *
+         * A centred box on a 360px screen puts its buttons in the middle of
+         * the display, where a thumb holding the phone cannot reach them, and
+         * the on-screen keyboard then covers whatever is being typed into.
+         * Anchored to the bottom edge instead, the form grows upward and its
+         * buttons stay where the hand already is.
+         */
+        'fixed inset-x-0 bottom-0 z-50 flex max-h-[92vh] w-full flex-col gap-4',
+        'overflow-y-auto rounded-t-2xl border border-b-0 border-border',
         'bg-background p-5 shadow-pop duration-200',
+        // After p-5, or tailwind-merge drops it as a narrower duplicate.
+        'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+        'sm:inset-x-auto sm:bottom-auto sm:start-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)]',
+        'sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border-b sm:pb-5',
         'data-[state=open]:animate-in data-[state=closed]:animate-out',
         'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',

@@ -287,7 +287,12 @@ export const ar: Dictionary = {
     willOwe: 'سيبقى عليه',
     giveBack: 'أعِد له',
     onBakiNeedsCustomer: 'اختر عميلاً قبل القيد على الآجل',
-    emptyHelp: 'ابحث بالأعلى أو امسح باركود. اضغط على النتيجة فتظهر هنا.',
+    emptyHelp: 'اكتب الاسم واضغط Enter، أو امسح باركود. يظهر الصنف هنا وتكتب الكمية مباشرة.',
+    keysAdd: 'يضيف أول نتيجة، ثم اكتب الكمية',
+    keysSearch: 'بحث',
+    keysAmount: 'المبلغ',
+    keysDone: 'إتمام البيع',
+    topMatch: 'اضغط Enter لإضافة هذا',
   },
   baki: {
     title: 'دفتر الآجل',

@@ -292,7 +292,12 @@ export const en = {
     willOwe: 'They will owe',
     giveBack: 'Give back',
     onBakiNeedsCustomer: 'Choose a customer before putting it on Baki',
-    emptyHelp: 'Search above, or scan a barcode. Tap a result and it lands here.',
+    emptyHelp: 'Type a name and press Enter, or scan a barcode. It lands here with the quantity ready to type.',
+    keysAdd: 'adds the top match, then type the quantity',
+    keysSearch: 'search',
+    keysAmount: 'amount',
+    keysDone: 'complete sale',
+    topMatch: 'Enter adds this',
   },
   baki: {
     title: 'Baki Tally Khata',

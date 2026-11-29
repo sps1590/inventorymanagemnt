@@ -100,9 +100,46 @@ export function PosTerminal({
   const [method, setMethod] = React.useState<PaymentMethod>('cash');
   const [submitting, setSubmitting] = React.useState(false);
   const [receipt, setReceipt] = React.useState<ReceiptData | null>(null);
+
+  /*
+   * Everything below exists so a sale can be made without a mouse.
+   *
+   * The counter this is for serves a queue of people: name, quantity, next.
+   * Reaching for a mouse to click a product card costs about a second a line,
+   * and a pharmacy selling three hundred lines a day will simply stop using
+   * software that makes them do it.
+   */
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const paidRef = React.useRef<HTMLInputElement>(null);
+  /** One quantity input per cart line, so a new line can be focused at once. */
+  const qtyRefs = React.useRef<Record<string, HTMLInputElement | null>>({});
+
+  /** Product ids, most recently sold first. Breaks ties in the search ranking. */
+  const [recentIds, setRecentIds] = React.useState<string[]>([]);
+  /** Which result Enter will add. Back to the top whenever the query changes. */
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  /** Set after adding a line; the effect below moves the cursor to its quantity. */
+  const [focusQtyKey, setFocusQtyKey] = React.useState<string | null>(null);
+  /** Keystroke timing, to tell a barcode scanner from a person typing. */
+  const lastKeyAt = React.useRef(0);
+  const burstRef = React.useRef(false);
 
   const customer = customers.find((c) => c.id === customerId) ?? null;
+
+  /*
+   * Focus the quantity box of the line just added, after React has put it on
+   * screen. A ref callback cannot do this: the row does not exist yet at the
+   * moment the key is pressed.
+   */
+  React.useEffect(() => {
+    if (!focusQtyKey) return;
+    const el = qtyRefs.current[focusQtyKey];
+    if (el) {
+      el.focus();
+      el.select();
+    }
+    setFocusQtyKey(null);
+  }, [focusQtyKey]);
 
   /* ------------------------------------------------------------ searching */
 
@@ -142,17 +179,56 @@ export function PosTerminal({
     }));
   }, [isRestaurant, menu, products, t.restaurant.servings]);
 
+  /*
+   * Ranked, not merely filtered.
+   *
+   * At a counter the first result has to be the right one, because the fast
+   * path is "type three letters, press Enter". Plain `includes` put anything
+   * containing the letters in arbitrary order, so "napa" could offer a shampoo
+   * before Napa and Enter would add the wrong medicine.
+   *
+   * Order: exact name, then name starting with what was typed, then generic or
+   * brand starting with it, then anything containing it. Within the same tier,
+   * something sold recently wins — a shop sells the same forty things all day.
+   */
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return searchable.slice(0, 40);
-    return searchable
-      .filter((item) =>
-        [item.name, item.nameBn, item.secondary, item.sku]
-          .filter(Boolean)
-          .some((f) => String(f).toLowerCase().includes(q)),
-      )
-      .slice(0, 40);
-  }, [query, searchable]);
+    if (!q) {
+      return [...searchable]
+        .sort((a, b) => (recentIds.indexOf(a.id) + 1 || 99) - (recentIds.indexOf(b.id) + 1 || 99))
+        .slice(0, 40);
+    }
+
+    const scored: { item: (typeof searchable)[number]; score: number }[] = [];
+
+    for (const item of searchable) {
+      const name = String(item.name ?? '').toLowerCase();
+      const other = [item.nameBn, item.secondary, item.sku]
+        .filter(Boolean)
+        .map((f) => String(f).toLowerCase());
+
+      let score = -1;
+      if (name === q) score = 0;
+      else if (name.startsWith(q)) score = 1;
+      else if (other.some((f) => f === q)) score = 2;
+      else if (other.some((f) => f.startsWith(q))) score = 3;
+      else if (name.includes(q)) score = 4;
+      else if (other.some((f) => f.includes(q))) score = 5;
+
+      if (score < 0) continue;
+
+      // A scanned barcode or exact SKU should win outright, whatever else matches.
+      if (item.sku && String(item.sku).toLowerCase() === q) score = -1;
+
+      const recent = recentIds.indexOf(item.id);
+      scored.push({ item, score: score * 100 + (recent >= 0 ? recent : 50) });
+    }
+
+    return scored
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 40)
+      .map((s) => s.item);
+  }, [query, searchable, recentIds]);
 
   const filteredCustomers = React.useMemo(() => {
     const q = customerQuery.trim().toLowerCase();
@@ -168,7 +244,12 @@ export function PosTerminal({
 
   /* --------------------------------------------------------------- cart */
 
-  function addToCart(item: (typeof searchable)[number]) {
+  /**
+   * @param focusQty move the cursor to the new line's quantity box. True for a
+   *   typed Enter (the next thing wanted is a number) and false for a barcode
+   *   scan or a tap, where the next thing is another product.
+   */
+  function addToCart(item: (typeof searchable)[number], focusQty = false) {
     if (!item.orderable) {
       toast.warn(
         isRestaurant ? t.pos.unavailableDish : t.pos.outOfStockItem,
@@ -176,6 +257,11 @@ export function PosTerminal({
       );
       return;
     }
+
+    // The key is decided here rather than inside the updater so the effect
+    // above knows which quantity box to focus.
+    const alreadyThere = cart.find((l) => l.productId === item.id);
+    const key = alreadyThere?.key ?? `${item.id}-${Date.now()}`;
 
     setCart((prev) => {
       const existing = prev.find((l) => l.productId === item.id);
@@ -191,7 +277,7 @@ export function PosTerminal({
       return [
         ...prev,
         {
-          key: `${item.id}-${Date.now()}`,
+          key,
           productId: item.id,
           name: locale === 'bn' && item.nameBn ? item.nameBn : item.name,
           unit: item.unit,
@@ -205,8 +291,69 @@ export function PosTerminal({
       ];
     });
 
+    // A shop sells the same forty things all day; what was just sold should be
+    // the easiest thing to find next.
+    setRecentIds((prev) => [item.id, ...prev.filter((id) => id !== item.id)].slice(0, 40));
+
     setQuery('');
-    searchRef.current?.focus();
+    setActiveIndex(0);
+    burstRef.current = false;
+
+    if (focusQty) setFocusQtyKey(key);
+    else searchRef.current?.focus();
+  }
+
+  /*
+   * Typing, with a barcode scanner allowed for.
+   *
+   * A scanner is a keyboard that types impossibly fast and usually — but not
+   * always — sends Enter. Where it does, Enter adds the exact-barcode match,
+   * which already ranks first. Where it does not, a burst of keystrokes that
+   * exactly matches a barcode is added here, so a scan never silently sits in
+   * the search box waiting for a human to notice.
+   */
+  function onQueryChange(value: string) {
+    const now = Date.now();
+    const gap = now - lastKeyAt.current;
+    lastKeyAt.current = now;
+    burstRef.current = value.length > query.length && gap < 35 && value.length >= 4;
+
+    if (burstRef.current) {
+      const code = value.trim().toLowerCase();
+      const scanned = searchable.find((it) => it.sku && String(it.sku).toLowerCase() === code);
+      if (scanned) {
+        addToCart(scanned);
+        return;
+      }
+    }
+
+    setQuery(value);
+    setActiveIndex(0);
+  }
+
+  function onSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const pick = results[activeIndex] ?? results[0];
+      // After a scan the next event is another scan, so stay in the search box.
+      if (pick) addToCart(pick, !burstRef.current);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((i) => Math.min(i + 1, Math.max(results.length - 1, 0)));
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((i) => Math.max(i - 1, 0));
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setQuery('');
+      setActiveIndex(0);
+    }
   }
 
   function setQty(key: string, qty: number) {
@@ -294,6 +441,53 @@ export function PosTerminal({
     resetSale();
   }
 
+  /* ------------------------------------------------------------ shortcuts */
+
+  /*
+   * The window listener is registered once and reads the latest sale through a
+   * ref. Depending on the sale state instead would re-bind on every keystroke,
+   * and omitting the dependencies would complete the sale as it stood when the
+   * page loaded — an empty cart, or worse, yesterday's prices.
+   *
+   * Completing is F9 (or Ctrl/Cmd+Enter), never plain Enter: Enter belongs to
+   * adding a line, and a stray one must not be able to take money.
+   */
+  const completeRef = React.useRef<() => void>(() => {});
+  React.useEffect(() => {
+    completeRef.current = () => {
+      if (submitting || cart.length === 0 || creditDisabled || overLimit) return;
+      void completeSale();
+    };
+  });
+
+  React.useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      // While the customer picker or the receipt is open, those own the
+      // keyboard. Pulling focus out of a modal fights its focus trap, and
+      // F9 must not take money from behind a dialog the cashier is reading.
+      if (document.querySelector('[role="dialog"]')) return;
+
+      if (e.key === 'F2') {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+        return;
+      }
+      if (e.key === 'F4') {
+        e.preventDefault();
+        paidRef.current?.focus();
+        paidRef.current?.select();
+        return;
+      }
+      if (e.key === 'F9' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+        e.preventDefault();
+        completeRef.current();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   /* --------------------------------------------------------------- view */
 
   return (
@@ -319,16 +513,21 @@ export function PosTerminal({
             <Input
               ref={searchRef}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => onQueryChange(e.target.value)}
+              onKeyDown={onSearchKeyDown}
               placeholder={t.pos.searchProducts}
-              className="h-12 ps-9 text-base"
+              className="h-12 ps-9 pe-9 text-base"
               autoFocus
+              autoComplete="off"
               aria-label={t.pos.searchProducts}
             />
             {query ? (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => {
+                  setQuery('');
+                  searchRef.current?.focus();
+                }}
                 className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 aria-label={t.common.close}
               >
@@ -337,14 +536,44 @@ export function PosTerminal({
             ) : null}
           </div>
 
+          {/* The shortcuts, where they are needed, rather than in a manual
+              nobody at a counter will read. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium">
+                ⏎
+              </kbd>
+              {t.pos.keysAdd}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium">
+                F2
+              </kbd>
+              {t.pos.keysSearch}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium">
+                F4
+              </kbd>
+              {t.pos.keysAmount}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium">
+                F9
+              </kbd>
+              {t.pos.keysDone}
+            </span>
+          </div>
+
           {results.length === 0 ? (
             <EmptyState title={t.common.noResults} icon={Search} />
           ) : (
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((item) => {
+              {results.map((item, idx) => {
                 const bucket = expiryBucket(item.expDate);
                 const expStyles = EXPIRY_STYLES[bucket];
                 const disabled = !item.orderable;
+                const active = idx === activeIndex;
 
                 return (
                   <button
@@ -359,6 +588,9 @@ export function PosTerminal({
                         ? 'cursor-not-allowed opacity-60'
                         : 'hover:border-primary/50 active:scale-[0.99]',
                       !disabled && bucket === 'expired' && 'border-danger-border',
+                      // The one Enter will add, so the keyboard path is never a
+                      // guess about which product is about to be sold.
+                      active && !disabled && 'border-primary ring-2 ring-primary/40',
                     )}
                   >
                     <div className="flex w-full items-start justify-between gap-2">
@@ -369,6 +601,13 @@ export function PosTerminal({
                         {money(item.price)}
                       </span>
                     </div>
+
+                    {active && !disabled ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                        <kbd className="font-sans">⏎</kbd>
+                        {t.pos.topMatch}
+                      </span>
+                    ) : null}
 
                     {item.secondary ? (
                       <span className="line-clamp-1 text-xs text-muted-foreground">
@@ -514,11 +753,23 @@ export function PosTerminal({
                           <Minus className="size-3.5" />
                         </Button>
                         <Input
+                          ref={(el) => {
+                            qtyRefs.current[line.key] = el;
+                          }}
                           type="number"
                           inputMode="decimal"
                           value={line.qty}
                           onChange={(e) => setQty(line.key, Number(e.target.value) || 0)}
-                          className="h-8 w-16 text-center text-sm tabular"
+                          onFocus={(e) => e.currentTarget.select()}
+                          onKeyDown={(e) => {
+                            // Quantity typed, hands stay on the keyboard: Enter
+                            // goes straight back to searching for the next item.
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                              e.preventDefault();
+                              searchRef.current?.focus();
+                            }
+                          }}
+                          className="h-9 w-16 text-center text-sm tabular"
                           aria-label={t.common.quantity}
                         />
                         <Button
@@ -619,12 +870,19 @@ export function PosTerminal({
 
             <Field label={t.pos.payingNow} htmlFor="paid">
               <Input
+                ref={paidRef}
                 id="paid"
                 type="number"
                 inputMode="decimal"
                 min={0}
                 value={paidInput}
                 onChange={(e) => setPaidInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    searchRef.current?.focus();
+                  }
+                }}
                 placeholder={String(total)}
                 className="h-11 text-end text-base tabular"
                 dir="ltr"

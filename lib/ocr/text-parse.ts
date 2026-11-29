@@ -30,11 +30,33 @@ const TABLE_HEADER_WORDS = [
   'rate', 'price', 'amount', 'value', 'total', 'mrp', 'batch', 'pack', 'unit',
 ];
 
-const TOTAL_LINE_RE =
-  /\b(grand\s*total|sub\s*total|subtotal|net\s*(?:amount|payable)|total|discount|vat|tax)\b/i;
+/**
+ * A totals LABEL, matched against a whole line's text — not searched inside it.
+ *
+ * The distinction is the whole point. An earlier version searched for these
+ * words anywhere in the line and treated the first hit as the start of the
+ * totals block, discarding everything after. A 24-line invoice containing
+ * "Total Care Shampoo" at row 4 therefore returned three items and reported
+ * full confidence while dropping twenty-one rows.
+ *
+ * "Carried forward" and "brought forward" are here because a long invoice
+ * breaks across pages and repeats a running subtotal mid-list.
+ */
+const TOTALS_LABEL_RE =
+  /^(?:grand\s*total|sub\s*total|subtotal|net\s*(?:amount|payable|total)|total\s*(?:amount|payable)?|discount|less\s*discount|vat|tax|cgst|sgst|igst|round\s*off|carried\s*forward|brought\s*forward|c\s*\/\s*f|b\s*\/\s*f|balance)\s*[:.\-]?$/i;
 
 const NOISE_LINE_RE =
   /^(?:[-=_*.\s|]+|page\s*\d+.*|thank you.*|e\.?\s*&\s*o\.?e.*|signature.*)$/i;
+
+/**
+ * Header metadata, not a product row.
+ *
+ * "Invoice No: NWD/2026/11/0912  Date: 27-11-2026" contains digits and letters
+ * and no totals label, so it slipped through as a nameless item once the body
+ * slice was removed. These lines are identified by their own labels.
+ */
+const HEADER_FIELD_RE =
+  /^\s*(?:invoice|inv|bill|memo|challan|order|p\.?\s*o|date|dated|dt|phone|mobile|mob|tel|gstin|tin|bin|vat\s*reg|address|to|from|customer|party)\b\s*(?:no\.?|number|#)?\s*[:.\-]/i;
 
 /** Fragments that belong to batch/expiry metadata, not to the product name. */
 const META_FRAGMENT_RE =
@@ -198,6 +220,20 @@ function labelledAmount(lines: string[], label: RegExp): number | null {
   return null;
 }
 
+/**
+ * True when this line is a totals row rather than a product row.
+ *
+ * Decided on the text BEFORE the numeric tail, so a product whose NAME contains
+ * "total", "tax" or "balance" is still read as an item:
+ *
+ *   "Sub Total                     46259.00"  head "Sub Total"      -> total
+ *   "Total Care Shampoo 1x1 6 145.00 870.00"  head "Total Care ..." -> item
+ */
+function looksLikeTotalsLine(line: string): boolean {
+  const { head } = splitNumericTail(line.replace(/\s{2,}/g, ' ').trim());
+  return TOTALS_LABEL_RE.test(head.replace(/[|:;,.\-\s]+$/, '').trim());
+}
+
 function looksLikeTableHeader(line: string): boolean {
   const lower = line.toLowerCase();
   return TABLE_HEADER_WORDS.filter((w) => lower.includes(w)).length >= 2;
@@ -215,19 +251,24 @@ function looksLikeTableHeader(line: string): boolean {
 function parseItemLine(line: string): OcrLine | null {
   const cleaned = line.replace(/\s{2,}/g, ' ').trim();
   if (!cleaned || NOISE_LINE_RE.test(cleaned)) return null;
-  if (TOTAL_LINE_RE.test(cleaned)) return null;
+  if (looksLikeTotalsLine(cleaned)) return null;
   if (looksLikeTableHeader(cleaned)) return null;
 
   const letters = (cleaned.match(/[A-Za-z]/g) ?? []).length;
   if (letters < 3) return null;
+  if (HEADER_FIELD_RE.test(cleaned)) return null;
 
-  // A product row always carries a figure of some kind. Without one this is a
-  // letterhead, an address or a smudge, not a line item.
-  if (!/\d/.test(cleaned)) return null;
-
-  // "1." / "2)" at the start is a serial number. Removing it before anything
-  // else stops it being mistaken for a quantity.
-  const withoutSerial = cleaned.replace(/^\s*\d{1,3}\s*[.)]\s*/, '');
+  /*
+   * Serial numbers.
+   *
+   * "1. Napa" was already handled; "1   Napa" was not, so the row arrived as
+   * "1 Napa 500mg Tablet" and the serial could be read as the quantity. Strip a
+   * leading small integer when the next token starts with a letter — on an
+   * invoice row that is a line number, never a figure.
+   */
+  const withoutSerial = cleaned
+    .replace(/^\s*\d{1,3}\s*[.)]\s*/, '')
+    .replace(/^\s*\d{1,3}\s+(?=[A-Za-z])/, '');
 
   // Batch and expiry are read from the raw row, then stripped so they do not
   // end up inside the product's name.
@@ -244,6 +285,17 @@ function parseItemLine(line: string): OcrLine | null {
   const freeQty = toNumber(firstMatch(withoutSerial, /\b(\d+)\s*(?:\+\s*)?free\b/i));
 
   const { head, tail } = splitNumericTail(withoutSerial.replace(META_FRAGMENT_RE, ' '));
+
+  /*
+   * A product row has to carry a figure: a quantity/price column, or at least a
+   * batch or expiry. Without either this is the shop's letterhead, an address
+   * or a slogan — "NATIONAL WHOLESALE DEPOT" is not a line item.
+   *
+   * Checked on the numeric TAIL rather than "contains a digit anywhere", because
+   * a letterhead with a phone number or a street number contains plenty of
+   * digits without being a product.
+   */
+  if (tail.length === 0 && !batchNo && !expDate) return null;
 
   const name = head
     .replace(/\s{2,}/g, ' ')
@@ -372,20 +424,15 @@ export function parseInvoiceText(rawText: string): OcrParseResult {
     /\b(?:phone|mobile|mob|cell|tel)\s*[:.\-]?\s*((?:\+?\d[\d\s\-]{7,16}))/i,
   );
 
-  // Items live between the table header and the first totals line. Without a
-  // recognisable header, every line is a candidate and the filters in
-  // parseItemLine do the work.
-  const headerIndex = lines.findIndex(looksLikeTableHeader);
-  const totalsIndex = lines.findIndex(
-    (l, i) => i > Math.max(headerIndex, 0) && TOTAL_LINE_RE.test(l),
-  );
-
-  const body = lines.slice(
-    headerIndex >= 0 ? headerIndex + 1 : 0,
-    totalsIndex >= 0 ? totalsIndex : lines.length,
-  );
-
-  const items = body
+  // EVERY line is a candidate, and each is judged on its own.
+  //
+  // This used to slice out a "body" between the table header and the first
+  // totals line, which meant one product named "Total Care Shampoo" at row 4
+  // truncated a 24-row invoice to three items. A long invoice also breaks
+  // across pages with a running subtotal in the middle, so there is no single
+  // point where the items stop. parseItemLine rejects headers, noise and real
+  // totals rows individually, which survives both.
+  const items = lines
     .map(parseItemLine)
     .filter((l): l is OcrLine => l !== null);
 
@@ -396,18 +443,42 @@ export function parseInvoiceText(rawText: string): OcrParseResult {
     labelledAmount(lines, /\b(grand\s*total|net\s*(?:amount|payable))\b/i) ??
     labelledAmount(lines, /\btotal\b/i);
 
-  // Confidence is the share of rows whose figures reconciled, which is the only
-  // signal available that the reading was actually understood rather than just
-  // produced. Reported honestly so the review screen can warn when it is low.
+  // Per-row confidence: the share of rows whose qty x rate reconciled against
+  // their own amount. It says the rows we READ were understood.
   const reconciled = items.filter(
     (i) => i.qty !== null && i.unit_cost !== null && i.line_total !== null,
   ).length;
-  const confidence = items.length === 0 ? 0 : reconciled / items.length;
+  let confidence = items.length === 0 ? 0 : reconciled / items.length;
 
   const warnings: string[] = [];
+
+  /*
+   * COMPLETENESS — does the invoice's own arithmetic agree that we found every
+   * row?
+   *
+   * Per-row confidence cannot answer this. A parser that read three rows out of
+   * twenty-four perfectly scored 1.00 while silently discarding the rest, which
+   * is exactly how this bug reached a shopkeeper. The invoice states its own
+   * subtotal, so comparing it against the sum of what we extracted is an
+   * independent check on how much we MISSED, and it needs no second opinion.
+   */
+  const extractedSum = items.reduce((sum, i) => sum + (Number(i.line_total) || 0), 0);
+  const stated = subtotal ?? (total !== null && discount !== null ? total + discount : total);
+
+  if (stated !== null && stated > 0 && extractedSum > 0) {
+    const shortfall = (stated - extractedSum) / stated;
+    if (shortfall > 0.02) {
+      warnings.push('rows_missing');
+      // Scale confidence by how much of the invoice's value we actually
+      // accounted for, so the review screen cannot show a reassuring number
+      // over an incomplete table.
+      confidence = Math.min(confidence, Math.max(0, 1 - shortfall));
+    }
+  }
+
   if (items.length === 0) {
     warnings.push('no_items');
-  } else if (confidence < 0.5) {
+  } else if (confidence < 0.5 && !warnings.includes('rows_missing')) {
     warnings.push('low_confidence');
   }
   if (!invoiceNo) warnings.push('no_invoice_no');

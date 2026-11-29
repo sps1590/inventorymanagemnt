@@ -77,6 +77,25 @@ export function StockInView({
   const fileRef = React.useRef<HTMLInputElement>(null);
   const cameraRef = React.useRef<HTMLInputElement>(null);
 
+  /** Machine warning code -> a sentence a shopkeeper can act on. */
+  function warningText(code: string): string {
+    switch (code) {
+      case 'rows_missing':
+        return t.stockIn.warnRowsMissing;
+      case 'low_confidence':
+        return t.stockIn.lowConfidence;
+      case 'no_items':
+        return t.stockIn.warnNoItems;
+      case 'no_invoice_no':
+        return t.stockIn.warnNoInvoiceNo;
+      case 'no_text':
+        return t.stockIn.warnNoText;
+      default:
+        // The offline demo fixture emits a full sentence rather than a code.
+        return code;
+    }
+  }
+
   async function upload(file: File) {
     setScanning(true);
     setResult(null);
@@ -284,9 +303,19 @@ export function StockInView({
                 </Badge>
               </div>
 
+              {/* The parser reports machine codes; these were being printed
+                  straight to the shopkeeper as "rows_missing no_invoice_no".
+                  Anything unrecognised falls through as-is, because the demo
+                  fixture emits whole sentences. */}
               {result.warnings.length > 0 ? (
-                <InlineNotice tone="info" icon={Info}>
-                  {result.warnings.join(' ')}
+                <InlineNotice
+                  tone={result.warnings.includes('rows_missing') ? 'warn' : 'info'}
+                  icon={Info}
+                >
+                  {result.warnings
+                    .map((w) => warningText(w))
+                    .filter(Boolean)
+                    .join(' ')}
                 </InlineNotice>
               ) : null}
 

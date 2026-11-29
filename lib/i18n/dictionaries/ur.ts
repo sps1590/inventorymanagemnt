@@ -293,6 +293,8 @@ export const ur: Dictionary = {
     keysAmount: 'رقم',
     keysDone: 'فروخت مکمل کریں',
     topMatch: 'اینٹر دبانے پر یہ شامل ہوگا',
+    paneProducts: 'اشیا',
+    paneCart: 'ٹوکری',
   },
   baki: {
     title: 'باقی کھاتا',

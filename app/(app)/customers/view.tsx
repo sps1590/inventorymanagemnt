@@ -185,7 +185,7 @@ export function CustomersView({
               />
             </div>
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.customers.customerName}</TableHead>
@@ -211,7 +211,7 @@ export function CustomersView({
                         </Badge>
                       ) : null}
                     </TableCell>
-                    <TableCell className="hidden sm:table-cell">
+                    <TableCell className="hidden sm:table-cell" data-label={t.common.phone}>
                       {c.phone ? (
                         <a
                           href={`tel:${c.phone}`}
@@ -224,13 +224,13 @@ export function CustomersView({
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-end">
+                    <TableCell className="text-end" data-label={t.customers.bakiBalance}>
                       <Money value={Number(c.baki_balance)} className="font-semibold" />
                     </TableCell>
-                    <TableCell className="hidden text-end tabular md:table-cell">
+                    <TableCell className="hidden text-end tabular md:table-cell" data-label={t.baki.creditLimit}>
                       {Number(c.credit_limit) > 0 ? money(Number(c.credit_limit)) : t.baki.noLimit}
                     </TableCell>
-                    <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
+                    <TableCell className="hidden text-xs text-muted-foreground lg:table-cell" data-label={t.baki.lastPayment}>
                       {c.last_payment_at
                         ? new Date(c.last_payment_at).toLocaleDateString(
                             dateLocale(locale),

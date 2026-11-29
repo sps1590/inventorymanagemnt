@@ -261,7 +261,7 @@ export function BakiOverview({
               <EmptyState title={aging.length === 0 ? t.baki.noDues : t.common.noResults} />
             </div>
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.customers.customerName}</TableHead>
@@ -300,19 +300,19 @@ export function BakiOverview({
                           {row.phone ?? '—'}
                         </span>
                       </TableCell>
-                      <TableCell className="text-end">
+                      <TableCell className="text-end" data-label={t.baki.totalDue}>
                         <Money value={Number(row.total_due)} className="font-semibold" />
                       </TableCell>
-                      <TableCell className="hidden text-end tabular sm:table-cell">
+                      <TableCell className="hidden text-end tabular sm:table-cell" data-label={t.baki.aging0_30}>
                         {Number(row.bucket_0_30) > 0 ? money(Number(row.bucket_0_30)) : '—'}
                       </TableCell>
-                      <TableCell className="hidden text-end tabular md:table-cell">
+                      <TableCell className="hidden text-end tabular md:table-cell" data-label={t.baki.aging31_60}>
                         {Number(row.bucket_31_60) > 0 ? money(Number(row.bucket_31_60)) : '—'}
                       </TableCell>
-                      <TableCell className="hidden text-end tabular md:table-cell">
+                      <TableCell className="hidden text-end tabular md:table-cell" data-label={t.baki.aging61_90}>
                         {Number(row.bucket_61_90) > 0 ? money(Number(row.bucket_61_90)) : '—'}
                       </TableCell>
-                      <TableCell className="text-end">
+                      <TableCell className="text-end" data-label={t.baki.aging90plus}>
                         {Number(row.bucket_90_plus) > 0 ? (
                           <Badge variant="danger" size="sm">
                             {money(Number(row.bucket_90_plus))}
@@ -321,7 +321,7 @@ export function BakiOverview({
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="hidden text-end text-xs text-muted-foreground lg:table-cell">
+                      <TableCell className="hidden text-end text-xs text-muted-foreground lg:table-cell" data-label={t.baki.lastPayment}>
                         {row.last_payment_at
                           ? new Date(row.last_payment_at).toLocaleDateString(
                               dateLocale(locale),

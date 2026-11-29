@@ -293,6 +293,8 @@ export const hi: Dictionary = {
     keysAmount: 'रकम',
     keysDone: 'बिक्री पूरी करें',
     topMatch: 'एंटर दबाने पर यह जुड़ेगा',
+    paneProducts: 'सामान',
+    paneCart: 'टोकरी',
   },
   baki: {
     title: 'बाकी खाता',

@@ -68,7 +68,7 @@ export default async function BatchesPage() {
               <EmptyState title={t.common.noData} />
             </div>
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.inventory.productName}</TableHead>
@@ -92,28 +92,28 @@ export default async function BatchesPage() {
                         {[b.products?.sku, b.products?.generic_name].filter(Boolean).join(' · ')}
                       </span>
                     </TableCell>
-                    <TableCell className="font-mono text-xs">
+                    <TableCell className="font-mono text-xs" data-label={t.inventory.batchNo}>
                       {b.batch_no ?? '—'}
                       {b.lot_no ? (
                         <span className="block text-muted-foreground">{b.lot_no}</span>
                       ) : null}
                     </TableCell>
-                    <TableCell className="hidden whitespace-nowrap text-xs tabular md:table-cell">
+                    <TableCell className="hidden whitespace-nowrap text-xs tabular md:table-cell" data-label={t.inventory.mfgDate}>
                       {b.mfg_date ?? '—'}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.inventory.expDate}>
                       <ExpiryBadge expDate={b.exp_date} />
                     </TableCell>
-                    <TableCell className="text-end font-medium tabular">
+                    <TableCell className="text-end font-medium tabular" data-label={t.common.qty}>
                       {formatNumber(Number(b.qty_available), intl)} {b.products?.unit_code}
                     </TableCell>
-                    <TableCell className="hidden text-end tabular lg:table-cell">
+                    <TableCell className="hidden text-end tabular lg:table-cell" data-label={t.inventory.costPrice}>
                       {formatMoney(Number(b.cost_price), intl)}
                     </TableCell>
-                    <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
+                    <TableCell className="hidden text-xs text-muted-foreground lg:table-cell" data-label={t.pos.location}>
                       {b.locations?.full_path ?? '—'}
                     </TableCell>
-                    <TableCell className="hidden text-xs text-muted-foreground xl:table-cell">
+                    <TableCell className="hidden text-xs text-muted-foreground xl:table-cell" data-label={t.inventory.vendor}>
                       {b.vendors?.company_name ?? '—'}
                     </TableCell>
                   </TableRow>

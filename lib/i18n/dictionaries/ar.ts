@@ -293,6 +293,8 @@ export const ar: Dictionary = {
     keysAmount: 'المبلغ',
     keysDone: 'إتمام البيع',
     topMatch: 'اضغط Enter لإضافة هذا',
+    paneProducts: 'المنتجات',
+    paneCart: 'السلة',
   },
   baki: {
     title: 'دفتر الآجل',

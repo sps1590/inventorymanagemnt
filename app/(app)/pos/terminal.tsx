@@ -124,6 +124,16 @@ export function PosTerminal({
   const lastKeyAt = React.useRef(0);
   const burstRef = React.useRef(false);
 
+  /*
+   * Which half of the sale a phone is showing.
+   *
+   * Most of the shops this is for sell from a phone, not a counter PC. The two
+   * halves cannot sit side by side on a 360px screen, and stacking them buries
+   * the total and the Complete button under forty product cards. Below `lg`
+   * they are panes, with the total and the next action pinned under the thumb.
+   */
+  const [mobilePane, setMobilePane] = React.useState<'products' | 'cart'>('products');
+
   const customer = customers.find((c) => c.id === customerId) ?? null;
 
   /*
@@ -388,6 +398,12 @@ export function PosTerminal({
   const change = round2(Math.max(paid - total, 0));
   const isCredit = due > 0;
 
+  /*
+   * Nothing in the cart and nothing to pay for means the thumb bar is only
+   * covering products, so it stays away until there is a sale to finish.
+   */
+  const showThumbBar = cart.length > 0 || mobilePane === 'cart';
+
   const creditBlocked = isCredit && !customer;
   const overLimit =
     isCredit &&
@@ -499,9 +515,51 @@ export function PosTerminal({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      {/* Pane switcher — phones and small tablets only. */}
+      <div className="flex gap-1 rounded-xl border border-border bg-muted/40 p-1 lg:hidden">
+        {(['products', 'cart'] as const).map((pane) => (
+          <button
+            key={pane}
+            type="button"
+            onClick={() => setMobilePane(pane)}
+            aria-pressed={mobilePane === pane}
+            className={cn(
+              'flex h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-medium',
+              'transition-colors',
+              mobilePane === pane
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground',
+            )}
+          >
+            {pane === 'products' ? (
+              <>
+                <Search className="size-4" aria-hidden />
+                {t.pos.paneProducts}
+              </>
+            ) : (
+              <>
+                <ShoppingCart className="size-4" aria-hidden />
+                {t.pos.paneCart}
+                {cart.length > 0 ? (
+                  <Badge variant="default" size="sm">
+                    {n(cart.length)}
+                  </Badge>
+                ) : null}
+              </>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* pb-24 keeps the last row clear of the fixed action bar below. */}
+      <div
+        className={cn(
+          'grid gap-4 lg:grid-cols-[1fr_380px] lg:pb-0',
+          showThumbBar && 'pb-24',
+        )}
+      >
         {/* ------------------- Product search ------------------- */}
-        <div className="space-y-3">
+        <div className={cn('space-y-3', mobilePane === 'cart' && 'hidden lg:block')}>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {t.pos.stepPick}
           </p>
@@ -537,8 +595,9 @@ export function PosTerminal({
           </div>
 
           {/* The shortcuts, where they are needed, rather than in a manual
-              nobody at a counter will read. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              nobody at a counter will read. Hidden on phones: there are no
+              function keys there, and the space is worth two product rows. */}
+          <div className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:flex">
             <span className="inline-flex items-center gap-1.5">
               <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium">
                 ⏎
@@ -660,7 +719,12 @@ export function PosTerminal({
         </div>
 
         {/* ------------------- Cart ------------------- */}
-        <Card className="flex h-fit flex-col lg:sticky lg:top-[4.5rem]">
+        <Card
+          className={cn(
+            'flex h-fit flex-col lg:sticky lg:top-[4.5rem]',
+            mobilePane === 'products' && 'hidden lg:flex',
+          )}
+        >
           <CardContent className="space-y-3 p-4">
             {/* Numbered steps: a cashier who has never used a POS should be
                 able to work top to bottom without being told what to do. */}
@@ -673,7 +737,7 @@ export function PosTerminal({
               <Button
                 variant={customerId ? 'outline' : 'default'}
                 size="sm"
-                className="flex-1 justify-start"
+                className="h-11 flex-1 justify-start sm:h-8"
                 onClick={() => setCustomerId(null)}
               >
                 <UserRound className="size-4" />
@@ -682,7 +746,7 @@ export function PosTerminal({
               <Button
                 variant={customerId ? 'default' : 'outline'}
                 size="sm"
-                className="flex-1 justify-start"
+                className="h-11 flex-1 justify-start sm:h-8"
                 onClick={() => setCustomerPickerOpen(true)}
               >
                 <UserPlus className="size-4" />
@@ -744,13 +808,16 @@ export function PosTerminal({
 
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1">
+                        {/* Fingers, not a mouse pointer: full size on a phone,
+                            compact once there is a pointing device. */}
                         <Button
                           variant="outline"
                           size="icon-sm"
+                          className="size-11 sm:size-8"
                           onClick={() => setQty(line.key, line.qty - 1)}
                           aria-label="-"
                         >
-                          <Minus className="size-3.5" />
+                          <Minus className="size-4 sm:size-3.5" />
                         </Button>
                         <Input
                           ref={(el) => {
@@ -769,16 +836,17 @@ export function PosTerminal({
                               searchRef.current?.focus();
                             }
                           }}
-                          className="h-9 w-16 text-center text-sm tabular"
+                          className="h-11 w-16 text-center text-base tabular sm:h-9 sm:text-sm"
                           aria-label={t.common.quantity}
                         />
                         <Button
                           variant="outline"
                           size="icon-sm"
+                          className="size-11 sm:size-8"
                           onClick={() => setQty(line.key, line.qty + 1)}
                           aria-label="+"
                         >
-                          <Plus className="size-3.5" />
+                          <Plus className="size-4 sm:size-3.5" />
                         </Button>
                         <span className="ms-1 text-xs text-muted-foreground">{line.unit}</span>
                       </div>
@@ -835,7 +903,7 @@ export function PosTerminal({
                     variant={method === m ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setMethod(m)}
-                    className="text-xs"
+                    className="h-11 text-xs sm:h-8"
                   >
                     {t.pos[m]}
                   </Button>
@@ -922,14 +990,17 @@ export function PosTerminal({
             <div className="flex gap-2">
               <Button
                 variant="outline"
+                className="h-12 flex-1 lg:h-10 lg:flex-none"
                 onClick={resetSale}
                 disabled={cart.length === 0 || submitting}
               >
                 {t.pos.clearCart}
               </Button>
+              {/* On a phone the thumb bar already carries this, and two
+                  Complete buttons a thumb apart is a question, not a help. */}
               <Button
                 size="lg"
-                className="flex-1"
+                className="hidden flex-1 lg:flex"
                 onClick={completeSale}
                 loading={submitting}
                 disabled={cart.length === 0 || Boolean(creditDisabled) || Boolean(overLimit)}
@@ -940,6 +1011,51 @@ export function PosTerminal({
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/*
+        The thumb bar.
+
+        On a phone the running total and the single next action are always
+        visible, whichever pane is open, so a cashier never hunts for the
+        button that takes the money. z-30 keeps it under Radix's dialog
+        overlay, and it is hidden when printing a receipt.
+      */}
+      <div
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-3 py-2.5',
+          'backdrop-blur print:hidden lg:hidden',
+          !showThumbBar && 'hidden',
+        )}
+      >
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0 shrink-0">
+            <p className="text-[11px] leading-none text-muted-foreground">{t.common.total}</p>
+            <p className="truncate text-lg font-semibold leading-tight tabular">{money(total)}</p>
+          </div>
+
+          {mobilePane === 'products' ? (
+            <Button className="h-12 flex-1" onClick={() => setMobilePane('cart')}>
+              <ShoppingCart className="size-4" />
+              {t.pos.paneCart}
+              {/* A count badge rather than "1 items": six languages pluralise
+                  differently and none of them do it the way English does. */}
+              <span className="rounded-full bg-primary-foreground/20 px-1.5 py-0.5 text-xs tabular">
+                {n(cart.length)}
+              </span>
+            </Button>
+          ) : (
+            <Button
+              className="h-12 flex-1"
+              onClick={completeSale}
+              loading={submitting}
+              disabled={cart.length === 0 || Boolean(creditDisabled) || Boolean(overLimit)}
+            >
+              {!submitting ? <Check className="size-4" /> : null}
+              {submitting ? t.pos.completing : t.pos.completeSale}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* ------------------- Customer picker ------------------- */}

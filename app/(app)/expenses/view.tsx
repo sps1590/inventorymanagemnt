@@ -202,7 +202,7 @@ export function ExpensesView({
           {expenses.length === 0 ? (
             <EmptyState icon={Wallet} title={t.expenses.noExpenses} />
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.expenses.spentAt}</TableHead>
@@ -215,23 +215,23 @@ export function ExpensesView({
               <TableBody>
                 {expenses.map((e) => (
                   <TableRow key={e.id}>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell className="whitespace-nowrap" data-label={t.expenses.spentAt}>
                       {new Date(e.spent_at).toLocaleDateString(dateLocale(locale), {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
                       })}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.expenses.category}>
                       <Badge variant="secondary">{categoryName(e.category_id)}</Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.expenses.paidTo}>
                       <div>{e.paid_to || '—'}</div>
                       {e.note ? (
                         <div className="text-xs text-muted-foreground">{e.note}</div>
                       ) : null}
                     </TableCell>
-                    <TableCell className="text-end tabular font-medium">
+                    <TableCell className="text-end tabular font-medium" data-label={t.common.amount}>
                       <Money value={Number(e.amount)} />
                     </TableCell>
                     <TableCell className="text-end">

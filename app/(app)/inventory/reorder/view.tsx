@@ -118,7 +118,7 @@ export function ReorderView({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="px-0 pb-0">
-                  <Table>
+                  <Table stacked>
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t.inventory.productName}</TableHead>
@@ -139,7 +139,7 @@ export function ReorderView({
                               {[r.sku, r.pack_size].filter(Boolean).join(' · ')}
                             </span>
                           </TableCell>
-                          <TableCell className="text-end tabular">
+                          <TableCell className="text-end tabular" data-label={t.inventory.stockOnHand}>
                             <Badge
                               variant={Number(r.qty_sellable) <= 0 ? 'danger' : 'warn'}
                               size="sm"
@@ -147,13 +147,13 @@ export function ReorderView({
                               {n(Number(r.qty_sellable))} {r.unit_code}
                             </Badge>
                           </TableCell>
-                          <TableCell className="hidden text-end tabular sm:table-cell">
+                          <TableCell className="hidden text-end tabular sm:table-cell" data-label={t.inventory.reorderLevel}>
                             {n(Number(r.reorder_level))}
                           </TableCell>
-                          <TableCell className="text-end font-semibold tabular">
+                          <TableCell className="text-end font-semibold tabular" data-label={t.alerts.suggestQty}>
                             {n(Number(r.suggest_qty))} {r.unit_code}
                           </TableCell>
-                          <TableCell className="text-end tabular">
+                          <TableCell className="text-end tabular" data-label={t.alerts.estCost}>
                             {money(Number(r.est_cost))}
                           </TableCell>
                         </TableRow>
@@ -164,7 +164,7 @@ export function ReorderView({
                         <TableCell colSpan={4} className="font-medium">
                           {t.common.total}
                         </TableCell>
-                        <TableCell className="text-end font-semibold tabular">
+                        <TableCell className="text-end font-semibold tabular" data-label={t.alerts.estCost}>
                           {money(items.reduce((s, r) => s + Number(r.est_cost ?? 0), 0))}
                         </TableCell>
                       </TableRow>
@@ -188,7 +188,7 @@ export function ReorderView({
                   <EmptyState title={t.alerts.noAlerts} icon={Snowflake} />
                 </div>
               ) : (
-                <Table>
+                <Table stacked>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.inventory.productName}</TableHead>
@@ -204,13 +204,13 @@ export function ReorderView({
                           <span className="block font-medium">{r.name}</span>
                           <span className="block text-xs text-muted-foreground">{r.sku}</span>
                         </TableCell>
-                        <TableCell className="text-end tabular">
+                        <TableCell className="text-end tabular" data-label={t.inventory.stockOnHand}>
                           {n(Number(r.qty_sellable))} {r.unit_code}
                         </TableCell>
-                        <TableCell className="text-end tabular">
+                        <TableCell className="text-end tabular" data-label={t.inventory.daysIdle}>
                           {n(Number(r.days_idle ?? 0))}
                         </TableCell>
-                        <TableCell className="text-end font-medium tabular">
+                        <TableCell className="text-end font-medium tabular" data-label={t.inventory.capitalTied}>
                           {money(Number(r.capital_tied))}
                         </TableCell>
                       </TableRow>

@@ -178,7 +178,7 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                   <EmptyState title={t.alerts.noAlerts} icon={CheckCheck} />
                 </div>
               ) : (
-                <Table>
+                <Table stacked>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.common.status}</TableHead>
@@ -210,11 +210,11 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                             {t.alerts[ALERT_LABELS[a.alert_type]]}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-medium">{a.title}</TableCell>
-                        <TableCell className="hidden text-sm text-muted-foreground sm:table-cell">
+                        <TableCell className="font-medium" data-label={t.common.name}>{a.title}</TableCell>
+                        <TableCell className="hidden text-sm text-muted-foreground sm:table-cell" data-label={t.common.note}>
                           {a.message}
                         </TableCell>
-                        <TableCell className="text-end text-xs text-muted-foreground">
+                        <TableCell className="text-end text-xs text-muted-foreground" data-label={t.alerts.severity.info}>
                           {new Date(a.created_at).toLocaleDateString(
                             dateLocale(locale),
                             { day: '2-digit', month: 'short' },
@@ -249,7 +249,7 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                   <EmptyState title={t.alerts.noAlerts} icon={CalendarClock} />
                 </div>
               ) : (
-                <Table>
+                <Table stacked>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.inventory.productName}</TableHead>
@@ -279,8 +279,8 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                               </span>
                             ) : null}
                           </TableCell>
-                          <TableCell className="font-mono text-xs">{e.batch_no ?? '—'}</TableCell>
-                          <TableCell className="text-end">
+                          <TableCell className="font-mono text-xs" data-label={t.inventory.batchNo}>{e.batch_no ?? '—'}</TableCell>
+                          <TableCell className="text-end" data-label={t.inventory.daysLeft}>
                             <span
                               className={cn(
                                 'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
@@ -293,16 +293,16 @@ export function AlertsView({ alerts, expiry }: { alerts: Alert[]; expiry: VExpir
                                 : `${n(Number(e.days_left))} ${t.common.days}`}
                             </span>
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-xs tabular">
+                          <TableCell className="whitespace-nowrap text-xs tabular" data-label={t.inventory.expDate}>
                             {e.exp_date}
                           </TableCell>
-                          <TableCell className="text-end tabular">
+                          <TableCell className="text-end tabular" data-label={t.common.qty}>
                             {n(Number(e.qty_available))} {e.unit_code}
                           </TableCell>
-                          <TableCell className="hidden text-end tabular md:table-cell">
+                          <TableCell className="hidden text-end tabular md:table-cell" data-label={t.alerts.estCost}>
                             {money(Number(e.value_at_cost))}
                           </TableCell>
-                          <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
+                          <TableCell className="hidden text-xs text-muted-foreground lg:table-cell" data-label={t.pos.location}>
                             {e.location_path ?? '—'}
                           </TableCell>
                         </TableRow>

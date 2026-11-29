@@ -3,12 +3,33 @@ import { cn } from '@/lib/utils';
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement> & { wrapperClassName?: string }
->(({ className, wrapperClassName, ...props }, ref) => (
-  <div className={cn('relative w-full overflow-x-auto', wrapperClassName)}>
+  React.HTMLAttributes<HTMLTableElement> & {
+    wrapperClassName?: string;
+    /**
+     * Below `sm`, turn each row into a card and each cell into a
+     * "LABEL — value" line, taking the label from the cell's `data-label`.
+     * See `.table-stacked` in globals.css for why, and give every cell except
+     * the row's name a `data-label` or the card loses its headings.
+     */
+    stacked?: boolean;
+  }
+>(({ className, wrapperClassName, stacked, ...props }, ref) => (
+  <div
+    className={cn(
+      'relative w-full',
+      // Sideways scrolling is what `stacked` exists to avoid, so it only comes
+      // back at the width where the table is a table again.
+      stacked ? 'sm:overflow-x-auto' : 'overflow-x-auto',
+      wrapperClassName,
+    )}
+  >
     <table
       ref={ref}
-      className={cn('w-full caption-bottom border-collapse text-sm', className)}
+      className={cn(
+        'w-full caption-bottom border-collapse text-sm',
+        stacked && 'table-stacked',
+        className,
+      )}
       {...props}
     />
   </div>

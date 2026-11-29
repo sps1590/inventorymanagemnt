@@ -293,6 +293,8 @@ export const ne: Dictionary = {
     keysAmount: 'रकम',
     keysDone: 'बिक्री पूरा',
     topMatch: 'एन्टर थिच्दा यो थपिन्छ',
+    paneProducts: 'सामान',
+    paneCart: 'टोकरी',
   },
   baki: {
     title: 'बाँकी खाता',

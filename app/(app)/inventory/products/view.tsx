@@ -213,7 +213,7 @@ export function ProductsView({
               />
             </div>
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.inventory.productName}</TableHead>
@@ -249,11 +249,11 @@ export function ProductsView({
                       </span>
                     </TableCell>
                     {isPharmacy ? (
-                      <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">
+                      <TableCell className="hidden text-sm text-muted-foreground lg:table-cell" data-label={t.inventory.genericName}>
                         {r.generic_name ?? '—'}
                       </TableCell>
                     ) : null}
-                    <TableCell className="text-end">
+                    <TableCell className="text-end" data-label={t.inventory.stockOnHand}>
                       <span className="font-medium tabular">
                         {n(Number(r.qty_sellable))} {r.unit_code}
                       </span>
@@ -263,20 +263,20 @@ export function ProductsView({
                         </span>
                       ) : null}
                     </TableCell>
-                    <TableCell className="hidden text-end tabular sm:table-cell">
+                    <TableCell className="hidden text-end tabular sm:table-cell" data-label={t.inventory.sellPrice}>
                       {money(Number(r.default_sell_price))}
                     </TableCell>
-                    <TableCell className="hidden text-end tabular md:table-cell">
+                    <TableCell className="hidden text-end tabular md:table-cell" data-label={t.dashboard.stockValue}>
                       {money(Number(r.stock_value_cost))}
                     </TableCell>
-                    <TableCell className="hidden lg:table-cell">
+                    <TableCell className="hidden lg:table-cell" data-label={t.inventory.expDate}>
                       {r.nearest_exp_date ? (
                         <ExpiryBadge expDate={r.nearest_exp_date} showDate={false} />
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="hidden xl:table-cell">
+                    <TableCell className="hidden xl:table-cell" data-label={t.pos.location}>
                       {r.pick_location ? (
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           <MapPin className="size-3" aria-hidden />
@@ -286,7 +286,7 @@ export function ProductsView({
                         '—'
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.common.status}>
                       <Badge
                         variant={
                           r.stock_status === 'ok'

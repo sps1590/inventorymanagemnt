@@ -100,7 +100,7 @@ export function ScanHistoryView({
           {documents.length === 0 ? (
             <EmptyState icon={History} title={t.scans.noScans} />
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.scans.scannedAt}</TableHead>
@@ -135,7 +135,7 @@ export function ScanHistoryView({
                         </div>
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell data-label={t.stockIn.vendorLabel}>
                         <div>{vendor?.company_name ?? '—'}</div>
                         {invoice?.invoice_no ? (
                           <div className="text-xs text-muted-foreground" dir="ltr">
@@ -144,11 +144,11 @@ export function ScanHistoryView({
                         ) : null}
                       </TableCell>
 
-                      <TableCell className="text-end tabular">
+                      <TableCell className="text-end tabular" data-label={t.scans.itemsFound}>
                         {n(itemCount(doc.parsed))}
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell data-label={t.common.status}>
                         {failed ? (
                           <Badge variant="danger" className="gap-1">
                             <XCircle className="size-3" aria-hidden />

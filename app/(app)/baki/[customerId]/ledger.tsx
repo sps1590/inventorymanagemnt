@@ -238,7 +238,7 @@ export function CustomerLedger({
                   <EmptyState title={t.baki.ledgerEmpty} icon={CreditCard} />
                 </div>
               ) : (
-                <Table>
+                <Table stacked>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.common.date}</TableHead>
@@ -261,32 +261,32 @@ export function CustomerLedger({
                               { day: '2-digit', month: 'short', year: 'numeric' },
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell data-label={t.common.status}>
                             <Badge variant={isPayment ? 'ok' : 'warn'} size="sm">
                               {t.baki.txnType[txn.txn_type]}
                             </Badge>
                           </TableCell>
-                          <TableCell className="hidden max-w-56 truncate text-xs text-muted-foreground sm:table-cell">
+                          <TableCell className="hidden max-w-56 truncate text-xs text-muted-foreground sm:table-cell" data-label={t.common.note}>
                             {txn.reference ? (
                               <span className="font-medium">{txn.reference} </span>
                             ) : null}
                             {txn.note}
                           </TableCell>
-                          <TableCell className="text-end tabular">
+                          <TableCell className="text-end tabular" data-label={t.baki.bakiLabel}>
                             {!isPayment ? (
                               <span className="font-medium text-warn-fg">{money(amt)}</span>
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-end tabular">
+                          <TableCell className="text-end tabular" data-label={t.baki.joma}>
                             {isPayment ? (
                               <span className="font-medium text-ok-fg">{money(-amt)}</span>
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-end font-semibold tabular">
+                          <TableCell className="text-end font-semibold tabular" data-label={t.baki.runningBalance}>
                             {money(Number(txn.balance_after))}
                           </TableCell>
                         </TableRow>
@@ -308,7 +308,7 @@ export function CustomerLedger({
                   <EmptyState title={t.common.noData} icon={ReceiptIcon} />
                 </div>
               ) : (
-                <Table>
+                <Table stacked>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.pos.invoiceNo}</TableHead>
@@ -323,22 +323,22 @@ export function CustomerLedger({
                     {sales.map((sale) => (
                       <TableRow key={sale.id} className={cn(sale.status === 'void' && 'opacity-50')}>
                         <TableCell className="font-mono text-xs">{sale.invoice_no}</TableCell>
-                        <TableCell className="whitespace-nowrap text-xs">
+                        <TableCell className="whitespace-nowrap text-xs" data-label={t.common.date}>
                           {new Date(sale.sold_at).toLocaleDateString(
                             dateLocale(locale),
                             { day: '2-digit', month: 'short', year: 'numeric' },
                           )}
                         </TableCell>
-                        <TableCell className="text-end tabular">
+                        <TableCell className="text-end tabular" data-label={t.common.total}>
                           {money(Number(sale.total))}
                         </TableCell>
-                        <TableCell className="text-end tabular">
+                        <TableCell className="text-end tabular" data-label={t.baki.joma}>
                           {money(Number(sale.paid_amount))}
                         </TableCell>
-                        <TableCell className="text-end">
+                        <TableCell className="text-end" data-label={t.baki.bakiLabel}>
                           <Money value={Number(sale.due_amount)} className="font-medium" />
                         </TableCell>
-                        <TableCell>
+                        <TableCell data-label={t.common.status}>
                           <Badge
                             variant={sale.sale_type === 'cash' ? 'ok' : 'warn'}
                             size="sm"
@@ -364,7 +364,7 @@ export function CustomerLedger({
                   <EmptyState title={t.notify.noHistory} icon={BellRing} />
                 </div>
               ) : (
-                <Table>
+                <Table stacked>
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t.common.date}</TableHead>
@@ -385,8 +385,8 @@ export function CustomerLedger({
                             { day: '2-digit', month: 'short' },
                           )}
                         </TableCell>
-                        <TableCell className="text-xs capitalize">{t.notify[r.channel]}</TableCell>
-                        <TableCell>
+                        <TableCell className="text-xs capitalize" data-label={t.notify.channel}>{t.notify[r.channel]}</TableCell>
+                        <TableCell data-label={t.common.status}>
                           <Badge
                             variant={
                               r.status === 'sent'
@@ -410,10 +410,10 @@ export function CustomerLedger({
                                     : t.notify.preview}
                           </Badge>
                         </TableCell>
-                        <TableCell className="hidden max-w-sm truncate text-xs text-muted-foreground md:table-cell">
+                        <TableCell className="hidden max-w-sm truncate text-xs text-muted-foreground md:table-cell" data-label={t.notify.messagePreview}>
                           {r.rendered_body}
                         </TableCell>
-                        <TableCell className="text-end tabular">
+                        <TableCell className="text-end tabular" data-label={t.baki.totalDue}>
                           {money(Number(r.amount_due))}
                         </TableCell>
                       </TableRow>

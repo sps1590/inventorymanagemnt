@@ -298,6 +298,8 @@ export const en = {
     keysAmount: 'amount',
     keysDone: 'complete sale',
     topMatch: 'Enter adds this',
+    paneProducts: 'Products',
+    paneCart: 'Cart',
   },
   baki: {
     title: 'Baki Tally Khata',

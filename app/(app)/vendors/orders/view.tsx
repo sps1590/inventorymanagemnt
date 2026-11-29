@@ -194,7 +194,7 @@ export function VendorOrdersView({
 
                   {orderItems.length > 0 ? (
                     <div className="mt-3">
-                      <Table>
+                      <Table stacked>
                         <TableHeader>
                           <TableRow>
                             <TableHead>{t.vendors.itemsOrdered}</TableHead>
@@ -213,10 +213,10 @@ export function VendorOrdersView({
                                     products.find((p) => p.id === i.product_id)?.name ??
                                     '—'}
                                 </TableCell>
-                                <TableCell className="text-end tabular">
+                                <TableCell className="text-end tabular" data-label={t.vendors.qtyOrdered}>
                                   {n(Number(i.qty_ordered))}
                                 </TableCell>
-                                <TableCell className="text-end">
+                                <TableCell className="text-end" data-label={t.vendors.qtyReceived}>
                                   <Badge variant={complete ? 'ok' : 'warn'} size="sm">
                                     {n(Number(i.qty_received))}
                                   </Badge>

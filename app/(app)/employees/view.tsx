@@ -162,7 +162,7 @@ export function EmployeesView({
           {visible.length === 0 ? (
             <EmptyState icon={IdCard} title={t.employees.noEmployees} />
           ) : (
-            <Table>
+            <Table stacked>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t.common.name}</TableHead>
@@ -185,18 +185,18 @@ export function EmployeesView({
                         {e.profile_id ? t.employees.hasLogin : t.employees.noLogin}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.employees.designation}>
                       <div>{e.designation || '—'}</div>
                       <div className="text-xs text-muted-foreground">
                         {t.employees.types[e.employment_type]}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.settings.role}>
                       <Badge variant={e.role === 'owner' ? 'default' : 'secondary'}>
                         {t.settings.roles[e.role]}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t.common.phone}>
                       {e.phone ? (
                         <a
                           href={`tel:${e.phone}`}
@@ -210,7 +210,7 @@ export function EmployeesView({
                         '—'
                       )}
                     </TableCell>
-                    <TableCell className="text-end tabular">
+                    <TableCell className="text-end tabular" data-label={t.employees.salary}>
                       {Number(e.salary_amount) > 0 ? (
                         <>
                           <Money value={Number(e.salary_amount)} />

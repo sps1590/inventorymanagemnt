@@ -185,6 +185,99 @@
   .nav-link-active {
     @apply bg-primary/10 text-primary dark:bg-primary/15;
   }
+
+  /*
+   * Tables that become cards on a phone.
+   *
+   * Most of the shops this is built for work from a phone. A six-column table
+   * on a 360px screen is a horizontal scrollbar, and nobody is going to find
+   * the "Due" column by dragging sideways while a customer waits.
+   *
+   * Below `sm` each row becomes a card and each cell a "LABEL — value" line.
+   * The label comes from the cell's own `data-label`, so the column heading
+   * travels with the data instead of scrolling out of sight. A cell with no
+   * `data-label` — the row's name — stays full width at the top of the card,
+   * which is what makes a card scannable at a glance.
+   *
+   * Opt in per table with <Table stacked>: a few tables really are matrices
+   * and are better left to scroll.
+   */
+  @media (max-width: 639px) {
+    .table-stacked,
+    .table-stacked tbody,
+    .table-stacked tfoot,
+    .table-stacked tr,
+    .table-stacked td {
+      display: block;
+      width: auto;
+    }
+
+    .table-stacked thead {
+      display: none;
+    }
+
+    /* `border-collapse: collapse` survives the display change and zeroes every
+       row border, which would leave the cards with no outline at all. */
+    .table-stacked {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .table-stacked tbody tr,
+    .table-stacked tfoot tr {
+      @apply mb-2 rounded-xl border border-border p-3;
+    }
+
+    /* TableBody carries `[&_tr:last-child]:border-0` to drop the final rule in
+       a real table. Same specificity as the card rule above but in the
+       utilities layer, so it wins — and the last card loses its outline.
+       One step more specific puts it back. */
+    .table-stacked tbody tr:last-child {
+      margin-bottom: 0;
+      border-width: 1px;
+    }
+
+    /* The unlabelled cell — the row's name — is the card's heading, so its
+       pieces stack rather than spreading to opposite edges. */
+    .table-stacked td {
+      @apply block px-0 py-1 text-start;
+    }
+
+    .table-stacked td:first-child {
+      @apply pb-2 font-medium;
+    }
+
+    .table-stacked td[data-label] {
+      @apply flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1 font-normal;
+    }
+
+    /* Label hard against the start edge, every value against the end edge —
+       including the second and third lines of a multi-line cell. */
+    .table-stacked td[data-label] > * {
+      margin-inline-start: auto;
+      text-align: end;
+    }
+
+    .table-stacked td[data-label]::before {
+      content: attr(data-label);
+      @apply shrink-0 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+    }
+
+    /* Keep the actions column at the end, where a thumb expects it, and give
+       its controls a real 44px target. */
+    .table-stacked td:last-child:not([data-label]) {
+      @apply pt-2 text-end;
+    }
+
+    .table-stacked td:last-child:not([data-label]) button {
+      @apply min-h-11 min-w-11;
+    }
+
+    /* An empty cell with a label would be a heading pointing at nothing. */
+    .table-stacked td:empty {
+      display: none;
+    }
+  }
 }
 
 @layer utilities {

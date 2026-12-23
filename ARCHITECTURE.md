@@ -184,6 +184,43 @@ create_sale(payload)
 Sibling RPCs follow the same pattern: `record_baki_payment`, `bill_restaurant_order`,
 `void_sale`, `commit_purchase_invoice`.
 
+### Selling with no connection
+
+The shops this serves lose the line several times a day. Selling therefore does not depend on
+reaching the server, while everything that *reads* the shop's books still does.
+
+```
+POS completeSale()
+  ├── online  → create_sale(payload)                      ← unchanged
+  └── offline → IndexedDB outbox, receipt marked held
+                   └── lib/offline/sync drains it on:
+                       reconnect · page load · app refocus · 60s heartbeat
+                          └── create_sale(payload)  with the SAME client_ref
+```
+
+Three decisions carry the whole design:
+
+**Idempotency lives in the database.** `client_ref` is generated once per cart — not per
+request — and `create_sale` returns the original receipt with `"replayed": true` if it has seen
+that reference before (migration `0022`). Only the database can decide this atomically, and
+putting it anywhere else means a lost response becomes a second sale. The same property
+protects a cashier who presses Complete twice after an error.
+
+**A failure is classified, not counted.** `lib/offline/sync.ts` separates *the request never
+arrived* (retry forever) from *the shop refused it* (stop, show a human). Getting the first
+wrong loses a day's takings; getting the second wrong sells stock that is not there. An error
+matching neither is retried a few times, then surfaced — never dropped, never looped on.
+
+**A queued sale is an intent, not a fact.** The device cannot know whether the stock still
+exists. The receipt for a held sale carries no invoice number and says so, and refused sales go
+to a review list with the reason rather than a cheerful "all synced".
+
+The service worker (`public/sw.js`) exists for one moment: opening the app with no line. It
+serves `/offline` for any navigation it cannot reach, and that page renders the *same*
+`<PosTerminal>` the server renders, from a `PosData` copy in IndexedDB — a reduced offline till
+would quietly drop the rules that block expired stock. Signed-in HTML is never cached; one
+shop's figures must not survive a sign-out on a shared phone.
+
 ---
 
 ## 6. AI/OCR stock-in
@@ -389,5 +426,9 @@ the audit log records *which key* changed, never the value.
   remaining piece.
 - **P&L omits operating expenses.** There is no expense ledger, so net profit equals gross profit
   less discounts. The UI states this rather than implying otherwise.
-- **Offline PWA is partial.** The manifest and icons ship; there is no service worker, so the app
-  is installable but not offline-capable.
+- **Offline is scoped to selling.** The service worker (`public/sw.js`) serves `/offline` for any
+  navigation it cannot reach, and the till renders from a copy of the shop kept in IndexedDB, so
+  a sale can be made and queued with no connection. Everything else — reports, the Baki ledger,
+  settings, Super Admin — still needs the server. Mirroring ~15 tables to the device and
+  reconciling stock divergence between two phones in one shop is a separate project, and was
+  rejected rather than half-built.

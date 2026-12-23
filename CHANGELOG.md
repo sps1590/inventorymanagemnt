@@ -11,6 +11,100 @@ tags yet; the project deploys from `main`.
 
 ---
 
+## Planned next
+
+### WhatsApp instead of a printed receipt
+
+Asked for on 2026-12-23, to be built after the offline work above. Nobody hands out printed
+invoices any more; the receipt should arrive on the customer's phone.
+
+- Each shop supplies **its own** WhatsApp number as the sender, at setup — business or
+  personal. This is a SaaS, so there is no single platform number. (The owner's demo number
+  for testing is on file.)
+- At the counter, the till asks for **the buyer's phone number and nothing else**. No name, no
+  address, no account.
+- A **"regular customer"** tick sits under the number. Tick it and the number is kept; only
+  *after* the sale is recorded does a small popup ask for a name — and only a name.
+- The message carries the amount and either the invoice itself or a link that opens it.
+
+Cost note to settle before building: the WhatsApp **Business API** charges per conversation,
+and this product does not use paid services. The free route is a `wa.me` / `api.whatsapp.com`
+deep link that opens the message, already written, in the shopkeeper's own WhatsApp for them to
+send — the same approach the Baki reminders already take. See `docs/FREE-SERVICES.md`.
+
+---
+
+## 2026-12-23 — Selling when the line goes down
+
+The shops this is for lose their connection several times a day, and a till that stops taking
+money when the wifi blinks is a till they stop using. Selling now works with no connection at
+all, and the sales catch up on their own.
+
+### Added
+
+- **An outbox, not a fake success.** A sale made offline is written to IndexedDB and the
+  receipt says **"Saved on this device"** with no invoice number, because only the shop's books
+  issue those. It is a queued intent, not a completed fact, and the screen never pretends
+  otherwise.
+- **`lib/offline/sync.ts`** — drains the outbox on reconnect, on returning to the app, on page
+  load and on a slow heartbeat while anything is queued. Every attempt re-sends the same
+  `client_ref`, so the database returns the original receipt instead of selling twice.
+- **Failures are told apart.** A request that never arrived is retried forever; a sale the shop
+  *refused* (no stock, expired batch, over the credit limit) stops at the first answer and
+  waits for a human, with the reason in the shopkeeper's language. An unrecognised error is
+  retried a few times and then shown rather than looped on. Nothing is ever deleted without
+  either a receipt or someone deciding.
+- **`public/sw.js`** — a service worker, so the app opens with no connection instead of showing
+  the browser's error page. It caches the build's static files, the icons and the 11 MB OCR
+  runtime (on first use, not on install), and serves `/offline` for any navigation it cannot
+  reach.
+- **`/offline`** — the till rendered from the device's own copy of the shop. It runs the same
+  `<PosTerminal>` the server renders, not a reduced version, so the rules that block expired
+  stock still apply. It also lists what the device is still carrying, with **Try again** and
+  **Discard** for refused sales.
+- **Header badge** — refused sales in red, sales waiting to send in amber, a grey "Offline"
+  pill. Silent when there is nothing to say.
+
+### Changed
+
+- **A cart now has one identity.** `client_ref` is generated once per cart, not once per
+  request. A cashier who sees an error and presses Complete again can no longer create a second
+  sale — the database recognises the retry.
+- **An offline sale carries the time it happened**, not the time it synced, so a day's takings
+  land on the right day. Clamped to the send time if the device's clock is ahead.
+- **Signing out wipes the shop's catalogue from the device** — prices, stock and customers have
+  no business surviving on a shared phone. The outbox is deliberately kept: those are real
+  sales the shop has not been paid for in its books yet.
+- The discard confirmation uses the app's own dialog, not `window.confirm`, which on a phone
+  lands at the top of the screen where a thumb is not.
+
+### Fixed
+
+- **A cached offline page could ask for a deleted build's JavaScript.** Next names chunks by
+  content, so every release renames them; the service worker now reads the offline page's own
+  script URLs out of its HTML and stores them *with* it, as one set. Found while testing: after
+  a rebuild the cached page failed with `ChunkLoadError` — and it would only ever have failed
+  while the shop was offline.
+- **Bangla had two buttons reading "cancel".** `common.cancel` is *বাতিল* and `offline.discard`
+  was *বাতিল করুন*, side by side in the same dialog. Discard is now *মুছে ফেলুন*; Urdu and
+  Arabic were sharpened the same way.
+- The root layout's description still advertised *"AI/OCR invoice scanning"*. There is no AI in
+  it; it reads on the device.
+
+### Verified
+
+Against the live database, from a production build:
+
+- A sale made with the server **completely stopped** was held, then landed as `GRC-2612-00011`
+  when the server came back — `sold_at` 17:48:30, `created_at` 17:49:49. The gap is the point.
+- A deliberately impossible sale (99,999 bottles) came back `INSUFFICIENT_STOCK`, moved to
+  *needs your attention* on the first answer, and showed *"Not enough stock to complete this
+  sale."* in Bangla.
+- With the server stopped, `/baki` — a signed-in, server-rendered page — served the working
+  offline till.
+
+---
+
 ## 2026-12-23 — Everything metered is gone
 
 ### Removed

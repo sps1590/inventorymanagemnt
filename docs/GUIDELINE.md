@@ -114,6 +114,29 @@ they have actually occurred here:
 Open the app once a week and sign in. That alone prevents the failure that has taken this
 system down.
 
+### When the shop's own internet goes down
+
+This one needs no fixing. Keep selling.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| Grey **Offline** pill in the corner, and a notice on the POS screen | The device has no connection. The till still works. | Nothing. Carry on selling. |
+| The receipt says **"Saved on this device"** and the invoice number is a dash | The sale is on the phone, not yet in the shop's books. It will be sent on its own. | Hand it over as usual, or send the invoice when the line returns. |
+| Amber pill with a number, e.g. **3 waiting to send** | Three sales are still on the device. | Nothing. Tap it if you want to try now. |
+| Red pill, **Needs your attention** | The shop could not accept a sale when it was sent — nearly always because the stock had gone while the phone was offline. **Nothing was recorded.** | Open it, read the reason. If the sale is still right, **Try again**. If it never should have happened, **Discard**. |
+
+Two things worth knowing:
+
+- **The app opens with no connection.** You get the till and the queue. Reports, the Baki
+  ledger, settings and Super Admin need the line — the app says so instead of showing a broken
+  screen.
+- **Open the app once while connected before you rely on this.** The device learns the shop's
+  products, prices and customers from that visit. A phone that has never been online with the
+  app signed in has nothing to sell from.
+
+Sales are sent in the order they were made, and a sale can never be recorded twice no matter how
+many times it is retried — the shop's database recognises it.
+
 ---
 
 ## 4. Day-to-day operating order

@@ -193,7 +193,7 @@ upload → Supabase Storage (invoices/<tenant_id>/<uuid>.jpg)
    │
    ├── ocr_documents row (status: processing)
    │
-   ├── lib/ocr → vision model (structured output) OR offline fixture
+   ├── lib/ocr → parse the text the browser already read, OR offline fixture
    │
    ├── vendor matched or created
    ├── MR/SR order number matched against vendor_orders

@@ -277,7 +277,48 @@ Never edit an applied migration — add a new one. Never hand-edit `lib/types/su
    `auth.email.enable_confirmations = false` for local convenience. The hosted project controls
    this in Dashboard → Authentication → Providers → Email.
 2. Set up database backups (Supabase → Database → Backups).
-3. Configure the SMS / WhatsApp / SMTP gateways in `/super-admin → Gateways` before selling the
-   notification add-on. Until then reminders record as `queued` and nothing is dispatched.
-4. Consider deleting the three demo tenants once you have real customers:
+3. Consider deleting the three demo tenants once you have real customers:
    `delete from public.tenants where is_demo;` — this cascades to all their data.
+
+There is deliberately **no** step here about configuring SMS / WhatsApp / SMTP gateways. All
+three are metered, InvoSmart is free to the shops that use it, and the product ships no gateway
+credentials: a reminder renders as a preview the shopkeeper sends from their own phone. See
+`FREE-SERVICES.md`.
+
+---
+
+## 7. Staying live on the free tier
+
+Deploying is not the hard part. **Staying up is**, and neither of the two limits below arrives
+as a bill or a warning email.
+
+### Supabase Free pauses after ~7 days idle
+
+A paused project's hostname stops resolving altogether. The Vercel deployment stays `Ready` and
+the landing page still loads, so it looks like the app is fine — but no one can sign in and every
+data page comes up empty.
+
+**Prevention:** open the app and sign in at least once a week. A shop using it daily never hits
+this; a quiet development month does.
+
+**Cure:** Supabase dashboard → the project → **Restore project**. A few minutes.
+
+### Only 2 active free projects per account
+
+If two other projects are already active, Supabase **refuses** to restore a third:
+
+> The following organization members have reached their maximum limits for the number of active
+> free projects … they will need to either delete, pause or upgrade one or more of these projects.
+
+Pause one you can spare — dashboard → that project → Settings → General → **Pause project**.
+Pausing keeps every row; it is reversible. Then restore InvoSmart.
+
+### Vercel Hobby is non-commercial
+
+A licence term, not a meter. It holds while the app is free to its users. Charge a shop anything
+and you need Vercel Pro or one of the free alternatives in `FREE-SERVICES.md`.
+
+### If it is already broken
+
+`GUIDELINE.md` → *When the app will not open* is a four-step decision tree that identifies which
+of these it is, in order of how often each has actually happened.

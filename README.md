@@ -13,12 +13,23 @@ shadcn-style UI · Recharts · six languages, including right-to-left.
 
 ## Build status
 
-The application is **complete and building clean** — 34 routes, 0 TypeScript errors, 0 lint
-warnings, and a verified database layer.
+The application is **complete and building clean** — 35 routes, 0 TypeScript errors, 0 lint
+warnings, a verified database layer, and 22 migrations applied to the live project.
 
-What remains is deployment, which needs credentials: no Supabase project has been provisioned,
-nothing is pushed to GitHub, and nothing is deployed to Vercel. See
-[Deployment](#deployment) for exactly what is needed.
+It is deployed: Supabase, GitHub and Vercel are all live. See [Deployment](#deployment).
+
+> **If the live URL is not working, the code is almost certainly not the reason.** Supabase Free
+> pauses a project after about 7 days idle, and the landing page keeps loading when it does, so
+> the app looks healthy while nobody can sign in. Start at
+> **[docs/GUIDELINE.md](docs/GUIDELINE.md) → *When the app will not open***.
+
+| Also read | |
+|---|---|
+| [CHANGELOG.md](CHANGELOG.md) | What changed, when, and what broke to cause it |
+| [docs/GUIDELINE.md](docs/GUIDELINE.md) | Operating the system, keeping it alive, fixing it |
+| [docs/FREE-SERVICES.md](docs/FREE-SERVICES.md) | Every service, what it costs, free alternatives |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Putting it live from scratch |
+| [docs/manual-en.md](docs/manual-en.md) · [docs/manual-bn.md](docs/manual-bn.md) | The shop owner's manual |
 
 ---
 
@@ -27,7 +38,7 @@ nothing is pushed to GitHub, and nothing is deployed to Vercel. See
 | | |
 |---|---|
 | **Digital Baki Tally Khata** | An append-only credit ledger that replaces the paper notebook. Credit sales, partial payments (*Joma*), running balance per customer, FIFO-correct ageing buckets, printable statements. |
-| **AI/OCR invoice scanning** | Photograph a printed *or handwritten* supplier invoice; the vision model extracts products, pack sizes, batch numbers and expiry dates. Anything it could not read is highlighted **amber** in a review grid, so the shopkeeper only fills the blanks. |
+| **On-device invoice scanning** | Photograph a **printed** supplier invoice; Tesseract reads it **in the shopkeeper's own browser** — free, unlimited, no API key, no per-scan charge — and the server finds the products, pack sizes, batch numbers and expiry dates in the text. Anything it could not read is highlighted **amber** in a review grid, so the shopkeeper only fills the blanks. Handwriting is **not** supported; those cells are typed in. |
 | **FEFO expiry control** | First-Expired-First-Out batch allocation enforced in the database. Expired stock cannot be sold. Pharmacies can require strict FEFO, which refuses a sale from any batch other than the earliest-expiring one. |
 | **3-tier storage** | Warehouse/Godown → Store/Room → Rack/Shelf/Bin, with the exact pick location shown right in POS search results. |
 | **Inventory-linked ordering** | Restaurant dishes map to raw materials through recipes; a dish switches itself off the moment an ingredient runs out, so staff cannot take an order that cannot be fulfilled. |
@@ -200,7 +211,7 @@ because the trigger ran before the sale total existed.
 - **Library layer** — Supabase clients (browser / server / service-role), session and
   authorisation helpers, six full dictionaries, feature-flag registry, on-device OCR engine
   with an offline-fixture provider.
-- **All 34 routes**:
+- **All 35 routes**:
 
   | Area | Routes |
   |---|---|
@@ -239,7 +250,7 @@ because the trigger ran before the sale total existed.
 
 | Target | State |
 |---|---|
-| **Supabase** | Live — project `rosltxdfnigtilhhroiq` (`Inventory-Management`, LightHouse org, Singapore). All 13 migrations applied, seed data verified, all four accounts sign in, RLS confirmed with real JWTs. |
+| **Supabase** | Project `rosltxdfnigtilhhroiq` (`Inventory-Management`, LightHouse org, Singapore). All 22 migrations applied, seed data verified, all four accounts sign in, RLS confirmed with real JWTs. **Pauses after ~7 days idle on the free plan** — if the app will not open, check this first. |
 | **GitHub** | Pushed — `sps1590/inventorymanagemnt`, branch `main`. |
 | **Vercel** | Live — project `invosmart` under `sps-a983`, linked to the repo so every push to `main` redeploys. All 9 environment variables set for Production and Preview. |
 | **Auth URLs** | Site URL and both `/auth/callback` redirects (production + localhost) configured in Supabase. |

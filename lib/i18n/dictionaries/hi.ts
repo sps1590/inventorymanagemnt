@@ -844,7 +844,7 @@ export const hi: Dictionary = {
     disabledHelp: 'इसे चालू करने के लिए NEXT_PUBLIC_ENABLE_TEST_PANEL=true तय करें।',
   },
   landing: {
-    heroBadge: 'पहले महीने मुफ़्त — हर सुविधा',
+    heroBadge: 'हमेशा के लिए मुफ़्त — हर सुविधा',
     heroTitle: 'स्टॉक जानें। बाकी वसूलें।',
     heroSubtitle: 'किराना दुकानों, फ़ार्मेसी और रेस्टोरेंट के लिए बना मोबाइल-फ़र्स्ट इन्वेंट्री, पीओएस और डिजिटल उधार खाता। बिल स्कैन करें, दो टैप में बेचें, और कभी न भूलें कि किस पर कितना बाकी है।',
     ctaPrimary: 'मुफ़्त शुरू करें',
@@ -869,7 +869,7 @@ export const hi: Dictionary = {
     mostPopular: 'सबसे लोकप्रिय',
     choosePlan: 'यह प्लान चुनें',
     currentPlanBadge: 'आपका प्लान',
-    addonPricingNote: 'SMS, WhatsApp और ईमेल पर स्वचालित बाकी सूचनाएँ ৳300/माह का सशुल्क ऐड-ऑन हैं।',
+    addonPricingNote: 'बाकी सूचनाएँ मुफ़्त हैं। InvoSmart सिर्फ़ संदेश लिखता है, आप उसे अपने फ़ोन से भेजते हैं — इसलिए कोई गेटवे बिल नहीं आता।',
     footerNote: 'बांग्लादेश की दुकानों के लिए बना।',
   },
   errors: {

@@ -844,7 +844,7 @@ export const ar: Dictionary = {
     disabledHelp: 'اضبط NEXT_PUBLIC_ENABLE_TEST_PANEL=true لتفعيلها.',
   },
   landing: {
-    heroBadge: 'مجاناً في شهرك الأول — بكل المزايا',
+    heroBadge: 'مجاني إلى الأبد — بكل المزايا',
     heroTitle: 'اعرف مخزونك. حصّل ديونك.',
     heroSubtitle: 'نظام مخزون ونقطة بيع ودفتر ديون رقمي مصمَّم للهاتف أولاً، للبقالات والصيدليات والمطاعم. امسح فاتورة، بِع بنقرتين، ولا تفقد أبداً أثر من عليه دين لك.',
     ctaPrimary: 'ابدأ مجاناً',
@@ -869,7 +869,7 @@ export const ar: Dictionary = {
     mostPopular: 'الأكثر شيوعاً',
     choosePlan: 'اختر هذه الخطة',
     currentPlanBadge: 'خطتك',
-    addonPricingNote: 'إشعارات الآجل التلقائية عبر SMS وWhatsApp والبريد إضافة مدفوعة بـ ৳300/شهر.',
+    addonPricingNote: 'تذكيرات الآجل مجانية. يكتب InvoSmart الرسالة وترسلها أنت من هاتفك، فلا تصلك فاتورة من أي بوابة.',
     footerNote: 'مصمَّم لمتاجر بنغلاديش.',
   },
   errors: {

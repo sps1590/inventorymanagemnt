@@ -844,7 +844,7 @@ export const ur: Dictionary = {
     disabledHelp: 'اسے چالو کرنے کے لیے NEXT_PUBLIC_ENABLE_TEST_PANEL=true طے کریں۔',
   },
   landing: {
-    heroBadge: 'پہلے مہینے مفت — ہر سہولت',
+    heroBadge: 'ہمیشہ کے لیے مفت — ہر سہولت',
     heroTitle: 'اپنا اسٹاک جانیں۔ اپنی باقی وصول کریں۔',
     heroSubtitle: 'کریانہ دکانوں، دواخانوں اور ریستورانوں کے لیے بنایا گیا موبائل فرسٹ انوینٹری، پی او ایس اور ڈیجیٹل ادھار کھاتا۔ بل اسکین کریں، دو ٹیپ میں بیچیں، اور کبھی نہ بھولیں کہ کس پر کتنا باقی ہے۔',
     ctaPrimary: 'مفت شروع کریں',
@@ -869,7 +869,7 @@ export const ur: Dictionary = {
     mostPopular: 'سب سے مقبول',
     choosePlan: 'یہ پلان منتخب کریں',
     currentPlanBadge: 'آپ کا پلان',
-    addonPricingNote: 'SMS، WhatsApp اور ای میل پر خودکار باقی اطلاعات ৳300/ماہ کا ادائیگی والا ایڈ آن ہیں۔',
+    addonPricingNote: 'باقی اطلاعات مفت ہیں۔ InvoSmart صرف پیغام لکھتا ہے، آپ اسے اپنے فون سے بھیجتے ہیں — اس لیے کوئی گیٹ وے بل نہیں آتا۔',
     footerNote: 'بنگلہ دیش کی دکانوں کے لیے بنایا گیا۔',
   },
   errors: {

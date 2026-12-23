@@ -23,9 +23,9 @@ Concretely, these are enforced in the database and cannot be bypassed from the c
 | Credit limits | `app.sale_sync_baki()` raises `CREDIT_LIMIT_EXCEEDED` |
 | A dish needs its ingredients | `app.resto_item_guard()` raises `OUT_OF_STOCK_DISH` |
 | Baki balance is derived, never written | `app.baki_apply_transaction()` is the only writer |
-| Paid add-on gate | `baki_reminders_insert` policy + `tenant_has_feature()` |
+| A reminder can only leave with a gateway | `baki_reminders_insert` policy + a configured `platform_settings` row |
 | No self-promotion to admin | `app.profiles_guard_privileges()` trigger |
-| No self-granted paid plan | `app.tenants_guard_billing()` trigger |
+| No self-granted plan change | `app.tenants_guard_billing()` trigger |
 
 The UI mirrors these rules for a good experience (disabled buttons, amber warnings), but the UI
 is never the enforcement point.
@@ -254,18 +254,23 @@ Effective features are computed in SQL by `public.tenant_features()`:
 4. ± per-tenant overrides from tenant_feature_flags   (Super Admin, wins outright)
 ```
 
-Step 2 explicitly **excludes** anything listed in an active add-on's features. The Max plan lists
-`baki_notifications`, so without that exclusion the free trial would hand out the paid add-on —
-which it did, until verification caught it.
+Migration `0017_make_everything_free` replaced that computation. There is no trial step and no
+add-on step left to exclude: `tenant_features()` now grants every feature any plan or add-on
+defines, and only a per-tenant override switches one back off.
 
-The paid gate is enforced three times over, independently:
+What survives is not a paywall but a **cost gate**. SMS, WhatsApp Business and hosted SMTP are
+all metered, and InvoSmart is free for the shops that use it, so no gateway credentials are read
+from the environment and none ship with the product:
 
-1. `tenant_features()` never grants it by trial;
-2. the `baki_reminders_insert` RLS policy rejects a non-preview status without the feature;
-3. `/api/notifications/baki` re-checks before dispatch.
+1. `/api/notifications/baki` reads `platform_settings` and refuses a send outright when no
+   gateway is both enabled and carrying the field that actually dispatches — an honest failure
+   beats a queue nothing drains;
+2. the `baki_reminders_insert` RLS policy still rejects a non-preview status without the
+   feature, so a tampered client cannot write one;
+3. nothing in the codebase dispatches to a paid gateway at all.
 
-Preview always works for everyone. A shop owner can see exactly what their customer would
-receive before deciding to pay.
+Preview always works for everyone — and preview is the product: the shopkeeper sends the
+rendered reminder from their own phone, which costs the platform nothing.
 
 ---
 

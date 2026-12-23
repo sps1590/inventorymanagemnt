@@ -41,17 +41,21 @@ const Body = z.object({
 });
 
 /**
- * Renders — and, when the paid add-on is active, queues — Baki reminders.
+ * Renders — and, where a gateway exists, queues — Baki reminders.
  *
- * The paid gate is enforced in three independent places, so a tampered client
- * cannot send for free:
- *   1. here, by checking the tenant's resolved features;
- *   2. in the RLS policy `baki_reminders_insert`, which only permits a
- *      non-preview status when `tenant_has_feature('baki_notifications')`;
- *   3. at the gateway step, which refuses to dispatch without the feature.
+ * Nothing here is sold; the feature is free to every shop. What is still
+ * gated is COST: SMS, WhatsApp Business and hosted SMTP are all metered, and
+ * this product is free for the shops that use it, so the platform ships no
+ * gateway credentials and reads none from the environment.
  *
- * Preview always works, for everyone: a shop owner should be able to see
- * exactly what their customers would receive before paying for it.
+ *   1. `readConfiguredChannels()` below requires a `platform_settings` row
+ *      that is enabled AND carries the field that actually dispatches;
+ *   2. the RLS policy `baki_reminders_insert` still rejects a non-preview
+ *      status without the feature, so a tampered client cannot write one.
+ *
+ * Preview always works, for everyone — and preview is the product: the
+ * shopkeeper sends the rendered text from their own phone, at no cost to
+ * anybody but their own SMS plan.
  */
 export async function POST(request: Request) {
   const parsed = Body.safeParse(await request.json().catch(() => null));

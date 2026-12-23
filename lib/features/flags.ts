@@ -1,17 +1,20 @@
 /**
  * Feature-flag registry.
  *
- * A flag is unlocked when any of these is true:
- *   1. the tenant's plan lists it in `plans.features`
- *   2. the tenant is inside its free trial (core features only)
- *   3. an ACTIVE add-on lists it in `addons.features`
- *   4. a per-tenant override in `tenant_feature_flags` turns it on
+ * Every feature is free to every shop. `public.tenant_features()` (rewritten
+ * in migration 0017) grants every feature any plan or add-on defines, with
+ * per-tenant overrides in `tenant_feature_flags` applied last -- so the only
+ * thing that ever switches a feature off is a platform administrator doing it
+ * deliberately for one shop.
  *
- * Rule 2 never applies to `isPaidAddon` flags: the Baki notification add-on is
- * paid from day one and the trial must not give it away.
+ * Nothing here is sold and nothing here is metered. `isPaidAddon` is retained
+ * as a field because the Super Admin panel's types reference the shape, but it
+ * is `false` everywhere and no code branches on it; the price constant below
+ * is zero for the same reason. Restoring paid tiers would mean restoring the
+ * SQL function, not rebuilding this file.
  *
- * The authoritative computation is `public.tenant_features()` in SQL (0006);
- * this file is the client-side mirror plus the human-readable metadata.
+ * The authoritative computation is `public.tenant_features()` in SQL; this
+ * file is the client-side mirror plus the human-readable metadata.
  */
 
 export const FEATURE_KEYS = [
@@ -45,9 +48,9 @@ export interface FeatureMeta {
   key: FeatureKey;
   labelEn: string;
   labelBn: string;
-  /** Paid add-on features are never granted by the free trial. */
+  /** Always false: nothing in the product is sold. Kept for shape stability. */
   isPaidAddon: boolean;
-  /** Core features ship in the free tier. */
+  /** Core features every shop sees in the navigation by default. */
   isCore: boolean;
 }
 
@@ -151,47 +154,47 @@ export const FEATURES: Record<FeatureKey, FeatureMeta> = {
     isCore: false,
   },
 
-  /* ---- PAID ADD-ON: never granted by the free trial ---- */
+  /* ---- Once a paid add-on; free since migration 0017 ---- */
   baki_notifications: {
     key: 'baki_notifications',
     labelEn: 'Automated Baki notifications',
     labelBn: 'অটোমেটেড বাকি নোটিফিকেশন',
-    isPaidAddon: true,
+    isPaidAddon: false,
     isCore: false,
   },
   sms_reminders: {
     key: 'sms_reminders',
     labelEn: 'SMS reminders',
     labelBn: 'এসএমএস স্মরণিকা',
-    isPaidAddon: true,
+    isPaidAddon: false,
     isCore: false,
   },
   whatsapp_reminders: {
     key: 'whatsapp_reminders',
     labelEn: 'WhatsApp reminders',
     labelBn: 'হোয়াটসঅ্যাপ স্মরণিকা',
-    isPaidAddon: true,
+    isPaidAddon: false,
     isCore: false,
   },
   email_reminders: {
     key: 'email_reminders',
     labelEn: 'Email reminders',
     labelBn: 'ইমেইল স্মরণিকা',
-    isPaidAddon: true,
+    isPaidAddon: false,
     isCore: false,
   },
   bulk_sms: {
     key: 'bulk_sms',
     labelEn: 'Bulk SMS automation',
     labelBn: 'বাল্ক এসএমএস অটোমেশন',
-    isPaidAddon: true,
+    isPaidAddon: false,
     isCore: false,
   },
   bulk_whatsapp: {
     key: 'bulk_whatsapp',
     labelEn: 'Bulk WhatsApp automation',
     labelBn: 'বাল্ক হোয়াটসঅ্যাপ অটোমেশন',
-    isPaidAddon: true,
+    isPaidAddon: false,
     isCore: false,
   },
   api_access: {
@@ -212,8 +215,13 @@ export const FEATURES: Record<FeatureKey, FeatureMeta> = {
 
 export const BAKI_NOTIFICATION_ADDON_CODE = 'baki_notifications';
 
-/** Default price shown before the Super Admin's stored value loads. */
-export const BAKI_ADDON_DEFAULT_PRICE_BDT = 300;
+/**
+ * Default price shown before the Super Admin's stored value loads.
+ *
+ * Zero, because every add-on row is priced at zero (migration 0017) and a
+ * placeholder of 300 would flash a charge that does not exist.
+ */
+export const BAKI_ADDON_DEFAULT_PRICE_BDT = 0;
 
 export type FeatureMap = Partial<Record<FeatureKey, boolean>> & Record<string, boolean>;
 

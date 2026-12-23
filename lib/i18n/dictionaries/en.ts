@@ -849,7 +849,7 @@ export const en = {
     disabledHelp: 'Set NEXT_PUBLIC_ENABLE_TEST_PANEL=true to enable it.',
   },
   landing: {
-    heroBadge: 'Free for your first month — every feature',
+    heroBadge: 'Free forever — every feature',
     heroTitle: 'Know your stock. Collect your Baki.',
     heroSubtitle: 'A mobile-first inventory, POS and digital credit ledger built for grocery shops, pharmacies and restaurants. Scan an invoice, sell in two taps, and never lose track of who owes you.',
     ctaPrimary: 'Start free',
@@ -874,7 +874,7 @@ export const en = {
     mostPopular: 'Most popular',
     choosePlan: 'Choose this plan',
     currentPlanBadge: 'Your plan',
-    addonPricingNote: 'Automated Baki notifications over SMS, WhatsApp and Email are a paid add-on at ৳300/month.',
+    addonPricingNote: 'Baki reminders cost nothing. InvoSmart writes the message and you send it from your own phone, so no gateway ever bills you.',
     footerNote: 'Built for the shops of Bangladesh.',
   },
   errors: {

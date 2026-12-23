@@ -100,10 +100,12 @@ in the plaintext demo table.
 browser**. No API key, no account, no per-scan charge, and the photograph never leaves
 the phone to be read. English printed invoices only.
 
-Recognition deliberately does *not* run on the server. On Vercel's Hobby plan a
-serverless run would fetch ~10 MB of language data on every cold start, inside a 60-second
-limit — fragile, and it burns the one resource that plan actually rations. In the browser
-it costs nothing, cannot time out, and the model caches in IndexedDB after the first scan.
+Recognition deliberately does *not* run on the server. A serverless run would fetch ~10 MB
+of language data on every cold start and spend function time on work the phone can do —
+fragile, and it burns the one resource a free plan actually rations. (Hobby's function
+ceiling is 300 s, not the 60 s this paragraph used to claim; the argument never rested on
+the timeout.) In the browser it costs nothing, cannot time out, and the model caches in
+IndexedDB after the first scan.
 
 Everything is served from `/tesseract/` on our own origin. tesseract.js defaults to
 pulling its worker, core and language data from third-party CDNs *at scan time*; for a PWA
@@ -125,13 +127,11 @@ medicine is far worse than a blank one, and a wrong unit cost silently corrupts 
 margin the shop reports afterwards. `npm run ocr:check` runs the parser against three
 fixtures, including a deliberately messy one.
 
-**Optional paid upgrade.** Claude vision still reads handwriting. It is reachable only by
-setting *both* of these, so it can never bill you by accident:
-
-```ini
-OCR_PROVIDER=anthropic
-ANTHROPIC_API_KEY=sk-ant-...
-```
+**There is no paid upgrade.** A cloud vision model would read handwriting, and that path
+was removed rather than left switched off: InvoSmart is free for the shops that use it, so
+a per-scan charge has nowhere to go, and "off by default" is one stray environment variable
+away from a bill. Handwritten invoices are typed in by hand on the review grid, which is
+what the amber cells are for.
 
 `OCR_PROVIDER=mock` returns a fixed sample invoice, for demos and tests.
 
@@ -139,22 +139,24 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 ## Pricing model
 
-The core SaaS is **free**, with a 30-day full-feature trial (`free_trial`, the only plan with
-`is_public = true`). Four paid plans — Starter ৳500, Pro ৳1,000, Restaurant/Multi-Branch ৳1,500,
-Max ৳2,500 — are fully configured but **hidden** (`is_public = false`) until the Super Admin
-reveals them.
+**There isn't one. Every feature is free to every shop, and nothing in the product is
+metered.** The original build sold tiers (Starter ৳500 / Pro ৳1,000 / Restaurant ৳1,500 /
+Max ৳2,500) and gated Baki notifications behind a ৳300-a-month add-on; migration
+`0017_make_everything_free` withdrew all of it — every plan and add-on is priced at zero,
+there is no trial countdown, and `public.tenant_features()` grants every feature
+unconditionally.
 
-**Automated Baki Notifications (SMS / WhatsApp / Email) is a paid add-on at ৳300/month from day
-one**, editable by the Super Admin. The free trial deliberately does **not** unlock it. That gate
-is enforced in three independent places:
+The `plans`, `addons`, `tenant_addons` and `tenant_feature_flags` tables survive on purpose.
+Deleting the billing machinery would throw away the Super Admin panel the product is built
+around and make charging again a rewrite rather than a decision — so the gate is neutralised
+in one SQL function instead. Per-tenant overrides still work, which is how you deal with
+abuse or a broken integration. Free does not mean uncontrollable.
 
-1. `public.tenant_features()` excludes every add-on feature from the trial grant;
-2. the RLS policy `baki_reminders_insert` permits a non-preview status only when
-   `tenant_has_feature('baki_notifications')`;
-3. the `/api/notifications/baki` route re-checks before dispatching.
-
-Previewing a reminder always works for everyone — an owner can see exactly what a customer would
-receive before paying for it.
+Baki reminders therefore cost the platform nothing, because nothing is dispatched: a reminder
+renders as a **preview** that the shopkeeper sends from their own phone. No SMS, WhatsApp
+Business or hosted-SMTP credentials are read from the environment, and with no gateway
+configured in `platform_settings` the route refuses a send outright rather than queueing
+something nothing will drain.
 
 ---
 
@@ -196,13 +198,13 @@ because the trigger ran before the sale total existed.
   Baki, restaurant, business-logic triggers, RLS, reporting views, seed data, transactional
   POS/stock RPCs. Verified against a live PostgreSQL instance (table above).
 - **Library layer** — Supabase clients (browser / server / service-role), session and
-  authorisation helpers, six full dictionaries, feature-flag registry, OCR engine with
-  Anthropic vision + offline-fixture providers.
+  authorisation helpers, six full dictionaries, feature-flag registry, on-device OCR engine
+  with an offline-fixture provider.
 - **All 34 routes**:
 
   | Area | Routes |
   |---|---|
-  | Public | `/` landing with live pricing, `/login`, `/register` (with the add-on pricing gate) |
+  | Public | `/` landing with live pricing, `/login`, `/register` |
   | Onboarding | `/onboarding` two-step wizard |
   | Core | `/dashboard`, `/pos`, `/baki`, `/baki/[customerId]`, `/customers` |
   | Inventory | `/inventory/products`, `/batches`, `/locations`, `/alerts`, `/reorder` |
@@ -447,7 +449,7 @@ lib/
   supabase/        browser, server and service-role clients
   auth/            session, role and audit helpers
   i18n/            EN + BN dictionaries, provider, server helpers
-  ocr/             schema, prompt, Anthropic + offline providers
+  ocr/             schema, on-device text parser, offline fixture
   features/        feature-flag registry
   types/           generated Supabase types + domain aliases
 supabase/

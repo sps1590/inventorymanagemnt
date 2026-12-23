@@ -177,17 +177,9 @@ Values for the last two: `superadmin@invosmart.app` and `false`.
 > Set `NEXT_PUBLIC_ENABLE_TEST_PANEL=false` in production. The QA Test Panel is super-admin
 > gated, but there is no reason to expose it on a live deployment.
 
-Optional, only if you want real AI invoice scanning rather than the offline fixture:
-
-```powershell
-npx vercel env add OCR_PROVIDER
-```
-
-```powershell
-npx vercel env add ANTHROPIC_API_KEY
-```
-
-(`OCR_PROVIDER` = `anthropic`.)
+There is nothing else to set for invoice scanning. It runs in the shopkeeper's browser from
+assets on our own origin — no key, no account, no per-scan charge. `OCR_PROVIDER` only needs
+setting to run the offline fixture (`mock`) on a demo deployment.
 
 ### 3.3 Deploy
 
@@ -218,7 +210,7 @@ and **Redirect URLs** and nothing else.
 
 In order, on the live URL:
 
-1. `/` — landing page renders, pricing shows the free plan and the ৳300 add-on.
+1. `/` — landing page renders and says every feature is free; no price appears anywhere.
 2. `/login` — sign in as `demo.pharmacy@invosmart.app` / `DemoPharma#2026`.
 3. `/dashboard` — stat tiles are populated, charts render.
 4. `/pos` — search `Napa`; the shelf location and a short-dated badge appear.

@@ -44,6 +44,7 @@ export default async function PosPage() {
         receiptWidth: session.settings?.receipt_width ?? '80mm',
         receiptFooterEn: session.settings?.receipt_footer_en ?? '',
         receiptFooterBn: session.settings?.receipt_footer_bn ?? '',
+        whatsappNumber: session.settings?.whatsapp_number ?? '',
       }}
       shop={{
         name: session.tenant.name,

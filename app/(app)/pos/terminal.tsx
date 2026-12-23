@@ -552,6 +552,7 @@ export function PosTerminal({
       due: money(Number(data.due_amount)),
       hasDue: Number(data.due_amount) > 0,
       link,
+      shopWhatsapp: settings.whatsappNumber || null,
       labels: {
         title: t.pos.invoiceMessageTitle,
         invoiceNo: t.pos.invoiceNo,
@@ -561,6 +562,7 @@ export function PosTerminal({
         due: t.pos.remainingDue,
         itemCount: t.pos.itemsInCart.replace('{n}', n(data.items.length)),
         viewReceipt: t.pos.viewReceipt,
+        shopWhatsapp: t.pos.shopWhatsapp,
       },
     });
 
@@ -1117,6 +1119,24 @@ export function PosTerminal({
                 onChange={(e) => setInvoicePhone(e.target.value)}
               />
             </Field>
+
+            {/*
+              Which account the message will go from.
+              
+              Shown only once a number is typed, because that is the moment it
+              matters and a line that is always there is a line nobody reads.
+              The till cannot tell which WhatsApp is signed in on the device —
+              no web page can — so this is the shop's own answer, there to be
+              checked against the phone in the cashier's hand.
+            */}
+            {typedPhone ? (
+              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                <Send className="mt-0.5 size-3.5 shrink-0" />
+                {settings.whatsappNumber
+                  ? t.pos.sendsFrom.replace('{number}', settings.whatsappNumber)
+                  : t.pos.sendsFromUnset}
+              </p>
+            ) : null}
 
             {/*
               The tick is only shown when it can do something: a number has

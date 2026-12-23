@@ -32,6 +32,7 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
   const [shopName, setShopName] = React.useState('');
   const [phone, setPhone] = React.useState(defaultPhone);
   const [address, setAddress] = React.useState('');
+  const [whatsapp, setWhatsapp] = React.useState('');
   const [wantsAddon, setWantsAddon] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -74,6 +75,7 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
         businessType,
         phone: phone.trim(),
         address: address.trim(),
+        whatsapp: whatsapp.trim(),
         locale,
         wantsBakiNotifications: wantsAddon,
       }),
@@ -194,6 +196,27 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
                   placeholder="+8801…"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                />
+              </Field>
+
+              {/*
+                Asked for here because a shop that fills it in on day one never
+                has to think about it again. Optional: a shop with no WhatsApp
+                yet must still be able to finish setting up and start selling.
+              */}
+              <Field
+                label={t.settings.whatsappNumber}
+                htmlFor="whatsapp"
+                help={t.settings.whatsappNumberHelp}
+              >
+                <Input
+                  id="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  placeholder="01XXXXXXXXX"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
                 />
               </Field>
 

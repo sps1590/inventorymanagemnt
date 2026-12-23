@@ -9,6 +9,7 @@ const Body = z.object({
   businessType: z.enum(['grocery', 'pharmacy', 'restaurant']),
   phone: z.string().max(32).optional().default(''),
   address: z.string().max(400).optional().default(''),
+  whatsapp: z.string().max(32).optional().default(''),
   locale: z.enum(['en', 'bn', 'hi', 'ur', 'ar', 'ne']).optional().default('bn'),
   wantsBakiNotifications: z.boolean().optional().default(false),
 });
@@ -140,6 +141,7 @@ export async function POST(request: Request) {
 
   await supabase.from('tenant_settings').insert({
     tenant_id: tenant.id,
+    whatsapp_number: input.whatsapp || null,
     ...perTypeSettings[input.businessType],
   });
 

@@ -69,6 +69,7 @@ export const manualEn: Manual = {
         'Tick **Regular customer** and, once the receipt is out of the way, a small box asks for their name — just the name. Save it and the number is in your customer list for next time. Skip it and the sale stands with nothing kept.',
         'If the number is already one of your customers, the app says whose it is instead of offering the tick. There is nothing to save, and nothing you need to do.',
         'A long shopping list is not written out in the message. Instead it says how many items there were, with the total, and a link the customer taps to see the full receipt — which they can also print.',
+        'Put your shop WhatsApp number in Settings once. The till then shows it whenever you type a number, so you can check the right account is signed in on the phone you are selling from, and the customer gets your number in the message to reply to.',
         'On a phone the screen shows one half at a time: **Products** and **Cart**. The bar at the bottom always shows the running total and the one thing to do next, so it is under your thumb.',
         'If the customer pays less than the total, the rest goes to their Baki automatically — but only for a registered customer, because an unnamed debt cannot be collected.',
         'Pharmacy: the earliest-expiring batch is picked for you (FEFO). Expired stock cannot be sold at all.',

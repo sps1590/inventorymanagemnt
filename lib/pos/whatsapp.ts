@@ -85,6 +85,14 @@ export interface InvoiceMessageInput {
    * a link would 404 in the customer's hand.
    */
   link?: string | null;
+  /**
+   * The shop's own WhatsApp number, if it set one.
+   *
+   * Worth a line because the message may well arrive from a staff member's
+   * handset — the link sends from whichever account is signed in on the till
+   * device, so without this the customer has no way back to the shop itself.
+   */
+  shopWhatsapp?: string | null;
   labels: {
     title: string;
     invoiceNo: string;
@@ -95,6 +103,7 @@ export interface InvoiceMessageInput {
     /** "12 items" — stands in for the lines when the cart is long. */
     itemCount: string;
     viewReceipt: string;
+    shopWhatsapp: string;
   };
 }
 
@@ -137,7 +146,11 @@ export function invoiceMessage(input: InvoiceMessageInput): string {
   // cash sale invites a question the shopkeeper then has to answer.
   if (input.hasDue) foot.push(`${labels.due}: ${input.due}`);
 
-  const tail = link ? ['', `${labels.viewReceipt}: ${link}`] : [];
+  const tail: string[] = [];
+  if (link) tail.push('', `${labels.viewReceipt}: ${link}`);
+  if (input.shopWhatsapp) {
+    tail.push('', `${labels.shopWhatsapp}: ${input.shopWhatsapp}`);
+  }
 
   return [...head, '', ...body, '', ...foot, ...tail].join('\n');
 }

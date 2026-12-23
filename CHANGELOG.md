@@ -13,14 +13,8 @@ tags yet; the project deploys from `main`.
 
 ## Planned next
 
-### The rest of the WhatsApp work
-
-One piece of the 2026-12-23 request remains:
-
-- The shop's **own WhatsApp number** as the sender, taken at setup — business or personal.
-  This is a SaaS, so there is no single platform number. Today the message opens in whatever
-  WhatsApp account is signed in on the device at the counter, which for a one-till shop is
-  already the right one; a shop with several devices needs the setting.
+Nothing outstanding from the 2026-12-23 WhatsApp request. The oldest open item remains real
+Bangladeshi pharmacy invoices to tune the scanner against — see `docs/GUIDELINE.md`.
 
 ---
 
@@ -90,6 +84,32 @@ and written when the line returns. It drains **after** the sales do and says not
 works: a name is an address-book entry, not money, and nobody is owed anything if it lands a
 minute late. A number the shop turns out to already have is treated as done rather than as a
 failure, because the point of the tick was to have that number in the book — and it is.
+
+### The shop's own WhatsApp number
+
+This is a SaaS. There is no one platform number that receipts go out from, and there should
+not be — a customer should see a message from the shop they just bought from. So every shop
+supplies its own number, asked for once during setup and editable in Settings afterwards.
+
+What the number does is narrower than its name suggests, and the help text says so rather
+than letting a shopkeeper find out the hard way. **A `wa.me` link cannot choose who sends.**
+It opens WhatsApp on the till device and sends from whichever account is signed in there.
+No parameter changes that, and no free route exists that would: picking the sending account
+needs the WhatsApp Business Cloud API, which bills per conversation and is therefore out.
+
+What it does do is answer two questions a shop with more than one phone actually has:
+
+- **Which account should be on this till?** Once a number is typed at the counter, a line
+  appears naming the shop's own number. The page cannot see which WhatsApp is signed in on
+  the device — nothing in a browser can — so this is the shop's own answer, there to be
+  checked against the phone in the cashier's hand before the message goes.
+- **How does the customer reach the shop?** The number goes into the message, so someone who
+  got their receipt from a staff member's handset still has the shop's own number to reply to
+  rather than a cashier's personal one.
+
+The line only appears once a number has been typed, because that is the moment it matters and
+a line that is always on screen is a line nobody reads. A shop that has set no number gets a
+one-line nudge toward Settings in the same place, on the same terms.
 
 ### A link to the receipt, for carts too long to read in a message
 

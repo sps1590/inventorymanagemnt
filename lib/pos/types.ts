@@ -23,6 +23,16 @@ export interface PosSettings {
   receiptWidth: string;
   receiptFooterEn: string;
   receiptFooterBn: string;
+  /**
+   * The shop's own WhatsApp number, as the shop gave it.
+   *
+   * It does not choose who the message is sent from — a `wa.me` link always
+   * sends from the account signed in on the device, and nothing free can
+   * change that. It is here so the till can show which account *should* be
+   * signed in, and so the message can carry the shop's number for a customer
+   * who wants to reply to the shop rather than to whoever was on the till.
+   */
+  whatsappNumber: string;
 }
 
 export interface PosShop {

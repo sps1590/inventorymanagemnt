@@ -267,6 +267,24 @@ matters most: `customers` is unique on `(tenant_id, phone)`, so offering it woul
 constraint violation the shopkeeper did not cause. Matching compares `toWhatsappNumber()` of
 both sides, because `01711000777` and `+8801711000777` are one person.
 
+### Which WhatsApp the receipt goes from
+
+`tenant_settings.whatsapp_number` holds the shop's own number, asked for at setup and editable
+in Settings. It is worth writing down what it cannot do, because the column name promises more
+than it delivers: **a `wa.me` link does not choose a sender.** It hands the message to WhatsApp
+on the till device, and WhatsApp sends from the account signed in there. There is no parameter
+for it, and the only thing that would choose a sender — the Business Cloud API — bills per
+conversation, which this product cannot take on.
+
+So the column is the shop's own statement of which number that should be, and it is used in
+the two places where that statement does work. At the counter, once a phone number is typed,
+the till names it, so a shop running several handsets can catch the wrong one before the
+message goes. And it rides in the message itself, so a customer whose receipt arrived from a
+cashier's personal handset still has the shop's number to reply to.
+
+A shop that has set nothing gets the honest version instead — *goes from whichever WhatsApp is
+signed in on this device* — rather than silence, because silence reads as a promise.
+
 ### The receipt page a customer can open
 
 `/i/<sale id>` renders the same `<Receipt>` the till prints, for someone who does not work in

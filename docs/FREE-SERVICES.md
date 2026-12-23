@@ -71,9 +71,13 @@ account, a verified sender number, approved message templates, and a charge for 
 conversation. That is a metered service, and this product has none.
 
 The free route is the one the Baki reminders already take, with one difference that makes it
-better rather than worse here: **the sender is the shop's own WhatsApp number**, which is what
+better rather than worse here: **the message goes from the shop's own WhatsApp**, which is what
 the shopkeeper wants anyway — the customer sees a message from the shop they just bought from,
-not from a platform. InvoSmart composes the message (amount, and the invoice or a link to it)
+not from a platform. Worth being exact about how: the link cannot name a sender, so what makes
+it the shop's number is that the shop's phone is the one sending. The shop records its number
+in Settings, and the till shows it at the counter so whoever is on the till can check that the
+right account is signed in; the number also goes into the message so a customer can reply to
+the shop rather than to a cashier's handset. InvoSmart composes the message (amount, and the invoice or a link to it)
 and opens it in the shopkeeper's WhatsApp with a `wa.me` / `api.whatsapp.com/send` link; they
 tap send. One tap, no account, no bill, and it works from the phone they are already holding.
 
@@ -85,7 +89,12 @@ platform's.
 till opens `https://wa.me/<number>?text=<message>` when a sale completes with a number in the
 optional field, and the receipt dialog keeps a **Send on WhatsApp** button for a second try.
 No account, no key, no bill — the link is a public URL scheme. Nothing was added to
-`package.json` for it.
+`package.json` for it. A cart longer than eight lines sends a link to `/i/<sale id>` instead of
+the lines, which costs nothing either: it is a page this app already serves.
+
+**The one thing the free route cannot do** is choose which account sends. That is the whole of
+what the Cloud API would buy, and it is not worth a per-conversation bill on a product that is
+free to the shops.
 
 ### Why the billing tables still exist
 

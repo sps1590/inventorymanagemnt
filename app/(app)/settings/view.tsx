@@ -44,6 +44,7 @@ import { PageHeader } from '@/components/app/common';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
 import { initials } from '@/lib/utils';
 import type { Profile, Tenant, TenantSettings } from '@/lib/types/database';
+import { toWhatsappNumber } from '@/lib/pos/whatsapp';
 
 export function SettingsView({
   tenant,
@@ -88,6 +89,7 @@ export function SettingsView({
   const [receiptWidth, setReceiptWidth] = React.useState(settings?.receipt_width ?? '80mm');
   const [footerEn, setFooterEn] = React.useState(settings?.receipt_footer_en ?? '');
   const [footerBn, setFooterBn] = React.useState(settings?.receipt_footer_bn ?? '');
+  const [whatsapp, setWhatsapp] = React.useState(settings?.whatsapp_number ?? '');
   const [showLocation, setShowLocation] = React.useState(
     settings?.show_location_in_pos ?? true,
   );
@@ -131,6 +133,7 @@ export function SettingsView({
         receipt_width: receiptWidth,
         receipt_footer_en: footerEn.trim() || null,
         receipt_footer_bn: footerBn.trim() || null,
+        whatsapp_number: whatsapp.trim() || null,
         show_location_in_pos: showLocation,
       } as never)
       .eq('tenant_id', tenant.id);
@@ -390,6 +393,31 @@ export function SettingsView({
                 <Input
                   value={footerBn}
                   onChange={(e) => setFooterBn(e.target.value)}
+                  disabled={!canEdit}
+                />
+              </Field>
+
+              {/*
+                The shop's own WhatsApp number. The help text says plainly what
+                it does, because the name promises more than any free route can
+                deliver: a wa.me link sends from whatever account is signed in
+                on the device, and nothing here changes that.
+              */}
+              <Field
+                label={t.settings.whatsappNumber}
+                help={
+                  whatsapp.trim() && !toWhatsappNumber(whatsapp)
+                    ? t.settings.whatsappInvalid
+                    : t.settings.whatsappNumberHelp
+                }
+              >
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  placeholder="01XXXXXXXXX"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
                   disabled={!canEdit}
                 />
               </Field>

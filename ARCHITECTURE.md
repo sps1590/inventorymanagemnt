@@ -267,6 +267,31 @@ matters most: `customers` is unique on `(tenant_id, phone)`, so offering it woul
 constraint violation the shopkeeper did not cause. Matching compares `toWhatsappNumber()` of
 both sides, because `01711000777` and `+8801711000777` are one person.
 
+### The receipt page a customer can open
+
+`/i/<sale id>` renders the same `<Receipt>` the till prints, for someone who does not work in
+the shop and will never sign in. It is the only public data route in the app, so it is worth
+being explicit about what makes it safe:
+
+**The id is the secret.** A v4 UUID cannot be guessed or derived from a neighbouring one, so
+the link is as private as the WhatsApp message that carried it. Nothing else in a sale would
+be — `invoice_no` runs in sequence, and a phone number is worse.
+
+**`public_receipt(uuid)` is a projection, not a table read.** It is the one `security definer`
+function callable by `anon`, and it builds its own JSON rather than reusing `app.sale_receipt`,
+which carries `cogs_amount` and `customer_id`. The exclusions are deliberate: cost price is the
+shop's margin; the customer's name, id and phone must not come back out of a page reachable by
+anyone holding the link, because the number was given so a receipt could arrive, not to be
+published; and the shelf location is the shop's own geography. Adding a field to that function
+adds it to a public page.
+
+**The route is public in the middleware and nowhere else.** `/i` sits in `PUBLIC_PREFIXES`, the
+page is `noindex`, and its `<title>` is just "Receipt" — a browser or chat preview can be read
+over the customer's shoulder, and what they bought is theirs.
+
+**A held sale has no page.** Its row is still on the phone, so the till sends the full text
+instead of a link that would 404 in the customer's hand.
+
 **A queued name is quieter than a queued sale.** `regulars` has no badge, no review screen and
 no toast while draining, and it runs only once the outbox is empty. A name landing a minute
 late costs nobody anything; it is capped at a few attempts rather than retried forever,

@@ -17,6 +17,10 @@ const PUBLIC_PREFIXES = [
   '/sw.js',
   '/icons',
   '/offline',
+  // A receipt opened from a WhatsApp link. The reader is a customer who will
+  // never have an account here; the sale id in the URL is what grants access,
+  // and `public_receipt` decides what they may see.
+  '/i',
 ];
 
 function isPublic(pathname: string): boolean {

@@ -42,7 +42,12 @@ import { Receipt, type ReceiptData } from '@/components/pos/receipt';
 import { cn, expiryBucket, EXPIRY_STYLES, mapDbError, round2 } from '@/lib/utils';
 import type { PaymentMethod } from '@/lib/types/database';
 import type { PosData } from '@/lib/pos/types';
-import { invoiceMessage, toWhatsappNumber, whatsappUrl } from '@/lib/pos/whatsapp';
+import {
+  invoiceMessage,
+  receiptUrl,
+  toWhatsappNumber,
+  whatsappUrl,
+} from '@/lib/pos/whatsapp';
 import { dateLocale } from '@/lib/i18n/locales';
 import { useOffline } from '@/lib/offline/provider';
 import { isUnreachable } from '@/lib/offline/sync';
@@ -517,6 +522,16 @@ export function PosTerminal({
     const number = toWhatsappNumber(phone);
     if (!number) return false;
 
+    /*
+     * A held sale gets no link. Its row does not exist on the server yet, so
+     * the page would be a 404 in the customer's hand — and the full text is
+     * then the only receipt there is, which is why the message keeps every
+     * line for a held sale however long the cart was.
+     */
+    const link = data.invoice_no
+      ? receiptUrl(window.location.origin, data.id)
+      : null;
+
     const text = invoiceMessage({
       shopName: shop.name,
       invoiceNo: data.invoice_no,
@@ -536,6 +551,7 @@ export function PosTerminal({
       paid: money(Number(data.paid_amount)),
       due: money(Number(data.due_amount)),
       hasDue: Number(data.due_amount) > 0,
+      link,
       labels: {
         title: t.pos.invoiceMessageTitle,
         invoiceNo: t.pos.invoiceNo,
@@ -543,6 +559,8 @@ export function PosTerminal({
         total: t.common.total,
         paid: t.baki.joma,
         due: t.pos.remainingDue,
+        itemCount: t.pos.itemsInCart.replace('{n}', n(data.items.length)),
+        viewReceipt: t.pos.viewReceipt,
       },
     });
 

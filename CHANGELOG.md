@@ -15,14 +15,12 @@ tags yet; the project deploys from `main`.
 
 ### The rest of the WhatsApp work
 
-Two pieces of the 2026-12-23 request remain:
+One piece of the 2026-12-23 request remains:
 
 - The shop's **own WhatsApp number** as the sender, taken at setup — business or personal.
   This is a SaaS, so there is no single platform number. Today the message opens in whatever
   WhatsApp account is signed in on the device at the counter, which for a one-till shop is
   already the right one; a shop with several devices needs the setting.
-- An invoice **link**, so the message can carry a page that opens the receipt instead of the
-  receipt text itself. Useful for a long cart, where the text version gets unwieldy.
 
 ---
 
@@ -92,6 +90,31 @@ and written when the line returns. It drains **after** the sales do and says not
 works: a name is an address-book entry, not money, and nobody is owed anything if it lands a
 minute late. A number the shop turns out to already have is treated as done rather than as a
 failure, because the point of the tick was to have that number in the book — and it is.
+
+### A link to the receipt, for carts too long to read in a message
+
+WhatsApp collapses a long message behind *Read more*, so a forty-line grocery run arrived as a
+wall of text the customer had to expand to find the one thing they wanted: the total. Sales now
+carry a link to their own receipt page at `/i/<sale id>`.
+
+**The totals stay in the message, link or no link.** Only the item lines move. The amount is
+what a customer checks while still at the counter, and it must not be behind a tap, a page load
+or a connection they may not have. Up to eight lines the message still carries them all; past
+that the lines become *"12 items"* and the link does the rest.
+
+**A held sale gets no link.** Its row does not exist on the server yet, so the page would be a
+404 in the customer's hand — and the message is then the only receipt there is, which is why a
+held sale keeps every line however long the cart was.
+
+**The sale id is the whole of the access control.** It is a v4 UUID: it cannot be guessed or
+counted up from another one, so the link is exactly as private as the message that carried it.
+Migration `0023` adds `public_receipt(uuid)`, the only function in the schema that answers an
+anonymous caller, and it is written to hand back a receipt and nothing else — not
+`cogs_amount`, which is the shop's own margin; not the customer's name, id or phone, because a
+number given so a receipt could arrive must not come back out on a public page if the link is
+ever forwarded; not the shelf location, which is the shop's own geography. The page is
+`noindex`, and its title says "Receipt" rather than naming the shop or the invoice, since a
+browser preview can be read by whoever is standing next to the customer.
 
 ### A dialog that would not go away
 

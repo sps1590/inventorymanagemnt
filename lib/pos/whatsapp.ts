@@ -54,6 +54,16 @@ export function toWhatsappNumber(raw: string): string | null {
   return digits;
 }
 
+/**
+ * How many cart lines still fit in a readable message.
+ *
+ * Past this, the lines are dropped and a link to the receipt page goes instead.
+ * WhatsApp collapses a long message behind "Read more", so a forty-line grocery
+ * run arrives as a wall of text the customer has to expand to find the total —
+ * which is the one thing they actually wanted to see.
+ */
+const MAX_LINES_IN_MESSAGE = 8;
+
 export interface InvoiceMessageInput {
   shopName: string;
   /** Empty for a sale still held on the device: no invoice number exists yet. */
@@ -69,6 +79,12 @@ export interface InvoiceMessageInput {
    * number back out of it would quietly decide that ৳৫০০ is nothing owed.
    */
   hasDue: boolean;
+  /**
+   * Where the full receipt can be opened. Absent for a sale still held on the
+   * device: the shop's books have not seen it, so there is no page to open and
+   * a link would 404 in the customer's hand.
+   */
+  link?: string | null;
   labels: {
     title: string;
     invoiceNo: string;
@@ -76,18 +92,26 @@ export interface InvoiceMessageInput {
     total: string;
     paid: string;
     due: string;
+    /** "12 items" — stands in for the lines when the cart is long. */
+    itemCount: string;
+    viewReceipt: string;
   };
 }
 
 /**
- * The receipt as plain text.
+ * The receipt as a message.
  *
- * Deliberately not a link to a hosted invoice page: that would need a public
- * route and a token, and a customer with a weak connection would get a spinner
- * where their receipt should be. The whole receipt fits in a message.
+ * A short cart is written out in full: the customer sees everything without
+ * tapping anything, which matters on a phone with no data left. A long one
+ * sends the totals and a link, because a message nobody reads to the end is
+ * worse than a link they can choose to open.
+ *
+ * The totals are always in the message itself, link or no link. The amount is
+ * the part a customer checks at the counter, and it must not be behind a tap,
+ * a page load, or a connection they may not have.
  */
 export function invoiceMessage(input: InvoiceMessageInput): string {
-  const { labels } = input;
+  const { labels, link } = input;
 
   const head = [
     `*${input.shopName}*`,
@@ -96,7 +120,14 @@ export function invoiceMessage(input: InvoiceMessageInput): string {
     `${labels.date}: ${input.soldAt}`,
   ].filter(Boolean);
 
-  const body = input.lines.map((l) => `• ${l.name} × ${l.qty} = ${l.lineTotal}`);
+  // Long cart and somewhere to send them: one line saying how much was bought.
+  // Long cart and no link — a held sale — keeps the lines, because then the
+  // message is the only receipt that exists.
+  const tooLong = input.lines.length > MAX_LINES_IN_MESSAGE;
+  const body =
+    tooLong && link
+      ? [labels.itemCount]
+      : input.lines.map((l) => `• ${l.name} × ${l.qty} = ${l.lineTotal}`);
 
   const foot = [
     `*${labels.total}: ${input.total}*`,
@@ -106,7 +137,14 @@ export function invoiceMessage(input: InvoiceMessageInput): string {
   // cash sale invites a question the shopkeeper then has to answer.
   if (input.hasDue) foot.push(`${labels.due}: ${input.due}`);
 
-  return [...head, '', ...body, '', ...foot].join('\n');
+  const tail = link ? ['', `${labels.viewReceipt}: ${link}`] : [];
+
+  return [...head, '', ...body, '', ...foot, ...tail].join('\n');
+}
+
+/** The address of a sale's own receipt page. */
+export function receiptUrl(origin: string, saleId: string): string {
+  return `${origin.replace(/\/$/, '')}/i/${saleId}`;
 }
 
 export function whatsappUrl(number: string, message: string): string {

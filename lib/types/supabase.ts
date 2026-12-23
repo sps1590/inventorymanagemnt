@@ -1667,6 +1667,9 @@ isOneToOne: false
 "post_purchase_invoice":
 { Args: { "p_invoice": string }; Returns: number
                            },
+"public_receipt":
+{ Args: { "p_sale": string }; Returns: Json
+                           },
 "record_baki_payment":
 { Args: { "p_amount": number,"p_customer": string,"p_method"?: Database["public"]['Enums']["payment_method"],"p_note"?: string,"p_occurred"?: string,"p_reference"?: string }; Returns: Json
                            },

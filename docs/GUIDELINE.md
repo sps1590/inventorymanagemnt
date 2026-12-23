@@ -147,6 +147,8 @@ many times it is retried — the shop's database recognises it.
 | A sale held on the device | The message is sent straight away even though the sale has not reached the shop's books. | Nothing. The customer gets the amount in writing; the invoice number follows when the line returns. |
 | A **Regular customer** tick under the number | Only shown when the number is new to the shop. | Tick it to keep the number. After the sale, a popup asks for a name — only a name. Skipping it is fine; the sale still stands. |
 | *“This number is already …”* under the box | The shop already keeps that number, so there is nothing to add. | Nothing. Sell as usual. |
+| The message says *“12 items”* instead of listing them | The cart was longer than eight lines, so the message carries the total and a link to the full receipt. | Nothing. The customer taps the link to see every line. |
+| A customer says the link does not open | The sale may still be waiting on the device (held sales have no page yet), or they have no data. | Check the header for a waiting count. Once it has been sent, send the receipt again from the sale. |
 
 The message is composed by the app and opened in WhatsApp; nothing is sent by a server, and
 nothing is charged. A number typed the local way (`01732120360`) is converted to the form

@@ -305,6 +305,8 @@ export const en = {
     invoicePhoneHelp: 'Give a number and the receipt goes to it on WhatsApp. Leave it empty to sell without taking anything.',
     sendWhatsapp: 'Send on WhatsApp',
     invoiceMessageTitle: 'Here is your receipt.',
+    itemsInCart: '{n} items',
+    viewReceipt: 'Full receipt',
     regularCustomer: 'Regular customer',
     regularCustomerHelp: 'Keep this number. After the sale we will ask for a name — nothing else.',
     alreadyRegular: 'Already in your customers as {name}.',

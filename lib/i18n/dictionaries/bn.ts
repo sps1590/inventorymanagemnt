@@ -300,6 +300,8 @@ export const bn: Dictionary = {
     invoicePhoneHelp: 'নম্বর দিলে রসিদটি হোয়াটসঅ্যাপে চলে যাবে। খালি রাখলে কিছু না নিয়েই বিক্রি করা যাবে।',
     sendWhatsapp: 'হোয়াটসঅ্যাপে পাঠান',
     invoiceMessageTitle: 'আপনার রসিদ।',
+    itemsInCart: '{n}টি পণ্য',
+    viewReceipt: 'পুরো রসিদ',
     regularCustomer: 'নিয়মিত গ্রাহক',
     regularCustomerHelp: 'এই নম্বরটি রেখে দিন। বিক্রির পরে শুধু নামটি জিজ্ঞাসা করা হবে — আর কিছু নয়।',
     alreadyRegular: 'এই নম্বরটি ইতিমধ্যেই {name} নামে আছে।',

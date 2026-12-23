@@ -300,6 +300,8 @@ export const ar: Dictionary = {
     invoicePhoneHelp: 'أدخل رقمًا فتصل الفاتورة إليه على واتساب. اتركه فارغًا لإتمام البيع دون أخذ أي بيانات.',
     sendWhatsapp: 'أرسل على واتساب',
     invoiceMessageTitle: 'هذه فاتورتك.',
+    itemsInCart: '{n} صنفًا',
+    viewReceipt: 'الإيصال كاملًا',
     regularCustomer: 'عميل دائم',
     regularCustomerHelp: 'احتفظ بهذا الرقم. بعد البيع سنسأل عن الاسم فقط — لا شيء آخر.',
     alreadyRegular: 'هذا الرقم مسجّل بالفعل باسم {name}.',

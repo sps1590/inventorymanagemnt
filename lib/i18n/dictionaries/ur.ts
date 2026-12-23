@@ -300,6 +300,8 @@ export const ur: Dictionary = {
     invoicePhoneHelp: 'نمبر دیں تو رسید واٹس ایپ پر چلی جائے گی۔ خالی چھوڑیں تو کچھ لیے بغیر فروخت ہو جائے گی۔',
     sendWhatsapp: 'واٹس ایپ پر بھیجیں',
     invoiceMessageTitle: 'یہ رہی آپ کی رسید۔',
+    itemsInCart: '{n} اشیاء',
+    viewReceipt: 'مکمل رسید',
     regularCustomer: 'مستقل گاہک',
     regularCustomerHelp: 'یہ نمبر محفوظ رکھیں۔ فروخت کے بعد صرف نام پوچھا جائے گا — اور کچھ نہیں۔',
     alreadyRegular: 'یہ نمبر پہلے سے {name} کے نام سے موجود ہے۔',

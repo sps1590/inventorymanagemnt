@@ -300,6 +300,8 @@ export const ne: Dictionary = {
     invoicePhoneHelp: 'नम्बर दिनुभयो भने रसिद ह्वाट्सएपमा जान्छ। खाली छोड्नुभयो भने केही नलिई बिक्री हुन्छ।',
     sendWhatsapp: 'ह्वाट्सएपमा पठाउनुहोस्',
     invoiceMessageTitle: 'यो तपाईंको रसिद।',
+    itemsInCart: '{n} वस्तु',
+    viewReceipt: 'पूरा रसिद',
     regularCustomer: 'नियमित ग्राहक',
     regularCustomerHelp: 'यो नम्बर राख्नुहोस्। बिक्रीपछि नाम मात्र सोधिनेछ — अरू केही होइन।',
     alreadyRegular: 'यो नम्बर पहिले नै {name} को नाममा छ।',

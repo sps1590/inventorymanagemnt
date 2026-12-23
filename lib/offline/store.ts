@@ -16,7 +16,7 @@
  * the API surface we need is this small.
  */
 
-import type { Customer, VProductStock } from '@/lib/types/database';
+import type { PosData } from '@/lib/pos/types';
 
 const DB_NAME = 'invosmart-offline';
 const DB_VERSION = 1;
@@ -39,11 +39,17 @@ export interface OutboxSale {
   error?: string | null;
 }
 
-export interface CachedCatalogue {
+/**
+ * The whole till, as it stood the last time this device had a connection.
+ *
+ * `PosData` rather than a hand-picked subset: the offline screen renders the
+ * same component the server renders, so anything the server passes it has to be
+ * here too. A cache that holds products but forgets, say, "block expired
+ * sales" would sell expired medicine the moment the line drops.
+ */
+export interface CachedCatalogue extends PosData {
   tenantId: string;
   savedAt: string;
-  products: VProductStock[];
-  customers: Customer[];
 }
 
 /**
@@ -125,6 +131,34 @@ export async function loadCatalogue(tenantId: string): Promise<CachedCatalogue |
   // Belt and braces: never hand one shop another shop's catalogue if a device
   // is shared or an account is switched.
   if (!row || row.tenantId !== tenantId) return null;
+
+  // A copy written by an older version of the app may be missing fields the
+  // till now needs. Half a till is worse than none: it would render, look
+  // normal, and sell on rules the shop has since changed.
+  if (!row.settings || !row.shop || !Array.isArray(row.products)) return null;
+
+  return row;
+}
+
+/**
+ * The cached till without knowing whose it is.
+ *
+ * The offline screen has no session to ask — that is the whole point of it — so
+ * it reads whatever this device last held and takes the shop's identity from
+ * the copy itself. Safe because the copy never leaves the device and is wiped
+ * on sign-out; the tenant-scoped read above is still what every signed-in
+ * screen uses.
+ */
+export async function loadLastCatalogue(): Promise<CachedCatalogue | null> {
+  const row = await run<(CachedCatalogue & { key: string }) | null>(
+    CACHE,
+    'readonly',
+    (s) => s.get('catalogue'),
+    null,
+  );
+  if (!row || !row.tenantId || !row.settings || !row.shop || !Array.isArray(row.products)) {
+    return null;
+  }
   return row;
 }
 

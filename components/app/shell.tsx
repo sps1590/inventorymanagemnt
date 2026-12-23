@@ -36,6 +36,8 @@ import { cn, initials } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
+import { OfflineBadge } from '@/components/app/offline-badge';
+import { clearCatalogue } from '@/lib/offline/store';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -242,6 +244,22 @@ export function AppShell({
 
   const signOut = async () => {
     setSigningOut(true);
+
+    /*
+     * Drop this shop's catalogue off the device.
+     *
+     * These phones get shared — between a shopkeeper and their nephew, between
+     * two shops in a family. Prices, stock and the customer list have no
+     * business surviving a sign-out.
+     *
+     * The outbox is deliberately NOT cleared. Those are sales this shop made
+     * and has not been paid for in its own books yet; deleting them because
+     * somebody signed out would destroy real takings. They sit until someone
+     * from the same shop signs in again, and only that shop's session can send
+     * them.
+     */
+    await clearCatalogue();
+
     await createClient().auth.signOut();
     router.push('/login');
     router.refresh();
@@ -321,6 +339,8 @@ export function AppShell({
           </Link>
 
           <div className="ms-auto flex items-center gap-1.5">
+            <OfflineBadge />
+
             <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
               <Link href="/pos">
                 <ShoppingCart className="size-4" />

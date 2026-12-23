@@ -1010,6 +1010,13 @@ export const en = {
     discard: 'Discard',
     retry: 'Try again',
     cachedAt: 'Prices last updated',
+    title: 'Offline till',
+    sendNow: 'Send now',
+    noCache: 'This device has not saved the shop yet. Open the app once with a connection, and the till will work without one.',
+    queuedSales: 'Sales on this device',
+    nothingQueued: 'Nothing waiting. Every sale has reached the shop.',
+    whatNeedsLine: 'Reports, the Baki ledger and settings need a connection; selling does not.',
+    discardConfirm: 'Remove this sale from the device? It was never recorded in the shop, and this cannot be undone.',
   },
   help: {
     title: 'Help & Owner\'s Manual',

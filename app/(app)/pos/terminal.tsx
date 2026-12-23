@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Ban,
   Check,
+  CloudOff,
   CreditCard,
   MapPin,
   Minus,
@@ -36,13 +37,11 @@ import {
 import { EmptyState, InlineNotice, PageHeader } from '@/components/app/common';
 import { Receipt, type ReceiptData } from '@/components/pos/receipt';
 import { cn, expiryBucket, EXPIRY_STYLES, mapDbError, round2 } from '@/lib/utils';
-import type {
-  BusinessType,
-  Customer,
-  PaymentMethod,
-  VMenuAvailability,
-  VProductStock,
-} from '@/lib/types/database';
+import type { PaymentMethod } from '@/lib/types/database';
+import type { PosData } from '@/lib/pos/types';
+import { useOffline } from '@/lib/offline/provider';
+import { isUnreachable } from '@/lib/offline/sync';
+import { queueSale, saveCatalogue } from '@/lib/offline/store';
 
 interface CartLine {
   key: string;
@@ -70,24 +69,10 @@ export function PosTerminal({
   customers,
   settings,
   shop,
-}: {
-  businessType: BusinessType;
-  products: VProductStock[];
-  menu: VMenuAvailability[];
-  customers: Customer[];
-  settings: {
-    fefoStrict: boolean;
-    blockExpired: boolean;
-    showLocation: boolean;
-    bakiEnabled: boolean;
-    receiptWidth: string;
-    receiptFooterEn: string;
-    receiptFooterBn: string;
-  };
-  shop: { name: string; phone: string | null; address: string | null };
-}) {
+}: PosData) {
   const { t, locale, n, money } = useI18n();
   const toast = useToast();
+  const { tenantId, online, refresh: refreshQueue } = useOffline();
   const isRestaurant = businessType === 'restaurant';
 
   const [query, setQuery] = React.useState('');
@@ -100,6 +85,44 @@ export function PosTerminal({
   const [method, setMethod] = React.useState<PaymentMethod>('cash');
   const [submitting, setSubmitting] = React.useState(false);
   const [receipt, setReceipt] = React.useState<ReceiptData | null>(null);
+  /** True when the receipt on screen is a sale held on this device, not sent. */
+  const [heldOnDevice, setHeldOnDevice] = React.useState(false);
+
+  /*
+   * The identifier this sale will carry on every attempt, generated once.
+   *
+   * It is deliberately NOT generated per request. A cashier who presses
+   * Complete, sees an error and presses it again must not create a second sale,
+   * and neither must the queue when it retries. One cart, one reference, from
+   * the first attempt until the sale is cleared.
+   */
+  const clientRef = React.useRef<string | null>(null);
+  function saleReference(): string {
+    if (!clientRef.current) clientRef.current = crypto.randomUUID();
+    return clientRef.current;
+  }
+
+  /*
+   * Keep a copy of the till on the device.
+   *
+   * Written on every load that has a connection, so the offline screen sells
+   * from today's prices and today's stock rather than from whenever the app was
+   * first opened. Stored whole — see lib/offline/store.ts for why a partial
+   * catalogue is the dangerous kind.
+   */
+  React.useEffect(() => {
+    if (!online || !tenantId) return;
+    void saveCatalogue({
+      tenantId,
+      savedAt: new Date().toISOString(),
+      businessType,
+      products,
+      menu,
+      customers,
+      settings,
+      shop,
+    });
+  }, [online, tenantId, businessType, products, menu, customers, settings, shop]);
 
   /*
    * Everything below exists so a sale can be made without a mouse.
@@ -387,6 +410,10 @@ export function PosTerminal({
     setPaidInput('');
     setMethod('cash');
     setQuery('');
+    // The next cart is a different sale and must not reuse this one's
+    // reference, or the database would treat it as a replay and return this
+    // receipt instead of recording it.
+    clientRef.current = null;
   }
 
   /* ------------------------------------------------------------- totals */
@@ -425,33 +452,116 @@ export function PosTerminal({
 
     setSubmitting(true);
 
-    const { data, error } = await createClient().rpc('create_sale', {
-      p_payload: {
-        customer_id: customerId ?? '',
-        customer_name: customer?.name ?? '',
-        customer_phone: customer?.phone ?? '',
-        sale_type: isCredit ? 'credit' : 'cash',
-        channel: isRestaurant ? 'restaurant' : 'pos',
+    const reference = saleReference();
+    const soldAt = new Date().toISOString();
+
+    const payload = {
+      client_ref: reference,
+      customer_id: customerId ?? '',
+      customer_name: customer?.name ?? '',
+      customer_phone: customer?.phone ?? '',
+      sale_type: isCredit ? 'credit' : 'cash',
+      channel: isRestaurant ? 'restaurant' : 'pos',
+      discount,
+      paid_amount: Math.min(paid, total),
+      payment_method: isCredit && paid === 0 ? 'credit' : method,
+      sold_at: soldAt,
+      items: cart.map((l) => ({
+        product_id: l.productId,
+        qty: l.qty,
+        unit_price: l.unitPrice,
+      })),
+    };
+
+    /** Hold the sale on the device and hand over a receipt marked as held. */
+    async function hold() {
+      await queueSale({
+        id: reference,
+        tenantId,
+        payload,
+        summary: {
+          total,
+          itemCount: cart.length,
+          customerName: customer?.name ?? null,
+        },
+        createdAt: soldAt,
+        attempts: 0,
+        status: 'pending',
+      });
+      await refreshQueue();
+      setHeldOnDevice(true);
+      setReceipt(localReceipt(soldAt));
+      toast.success(t.offline.savedOnDevice, t.offline.sellingWorks);
+      resetSale();
+    }
+
+    /*
+     * The receipt for a held sale, built from the cart.
+     *
+     * There is no invoice number: the shop's books assign those, and inventing
+     * one here would put a number on a customer's hand that will never appear
+     * in the shop's records. The receipt says what it is instead.
+     */
+    function localReceipt(at: string): ReceiptData {
+      return {
+        id: reference,
+        invoice_no: '',
+        subtotal,
         discount,
+        tax: 0,
+        total,
         paid_amount: Math.min(paid, total),
+        due_amount: due,
+        sale_type: isCredit ? 'credit' : 'cash',
         payment_method: isCredit && paid === 0 ? 'credit' : method,
+        sold_at: at,
         items: cart.map((l) => ({
-          product_id: l.productId,
+          product_name: l.name,
+          batch_no: null,
+          exp_date: l.expDate,
+          location: l.location,
+          unit_code: l.unit,
           qty: l.qty,
           unit_price: l.unitPrice,
+          discount: 0,
+          line_total: round2(l.qty * l.unitPrice),
         })),
-      },
+      };
+    }
+
+    // No line at all: do not even try. A doomed request costs the customer in
+    // front of the counter ten seconds of waiting for a timeout.
+    if (!online) {
+      await hold();
+      setSubmitting(false);
+      return;
+    }
+
+    const { data, error } = await createClient().rpc('create_sale', {
+      p_payload: payload,
     });
 
     setSubmitting(false);
 
     if (error) {
+      // The browser said it was online and the request still never landed —
+      // flaky shop wifi, a dead uplink behind a live router. The sale is real;
+      // hold it rather than telling the cashier it failed.
+      if (isUnreachable(error)) {
+        await hold();
+        return;
+      }
+
+      // The shop refused it, or something we cannot explain. Say so, and leave
+      // the cart alone: pressing Complete again reuses this sale's reference,
+      // so a retry can never become a second sale.
       const key = mapDbError(error.message) as keyof typeof t.errors;
       toast.error(t.errors[key] ?? t.errors.generic, error.message);
       return;
     }
 
     const sale = data as unknown as ReceiptData;
+    setHeldOnDevice(false);
     setReceipt(sale);
     toast.success(t.pos.saleComplete, `${t.pos.invoiceNo} ${sale.invoice_no}`);
     resetSale();
@@ -514,6 +624,18 @@ export function PosTerminal({
           settings.fefoStrict ? t.pos.fefoStrictNotice : isRestaurant ? undefined : t.pos.fefoNotice
         }
       />
+
+      {/*
+        The line dropped while the cashier was standing here. Said once, at the
+        top, in the words that matter: you can keep selling. Without this the
+        only clue is a small grey badge in the header, and a cashier who thinks
+        the till is broken stops taking money.
+      */}
+      {!online ? (
+        <InlineNotice tone="warn" icon={CloudOff} title={t.offline.offline}>
+          {t.offline.sellingWorks}
+        </InlineNotice>
+      ) : null}
 
       {/* Pane switcher — phones and small tablets only. */}
       <div className="flex gap-1 rounded-xl border border-border bg-muted/40 p-1 lg:hidden">
@@ -1127,10 +1249,23 @@ export function PosTerminal({
         <DialogContent size="sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Check className="size-5 text-ok" />
-              {t.pos.saleComplete}
+              {heldOnDevice ? (
+                <>
+                  <CloudOff className="size-5 text-warn" />
+                  {t.offline.savedOnDevice}
+                </>
+              ) : (
+                <>
+                  <Check className="size-5 text-ok" />
+                  {t.pos.saleComplete}
+                </>
+              )}
             </DialogTitle>
           </DialogHeader>
+
+          {heldOnDevice ? (
+            <InlineNotice tone="warn">{t.offline.sellingWorks}</InlineNotice>
+          ) : null}
 
           {receipt ? (
             <Receipt
@@ -1138,6 +1273,7 @@ export function PosTerminal({
               shop={shop}
               width={settings.receiptWidth}
               footer={locale === 'bn' ? settings.receiptFooterBn : settings.receiptFooterEn}
+              heldOnDevice={heldOnDevice}
             />
           ) : null}
 

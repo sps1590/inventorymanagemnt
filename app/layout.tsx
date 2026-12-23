@@ -12,6 +12,7 @@ import {
   localeDir,
 } from '@/lib/i18n';
 import { LocaleSuggestion } from '@/components/app/locale-suggestion';
+import { ServiceWorkerRegistration } from '@/components/app/sw-register';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { ToastProvider } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/misc';
@@ -57,9 +58,9 @@ export const metadata: Metadata = {
     template: `%s · ${appName}`,
   },
   description:
-    'Multi-tenant SaaS inventory, POS and digital Baki (credit) ledger for grocery ' +
-    'stores, pharmacies and restaurants. AI/OCR invoice scanning, FEFO expiry ' +
-    'control and bilingual English/Bangla interface.',
+    'Inventory, POS and digital Baki (credit) ledger for grocery stores, ' +
+    'pharmacies and restaurants. On-device invoice scanning, FEFO expiry ' +
+    'control, offline selling and six languages. Free to use.',
   applicationName: appName,
   manifest: '/manifest.json',
   appleWebApp: {
@@ -107,6 +108,7 @@ export default async function RootLayout({
                 />
               ) : null}
               {children}
+              <ServiceWorkerRegistration />
             </ToastProvider>
           </TooltipProvider>
         </I18nProvider>

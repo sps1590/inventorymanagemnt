@@ -38,11 +38,19 @@ export function Receipt({
   shop,
   width = '80mm',
   footer,
+  heldOnDevice = false,
 }: {
   data: ReceiptData;
   shop: { name: string; phone: string | null; address: string | null };
   width?: string;
   footer?: string;
+  /**
+   * The sale was made with no connection and is still on the till. It has no
+   * invoice number yet, because only the shop's books issue those — printing a
+   * made-up one would hand the customer a number that never appears in the
+   * shop's records.
+   */
+  heldOnDevice?: boolean;
 }) {
   const { t, locale, n, money } = useI18n();
 
@@ -71,9 +79,17 @@ export function Receipt({
 
       <div className="my-2 border-t border-dashed border-slate-400" />
 
+      {heldOnDevice ? (
+        <p className="mb-2 border border-dashed border-slate-500 p-1.5 text-center text-[10px] font-semibold uppercase leading-snug">
+          {t.offline.savedOnDevice}
+        </p>
+      ) : null}
+
       <dl className="grid grid-cols-2 gap-x-2 text-[11px]">
         <dt className="text-slate-600">{t.pos.invoiceNo}</dt>
-        <dd className="text-end font-medium tabular">{data.invoice_no}</dd>
+        <dd className="text-end font-medium tabular">
+          {heldOnDevice ? '—' : data.invoice_no}
+        </dd>
         <dt className="text-slate-600">{t.common.date}</dt>
         <dd className="text-end tabular">{when}</dd>
         <dt className="text-slate-600">{t.pos.paymentMethod}</dt>

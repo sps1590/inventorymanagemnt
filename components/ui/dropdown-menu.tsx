@@ -40,8 +40,10 @@ const DropdownMenuSubContent = React.forwardRef<
     ref={ref}
     className={cn(
       'z-50 min-w-32 overflow-hidden rounded-lg border border-border bg-popover p-1',
+      // No exit animation: a closing element that never receives
+      // `animationend` stays mounted. See components/ui/dialog.tsx.
       'text-popover-foreground shadow-pop data-[state=open]:animate-in',
-      'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'data-[state=open]:fade-in-0',
       className,
     )}
     {...props}
@@ -60,9 +62,8 @@ const DropdownMenuContent = React.forwardRef<
       className={cn(
         'z-50 min-w-40 overflow-hidden rounded-lg border border-border bg-popover p-1',
         'text-popover-foreground shadow-pop',
-        'data-[state=open]:animate-in data-[state=closed]:animate-out',
-        'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-        'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        'data-[state=open]:animate-in data-[state=open]:fade-in-0',
+        'data-[state=open]:zoom-in-95',
         className,
       )}
       {...props}

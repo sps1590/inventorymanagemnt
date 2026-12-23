@@ -18,8 +18,20 @@ const DialogOverlay = React.forwardRef<
     ref={ref}
     className={cn(
       'fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm',
-      'data-[state=open]:animate-in data-[state=closed]:animate-out',
-      'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      /*
+       * Opening is animated; closing is not, and that is deliberate.
+       *
+       * Radix keeps a closing element mounted until its exit animation fires
+       * `animationend`. When that event does not arrive — and in this app it
+       * did not — the overlay stays in the DOM covering the whole screen, and
+       * the till is dead until someone reloads the page. A cashier with a
+       * queue in front of them has no idea that is what happened.
+       *
+       * With no exit animation the element unmounts on the same frame. The
+       * cost is 150ms of fade nobody asked for; the alternative was a POS that
+       * stops accepting clicks after a receipt is closed.
+       */
+      'data-[state=open]:animate-in data-[state=open]:fade-in-0',
       className,
     )}
     {...props}
@@ -55,9 +67,9 @@ const DialogContent = React.forwardRef<
         'pb-[max(1.25rem,env(safe-area-inset-bottom))]',
         'sm:inset-x-auto sm:bottom-auto sm:start-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)]',
         'sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border-b sm:pb-5',
-        'data-[state=open]:animate-in data-[state=closed]:animate-out',
-        'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-        'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        // No exit animation — see DialogOverlay above for why.
+        'data-[state=open]:animate-in data-[state=open]:fade-in-0',
+        'data-[state=open]:zoom-in-95',
         size === 'sm' && 'sm:max-w-sm',
         size === 'default' && 'sm:max-w-lg',
         size === 'lg' && 'sm:max-w-2xl',

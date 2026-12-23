@@ -6,9 +6,11 @@
  * Two jobs, deliberately kept in one place so there is a single answer to
  * "what does this shop still have locally?":
  *
- *   cache   — what the POS needs to keep selling with no connection: products
- *             with their stock and prices, customers, shop settings.
- *   outbox  — sales made while offline, waiting to be sent.
+ *   cache    — what the POS needs to keep selling with no connection: products
+ *              with their stock and prices, customers, shop settings.
+ *   outbox   — sales made while offline, waiting to be sent.
+ *   regulars — customers the shopkeeper ticked as regular while offline, with
+ *              the name they gave, waiting to be written to the shop's book.
  *
  * Raw IndexedDB rather than a wrapper library. This has to work on cheap
  * Android phones in shops, and the whole point of the offline work is that it
@@ -19,10 +21,11 @@
 import type { PosData } from '@/lib/pos/types';
 
 const DB_NAME = 'invosmart-offline';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const CACHE = 'cache';
 const OUTBOX = 'outbox';
+const REGULARS = 'regulars';
 
 export interface OutboxSale {
   /** The client_ref sent to create_sale. Stable across every retry. */
@@ -37,6 +40,23 @@ export interface OutboxSale {
   /** pending = will be retried; rejected = the shop refused it, needs a human. */
   status: 'pending' | 'rejected';
   error?: string | null;
+}
+
+/**
+ * A customer the shopkeeper ticked as regular while the line was down.
+ *
+ * Keyed by shop and number, so ticking the same number twice before the line
+ * comes back replaces the entry instead of making two. The number is also what
+ * the shop's book treats as unique, which is what makes that safe.
+ */
+export interface PendingRegular {
+  /** `${tenantId}|${phone}` — unique for the same reason the shop's book is. */
+  id: string;
+  tenantId: string;
+  phone: string;
+  name: string;
+  createdAt: string;
+  attempts: number;
 }
 
 /**
@@ -77,6 +97,9 @@ function openDb(): Promise<IDBDatabase | null> {
       if (!db.objectStoreNames.contains(OUTBOX)) {
         const store = db.createObjectStore(OUTBOX, { keyPath: 'id' });
         store.createIndex('status', 'status', { unique: false });
+      }
+      if (!db.objectStoreNames.contains(REGULARS)) {
+        db.createObjectStore(REGULARS, { keyPath: 'id' });
       }
     };
 
@@ -214,4 +237,25 @@ export async function requeue(id: string): Promise<void> {
   const existing = await run<OutboxSale | null>(OUTBOX, 'readonly', (s) => s.get(id), null);
   if (!existing) return;
   await queueSale({ ...existing, status: 'pending', error: null, attempts: 0 });
+}
+
+/* -------------------------------------------------------------- regulars */
+
+export function regularKey(tenantId: string, phone: string): string {
+  return `${tenantId}|${phone}`;
+}
+
+export async function queueRegular(regular: PendingRegular): Promise<void> {
+  await run(REGULARS, 'readwrite', (s) => s.put(regular), undefined);
+}
+
+export async function pendingRegulars(tenantId: string): Promise<PendingRegular[]> {
+  const rows = await run<PendingRegular[]>(REGULARS, 'readonly', (s) => s.getAll(), []);
+  return rows
+    .filter((r) => r.tenantId === tenantId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export async function removeRegular(id: string): Promise<void> {
+  await run(REGULARS, 'readwrite', (s) => s.delete(id), undefined);
 }

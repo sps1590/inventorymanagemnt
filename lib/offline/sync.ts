@@ -27,8 +27,11 @@ import { mapDbError } from '@/lib/utils';
 import {
   markAttempted,
   markRejected,
+  pendingRegulars,
   pendingSales,
+  queueRegular,
   removeQueued,
+  removeRegular,
   type OutboxSale,
 } from './store';
 
@@ -213,6 +216,53 @@ async function sendOne(sale: OutboxSale): Promise<Verdict> {
  */
 let draining = false;
 
+/**
+ * Names given for the "regular customer" tick while the line was down.
+ *
+ * Deliberately quieter than the sales queue, and deliberately after it. A name
+ * is an address-book entry, not money: nobody is owed anything if it arrives a
+ * minute late, so it never interrupts the drain, never shows a badge, and never
+ * puts anything in front of the shopkeeper.
+ *
+ * A number the shop already has is treated as done rather than as an error —
+ * the point of the tick was to have that number in the book, and it is.
+ */
+async function drainRegulars(tenantId: string): Promise<number> {
+  let saved = 0;
+
+  for (const regular of await pendingRegulars(tenantId)) {
+    let error: { message?: string | null; code?: string | null } | null = null;
+    try {
+      const result = await createClient()
+        .from('customers')
+        .insert({ name: regular.name, phone: regular.phone } as never);
+      error = result.error;
+    } catch (thrown) {
+      error = { message: thrown instanceof Error ? thrown.message : String(thrown) };
+    }
+
+    const duplicate =
+      error?.code === '23505' || (error?.message ?? '').includes('duplicate key');
+
+    if (!error || duplicate) {
+      await removeRegular(regular.id);
+      if (!error) saved += 1;
+      continue;
+    }
+
+    if (isUnreachable(error)) break; // Still no line. Everything else waits too.
+
+    // The shop answered and refused it, or something we cannot read. Count it,
+    // and stop after a few tries rather than retrying on every page load for
+    // the life of the phone — this queue has no screen to surface itself on.
+    const attempts = regular.attempts + 1;
+    if (attempts >= MAX_ATTEMPTS) await removeRegular(regular.id);
+    else await queueRegular({ ...regular, attempts });
+  }
+
+  return saved;
+}
+
 export async function drainOutbox(tenantId: string): Promise<DrainResult> {
   if (draining) return { sent: 0, rejected: 0, interrupted: false, skipped: true };
   draining = true;
@@ -235,6 +285,10 @@ export async function drainOutbox(tenantId: string): Promise<DrainResult> {
         break;
       }
     }
+
+    // Only once the money is in. A name is worth nothing to the shop if the
+    // sale it came from is still sitting on the phone.
+    if (!result.interrupted) await drainRegulars(tenantId);
   } finally {
     draining = false;
   }

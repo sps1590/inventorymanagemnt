@@ -245,6 +245,34 @@ the amounts already formatted *and* a boolean for whether anything is owed. Pars
 of a localised amount works in English and silently fails in Bangla, where ৳৫০০ contains no
 ASCII digit at all — and the failure mode is telling a customer their debt is settled.
 
+### The regular-customer tick
+
+The one way a number at the till becomes a customer record, and it takes two steps on purpose:
+
+```
+tick on, sale recorded          →  nameOwedFor = <phone>
+receipt dialog closed           →  popup asks for a name, and only a name
+  ├── online  → insert into customers, then router.refresh()
+  └── offline → IndexedDB `regulars`, drained after the sales queue
+```
+
+**Asking after the sale is the whole design.** The number is enough to record the sale and send
+the receipt; the name is not needed for either. Asking for it first would hold up a customer
+waiting for change, and a sale that then failed would have put someone in the shop's book for
+a sale that never happened.
+
+**The tick hides itself when it can do nothing.** No number, a registered customer already
+picked, or a number already in the book — each means there is nothing to save. The last case
+matters most: `customers` is unique on `(tenant_id, phone)`, so offering it would end in a
+constraint violation the shopkeeper did not cause. Matching compares `toWhatsappNumber()` of
+both sides, because `01711000777` and `+8801711000777` are one person.
+
+**A queued name is quieter than a queued sale.** `regulars` has no badge, no review screen and
+no toast while draining, and it runs only once the outbox is empty. A name landing a minute
+late costs nobody anything; it is capped at a few attempts rather than retried forever,
+because unlike a sale it has no screen on which to surface itself. A number the shop already
+has counts as done, not as an error.
+
 ---
 
 ## 6. AI/OCR stock-in

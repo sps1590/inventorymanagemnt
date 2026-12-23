@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   Ban,
@@ -17,6 +18,7 @@ import {
   Trash2,
   UserPlus,
   UserRound,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
@@ -26,7 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, Input, Label } from '@/components/ui/input';
-import { Separator } from '@/components/ui/misc';
+import { Checkbox, Separator } from '@/components/ui/misc';
 import {
   Dialog,
   DialogContent,
@@ -44,7 +46,7 @@ import { invoiceMessage, toWhatsappNumber, whatsappUrl } from '@/lib/pos/whatsap
 import { dateLocale } from '@/lib/i18n/locales';
 import { useOffline } from '@/lib/offline/provider';
 import { isUnreachable } from '@/lib/offline/sync';
-import { queueSale, saveCatalogue } from '@/lib/offline/store';
+import { queueRegular, queueSale, regularKey, saveCatalogue } from '@/lib/offline/store';
 
 interface CartLine {
   key: string;
@@ -75,6 +77,7 @@ export function PosTerminal({
 }: PosData) {
   const { t, locale, n, money } = useI18n();
   const toast = useToast();
+  const router = useRouter();
   const { tenantId, online, refresh: refreshQueue } = useOffline();
   const isRestaurant = businessType === 'restaurant';
 
@@ -101,6 +104,11 @@ export function PosTerminal({
    * their receipt.
    */
   const [invoicePhone, setInvoicePhone] = React.useState('');
+  const [markRegular, setMarkRegular] = React.useState(false);
+  /** Set when a sale went through with the tick on: the name is still owed. */
+  const [nameOwedFor, setNameOwedFor] = React.useState<string | null>(null);
+  const [regularName, setRegularName] = React.useState('');
+  const [savingRegular, setSavingRegular] = React.useState(false);
   /** The number the sale on screen was made with; survives resetSale(). */
   const [receiptPhone, setReceiptPhone] = React.useState('');
 
@@ -185,6 +193,30 @@ export function PosTerminal({
   React.useEffect(() => {
     if (customerPhone) setInvoicePhone(customerPhone);
   }, [customerPhone]);
+
+  /*
+   * Is this number already in the shop's book?
+   *
+   * Compared in the form WhatsApp uses, not as typed: the same person is
+   * `01732120360` at one counter and `+8801732120360` at another, and matching
+   * the strings would offer to save a customer the shop already has. The book
+   * is unique on the number, so that offer would end in a refusal from the
+   * database rather than a second entry — but the shopkeeper should never see
+   * the offer in the first place.
+   */
+  const typedPhone = invoicePhone.trim();
+  const knownCustomer = React.useMemo(() => {
+    const typed = toWhatsappNumber(typedPhone);
+    if (!typed) return null;
+    return customers.find((c) => c.phone && toWhatsappNumber(c.phone) === typed) ?? null;
+  }, [typedPhone, customers]);
+
+  /** A tick is only worth offering when there is a new number to keep. */
+  const canMarkRegular = Boolean(typedPhone) && !knownCustomer && !customer;
+
+  React.useEffect(() => {
+    if (!canMarkRegular) setMarkRegular(false);
+  }, [canMarkRegular]);
 
   /*
    * Focus the quantity box of the line just added, after React has put it on
@@ -438,6 +470,7 @@ export function PosTerminal({
     setMethod('cash');
     setQuery('');
     setInvoicePhone('');
+    setMarkRegular(false);
     // The next cart is a different sale and must not reuse this one's
     // reference, or the database would treat it as a replay and return this
     // receipt instead of recording it.
@@ -516,6 +549,61 @@ export function PosTerminal({
     return window.open(whatsappUrl(number, text), '_blank', 'noopener,noreferrer') !== null;
   }
 
+  /* ------------------------------------------------- the regular customer */
+
+  /**
+   * Put a ticked number in the shop's book, under the name just given.
+   *
+   * A name and a number, and nothing else. The shopkeeper asked for a regular
+   * customer, not a profile: no address, no email, no credit limit. Everything
+   * else takes the shop's own defaults, so the entry is indistinguishable from
+   * one added on the Customers screen — a customer created here should not
+   * behave differently from a customer created there.
+   */
+  async function saveRegular() {
+    const phone = nameOwedFor;
+    const name = regularName.trim();
+    if (!phone || name.length < 2) return;
+
+    setSavingRegular(true);
+
+    // No line: keep it on the device and let the sync write it, the same way a
+    // sale waits. A name asked for and then dropped is worse than not asking.
+    if (!online) {
+      await queueRegular({
+        id: regularKey(tenantId, phone),
+        tenantId,
+        phone,
+        name,
+        createdAt: new Date().toISOString(),
+        attempts: 0,
+      });
+      setSavingRegular(false);
+      setNameOwedFor(null);
+      setRegularName('');
+      toast.success(t.pos.regularSaved, t.offline.sendsWhenOnline);
+      return;
+    }
+
+    const { error } = await createClient()
+      .from('customers')
+      .insert({ name, phone } as never);
+
+    setSavingRegular(false);
+
+    if (error) {
+      toast.error(t.errors.generic, error.message);
+      return;
+    }
+
+    setNameOwedFor(null);
+    setRegularName('');
+    toast.success(t.pos.regularSaved, name);
+    // The till was handed its customers by the server. Without this the number
+    // just saved would still look new on the very next sale.
+    router.refresh();
+  }
+
   /* ------------------------------------------------------------ checkout */
 
   async function completeSale() {
@@ -533,6 +621,12 @@ export function PosTerminal({
     const soldAt = new Date().toISOString();
     /** Empty for an anonymous sale, which stays perfectly normal here. */
     const sendTo = invoicePhone.trim() || customer?.phone || '';
+    /*
+     * The name is asked for after the sale is recorded, never before: a
+     * customer standing at the counter should not be kept waiting on a form
+     * field, and a sale that fails must not have put anyone in the book.
+     */
+    const keepAsRegular = markRegular && canMarkRegular && Boolean(sendTo);
 
     const payload = {
       client_ref: reference,
@@ -579,6 +673,7 @@ export function PosTerminal({
       // WhatsApp itself queues an unsent message, so a receipt can still be
       // handed over on a dead line — it leaves when the phone has signal.
       if (sendTo) sendOnWhatsapp(held, sendTo);
+      if (keepAsRegular) setNameOwedFor(sendTo);
       toast.success(t.offline.savedOnDevice, t.offline.sellingWorks);
       resetSale();
     }
@@ -653,6 +748,7 @@ export function PosTerminal({
     setReceiptPhone(sendTo);
     setReceipt(sale);
     if (sendTo) sendOnWhatsapp(sale, sendTo);
+    if (keepAsRegular) setNameOwedFor(sendTo);
     toast.success(t.pos.saleComplete, `${t.pos.invoiceNo} ${sale.invoice_no}`);
     resetSale();
   }
@@ -1004,6 +1100,33 @@ export function PosTerminal({
               />
             </Field>
 
+            {/*
+              The tick is only shown when it can do something: a number has
+              been typed, and it is not one the shop already keeps. Showing it
+              greyed out the rest of the time would be one more thing on a
+              screen a cashier works through under a queue.
+            */}
+            {canMarkRegular ? (
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={markRegular}
+                  onCheckedChange={(v) => setMarkRegular(v === true)}
+                />
+                <span>
+                  <span className="font-medium">{t.pos.regularCustomer}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {t.pos.regularCustomerHelp}
+                  </span>
+                </span>
+              </label>
+            ) : knownCustomer ? (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <UserCheck className="size-3.5 shrink-0" />
+                {t.pos.alreadyRegular.replace('{name}', knownCustomer.name)}
+              </p>
+            ) : null}
+
             <Separator />
 
             {/* Lines */}
@@ -1282,6 +1405,66 @@ export function PosTerminal({
           )}
         </div>
       </div>
+
+      {/* ------------------- The name of a regular ------------------- */}
+      {/*
+        Opens only once the receipt is out of the way. The sale is already
+        recorded by then, so this asks for nothing the shop needs to complete
+        it — and two dialogs stacked over a counter is one too many.
+
+        Closing it without a name is a perfectly good answer: the sale stands,
+        the receipt went, and the number simply is not kept.
+      */}
+      <Dialog
+        open={!receipt && Boolean(nameOwedFor)}
+        onOpenChange={(open) => {
+          if (open) return;
+          setNameOwedFor(null);
+          setRegularName('');
+        }}
+      >
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t.pos.regularNameTitle}</DialogTitle>
+            <DialogDescription>
+              {t.pos.regularNameHelp.replace('{phone}', nameOwedFor ?? '')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <Field label={t.customers.customerName}>
+            <Input
+              autoFocus
+              value={regularName}
+              onChange={(e) => setRegularName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void saveRegular();
+                }
+              }}
+            />
+          </Field>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setNameOwedFor(null);
+                setRegularName('');
+              }}
+            >
+              {t.common.skip}
+            </Button>
+            <Button
+              onClick={() => void saveRegular()}
+              disabled={savingRegular || regularName.trim().length < 2}
+            >
+              <Check className="size-4" />
+              {t.common.save}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* ------------------- Customer picker ------------------- */}
       <Dialog open={customerPickerOpen} onOpenChange={setCustomerPickerOpen}>

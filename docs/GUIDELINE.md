@@ -145,6 +145,8 @@ many times it is retried — the shop's database recognises it.
 | WhatsApp opens by itself after the sale, message already written | The receipt is ready to go from **your own** WhatsApp number. | Tap send. |
 | Nothing opened | The browser blocked the new window, or there is no WhatsApp on the device. | Tap **Send on WhatsApp** on the receipt. If the browser asks about pop-ups, allow them for this site. |
 | A sale held on the device | The message is sent straight away even though the sale has not reached the shop's books. | Nothing. The customer gets the amount in writing; the invoice number follows when the line returns. |
+| A **Regular customer** tick under the number | Only shown when the number is new to the shop. | Tick it to keep the number. After the sale, a popup asks for a name — only a name. Skipping it is fine; the sale still stands. |
+| *“This number is already …”* under the box | The shop already keeps that number, so there is nothing to add. | Nothing. Sell as usual. |
 
 The message is composed by the app and opened in WhatsApp; nothing is sent by a server, and
 nothing is charged. A number typed the local way (`01732120360`) is converted to the form

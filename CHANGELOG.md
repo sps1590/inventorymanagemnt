@@ -15,14 +15,12 @@ tags yet; the project deploys from `main`.
 
 ### The rest of the WhatsApp work
 
-The first piece shipped on 2026-12-24 (below). Three pieces of the 2026-12-23 request remain:
+Two pieces of the 2026-12-23 request remain:
 
 - The shop's **own WhatsApp number** as the sender, taken at setup — business or personal.
   This is a SaaS, so there is no single platform number. Today the message opens in whatever
   WhatsApp account is signed in on the device at the counter, which for a one-till shop is
   already the right one; a shop with several devices needs the setting.
-- The **"regular customer"** tick under the number. Ticked, the number is kept, and only
-  *after* the sale is recorded does a small popup ask for a name — and only a name.
 - An invoice **link**, so the message can carry a page that opens the receipt instead of the
   receipt text itself. Useful for a long cart, where the text version gets unwieldy.
 
@@ -66,6 +64,34 @@ alone; anything too short or too long is refused rather than sent somewhere wron
 One trap avoided: the message decides whether to print a *Due* line from a boolean, not by
 reading digits back out of a formatted amount. In Bangla, ৳৫০০ is five hundred taka, and
 parsing it as a number gives nothing — a shop would have been told a debt was settled.
+
+### Keeping a regular customer
+
+A tick sits under the number: **Regular customer**. Tick it, and once the sale is recorded and
+the receipt is out of the way, a small popup asks for a name — a name, and nothing else. Save
+it and the number is in the shop's book for next time; skip it and the sale still stands with
+nothing kept.
+
+Three things the tick deliberately does not do:
+
+- **It does not appear when it has nothing to offer.** No number typed, a registered customer
+  already picked, or a number the shop already keeps — in each case there is nothing to save,
+  so the tick is not there. A number already in the book says whose it is instead.
+- **It does not ask before the sale.** A customer at the counter waits for their change, not
+  for a form field, and a sale that fails must not have put anyone in the shop's book.
+- **It does not ask for anything else.** Name and number. Everything else takes the shop's own
+  defaults, so the entry behaves exactly like one added on the Customers screen.
+
+Matching a number to the book compares the international form, not the typed text: the same
+person is `01711000777` at one counter and `+8801711000777` at another, and comparing the
+strings would have offered to save someone the shop already has — an offer the database would
+then refuse on its unique index.
+
+With no connection the name is held on the device in the same IndexedDB the sales queue uses,
+and written when the line returns. It drains **after** the sales do and says nothing while it
+works: a name is an address-book entry, not money, and nobody is owed anything if it lands a
+minute late. A number the shop turns out to already have is treated as done rather than as a
+failure, because the point of the tick was to have that number in the book — and it is.
 
 ### A dialog that would not go away
 

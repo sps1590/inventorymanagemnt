@@ -853,7 +853,7 @@ export const en = {
     heroTitle: 'Know your stock. Collect your Baki.',
     heroSubtitle: 'A mobile-first inventory, POS and digital credit ledger built for grocery shops, pharmacies and restaurants. Scan an invoice, sell in two taps, and never lose track of who owes you.',
     ctaPrimary: 'Start free',
-    ctaSecondary: 'See pricing',
+    ctaSecondary: "See what's included",
     featuresTitle: 'Everything a small shop actually needs',
     feature1Title: 'Scan the invoice, skip the typing',
     feature1Body: 'Photograph a printed vendor invoice and it is read on your own phone — products, pack sizes, batches and expiry dates — with anything unclear highlighted for you to fix. Free, with no account and no per-scan charge.',

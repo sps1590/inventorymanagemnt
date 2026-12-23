@@ -40,6 +40,7 @@ It is deployed: Supabase, GitHub and Vercel are all live. See [Deployment](#depl
 | **Digital Baki Tally Khata** | An append-only credit ledger that replaces the paper notebook. Credit sales, partial payments (*Joma*), running balance per customer, FIFO-correct ageing buckets, printable statements. |
 | **On-device invoice scanning** | Photograph a **printed** supplier invoice; Tesseract reads it **in the shopkeeper's own browser** — free, unlimited, no API key, no per-scan charge — and the server finds the products, pack sizes, batch numbers and expiry dates in the text. Anything it could not read is highlighted **amber** in a review grid, so the shopkeeper only fills the blanks. Handwriting is **not** supported; those cells are typed in. |
 | **Selling with no connection** | The till keeps working when the line drops. A sale is written to the device, the receipt says **"Saved on this device"** and carries no invoice number — only the shop's books issue those — and it is sent on its own when the connection returns, carrying the time it actually happened. If the shop refuses it (stock gone while the phone was offline) it moves to a review list with the reason, never to a silent retry loop. Opening the app with no connection serves a working till from `/offline`. |
+| **Receipt on WhatsApp** | The till takes the buyer’s mobile number — **optional, and nothing else is asked for**: no name, no address, no account. Complete the sale and WhatsApp opens with the receipt already written, from the shop’s own number. Leave it blank and the sale is anonymous, exactly as before. Free: a `wa.me` link the shopkeeper taps send on, not the metered Business API. |
 | **FEFO expiry control** | First-Expired-First-Out batch allocation enforced in the database. Expired stock cannot be sold. Pharmacies can require strict FEFO, which refuses a sale from any batch other than the earliest-expiring one. |
 | **3-tier storage** | Warehouse/Godown → Store/Room → Rack/Shelf/Bin, with the exact pick location shown right in POS search results. |
 | **Inventory-linked ordering** | Restaurant dishes map to raw materials through recipes; a dish switches itself off the moment an ingredient runs out, so staff cannot take an order that cannot be fulfilled. |
@@ -237,8 +238,10 @@ because the trigger ran before the sale total existed.
    credentials (see below).
 2. **No automated test suite.** Verification was direct SQL against a live database, which found
    four real bugs, but it is not a regression suite.
-3. **Notification dispatch** is modelled and gated end to end; the actual SMS/WhatsApp/SMTP
-   gateway call is the remaining piece. Reminders record as `queued`.
+3. **Automatic notification dispatch** is modelled and gated end to end, but nothing is sent
+   by a server: reminders record as `queued`. What does work is the shopkeeper’s own phone —
+   a Baki reminder, and now a sale receipt, open in their WhatsApp ready to send. A gateway
+   that sends by itself is a metered service, which this product does not use.
 4. **No payment capture.** Plans and add-ons are priced and gated; bKash/Nagad integration is
    not implemented, so activation is a Super Admin action.
 5. **Offline covers selling, not the whole app.** The till works with no connection — sales are

@@ -67,11 +67,14 @@ The POS is built to be faster than a calculator and a notebook. The target is a 
 3. Press **Enter**. The product is in the cart and the cursor is already in its quantity box.
 4. Type the quantity and press **Enter** again. You are back in the search box, ready for the next item.
 5. When the cart is right, choose **Guest (walk-in)** or **Registered customer**. A walk-in needs no details; a registered customer can owe you money.
-6. Pick how they paid — Cash, bKash, Nagad, Rocket, Card or Bank — then **Paid in full**, or type the amount they actually handed over.
-7. Press **F9** (or the **Complete sale** button). The receipt appears and can be printed.
+6. If the customer wants the receipt on their phone, type their **mobile number** in the box underneath. This is optional — leave it empty and the sale goes through exactly the same.
+7. Pick how they paid — Cash, bKash, Nagad, Rocket, Card or Bank — then **Paid in full**, or type the amount they actually handed over.
+8. Press **F9** (or the **Complete sale** button). The receipt appears, ready to send on WhatsApp or to print.
 
 > - Keyboard: **F2** jumps to the search box, **F4** to the amount, **F9** completes the sale. Enter never completes a sale by itself — a stray Enter must not be able to take money.
 > - A barcode scanner works with no setup. Scan, and the item is added straight away.
+> - Give a mobile number and WhatsApp opens by itself when the sale is done, with the receipt already written — you only tap send. It goes from **your own** WhatsApp, so the customer sees a message from your shop. The **Send on WhatsApp** button on the receipt does it again if you closed it by mistake.
+> - Only the number is asked for — no name, no address. It is kept on that sale alone and does not make a customer account. Picking a registered customer fills their number in for you; you can change it or clear it.
 > - On a phone the screen shows one half at a time: **Products** and **Cart**. The bar at the bottom always shows the running total and the one thing to do next, so it is under your thumb.
 > - If the customer pays less than the total, the rest goes to their Baki automatically — but only for a registered customer, because an unnamed debt cannot be collected.
 > - Pharmacy: the earliest-expiring batch is picked for you (FEFO). Expired stock cannot be sold at all.

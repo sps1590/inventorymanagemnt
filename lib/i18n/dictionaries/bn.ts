@@ -295,6 +295,10 @@ export const bn: Dictionary = {
     topMatch: 'এন্টার চাপলে এটি যোগ হবে',
     paneProducts: 'পণ্য',
     paneCart: 'ঝুড়ি',
+    invoicePhone: 'মোবাইল নম্বর (ইচ্ছা করলে)',
+    invoicePhoneHelp: 'নম্বর দিলে রসিদটি হোয়াটসঅ্যাপে চলে যাবে। খালি রাখলে কিছু না নিয়েই বিক্রি করা যাবে।',
+    sendWhatsapp: 'হোয়াটসঅ্যাপে পাঠান',
+    invoiceMessageTitle: 'আপনার রসিদ।',
   },
   baki: {
     title: 'বাকি খাতা',

@@ -295,6 +295,10 @@ export const ne: Dictionary = {
     topMatch: 'एन्टर थिच्दा यो थपिन्छ',
     paneProducts: 'सामान',
     paneCart: 'टोकरी',
+    invoicePhone: 'मोबाइल नम्बर (वैकल्पिक)',
+    invoicePhoneHelp: 'नम्बर दिनुभयो भने रसिद ह्वाट्सएपमा जान्छ। खाली छोड्नुभयो भने केही नलिई बिक्री हुन्छ।',
+    sendWhatsapp: 'ह्वाट्सएपमा पठाउनुहोस्',
+    invoiceMessageTitle: 'यो तपाईंको रसिद।',
   },
   baki: {
     title: 'बाँकी खाता',

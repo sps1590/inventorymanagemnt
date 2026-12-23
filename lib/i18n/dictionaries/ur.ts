@@ -295,6 +295,10 @@ export const ur: Dictionary = {
     topMatch: 'اینٹر دبانے پر یہ شامل ہوگا',
     paneProducts: 'اشیا',
     paneCart: 'ٹوکری',
+    invoicePhone: 'موبائل نمبر (اختیاری)',
+    invoicePhoneHelp: 'نمبر دیں تو رسید واٹس ایپ پر چلی جائے گی۔ خالی چھوڑیں تو کچھ لیے بغیر فروخت ہو جائے گی۔',
+    sendWhatsapp: 'واٹس ایپ پر بھیجیں',
+    invoiceMessageTitle: 'یہ رہی آپ کی رسید۔',
   },
   baki: {
     title: 'باقی کھاتا',

@@ -221,6 +221,30 @@ serves `/offline` for any navigation it cannot reach, and that page renders the 
 would quietly drop the rules that block expired stock. Signed-in HTML is never cached; one
 shop's figures must not survive a sign-out on a shared phone.
 
+### Sending the receipt instead of printing it
+
+The till takes an optional mobile number and, when the sale is recorded, opens
+`https://wa.me/<number>?text=<message>` with the receipt already written. Both paths do it: a
+sale held on the device sends its held receipt straight away, so the customer has the amount in
+writing before the shop's books have even seen the sale.
+
+Three decisions worth keeping:
+
+**The sender is the shop, not a platform.** Automatic delivery needs the WhatsApp Business
+Cloud API, which bills per conversation; this product has no metered services (`docs/FREE-SERVICES.md`).
+A deep link opens the message in whatever WhatsApp is signed in on the device at the counter —
+which is the shop's own number — and the shopkeeper taps send. The customer sees a message from
+the shop they just bought from.
+
+**The number is a snapshot, not a relationship.** It lands in `sales.customer_phone_snapshot`
+and creates no customer record. The shop asked for a phone number and nothing else — no name,
+no address — so storing anything more would be taking data nobody agreed to give.
+
+**Formatting decisions never read a number back out of text.** `lib/pos/whatsapp.ts` is handed
+the amounts already formatted *and* a boolean for whether anything is owed. Parsing digits out
+of a localised amount works in English and silently fails in Bangla, where ৳৫০০ contains no
+ASCII digit at all — and the failure mode is telling a customer their debt is settled.
+
 ---
 
 ## 6. AI/OCR stock-in

@@ -300,6 +300,10 @@ export const en = {
     topMatch: 'Enter adds this',
     paneProducts: 'Products',
     paneCart: 'Cart',
+    invoicePhone: 'Mobile number (optional)',
+    invoicePhoneHelp: 'Give a number and the receipt goes to it on WhatsApp. Leave it empty to sell without taking anything.',
+    sendWhatsapp: 'Send on WhatsApp',
+    invoiceMessageTitle: 'Here is your receipt.',
   },
   baki: {
     title: 'Baki Tally Khata',

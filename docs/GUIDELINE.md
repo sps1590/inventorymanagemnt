@@ -137,6 +137,19 @@ Two things worth knowing:
 Sales are sent in the order they were made, and a sale can never be recorded twice no matter how
 many times it is retried — the shop's database recognises it.
 
+### Sending the receipt on WhatsApp
+
+| What you see | What it means | What to do |
+|---|---|---|
+| A **mobile number** box under the walk-in / registered customer buttons | Optional. It is how the receipt reaches the customer's phone. | Leave it empty for an anonymous sale, or type the number. Nothing else is asked for. |
+| WhatsApp opens by itself after the sale, message already written | The receipt is ready to go from **your own** WhatsApp number. | Tap send. |
+| Nothing opened | The browser blocked the new window, or there is no WhatsApp on the device. | Tap **Send on WhatsApp** on the receipt. If the browser asks about pop-ups, allow them for this site. |
+| A sale held on the device | The message is sent straight away even though the sale has not reached the shop's books. | Nothing. The customer gets the amount in writing; the invoice number follows when the line returns. |
+
+The message is composed by the app and opened in WhatsApp; nothing is sent by a server, and
+nothing is charged. A number typed the local way (`01732120360`) is converted to the form
+WhatsApp needs (`8801732120360`) automatically.
+
 ---
 
 ## 4. Day-to-day operating order

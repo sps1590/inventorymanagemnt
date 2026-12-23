@@ -12,6 +12,7 @@ import {
   Plus,
   Printer,
   Search,
+  Send,
   ShoppingCart,
   Trash2,
   UserPlus,
@@ -39,6 +40,8 @@ import { Receipt, type ReceiptData } from '@/components/pos/receipt';
 import { cn, expiryBucket, EXPIRY_STYLES, mapDbError, round2 } from '@/lib/utils';
 import type { PaymentMethod } from '@/lib/types/database';
 import type { PosData } from '@/lib/pos/types';
+import { invoiceMessage, toWhatsappNumber, whatsappUrl } from '@/lib/pos/whatsapp';
+import { dateLocale } from '@/lib/i18n/locales';
 import { useOffline } from '@/lib/offline/provider';
 import { isUnreachable } from '@/lib/offline/sync';
 import { queueSale, saveCatalogue } from '@/lib/offline/store';
@@ -87,6 +90,19 @@ export function PosTerminal({
   const [receipt, setReceipt] = React.useState<ReceiptData | null>(null);
   /** True when the receipt on screen is a sale held on this device, not sent. */
   const [heldOnDevice, setHeldOnDevice] = React.useState(false);
+
+  /*
+   * Where the receipt should go, if anywhere.
+   *
+   * Optional on purpose. A shop that sells a single cigarette to a passer-by
+   * cannot stop to collect a phone number, and a till that demands one before
+   * it will take money is a till that gets abandoned. Nothing else is asked
+   * for — no name, no address — because nothing else is needed to hand someone
+   * their receipt.
+   */
+  const [invoicePhone, setInvoicePhone] = React.useState('');
+  /** The number the sale on screen was made with; survives resetSale(). */
+  const [receiptPhone, setReceiptPhone] = React.useState('');
 
   /*
    * The identifier this sale will carry on every attempt, generated once.
@@ -158,6 +174,17 @@ export function PosTerminal({
   const [mobilePane, setMobilePane] = React.useState<'products' | 'cart'>('products');
 
   const customer = customers.find((c) => c.id === customerId) ?? null;
+
+  /*
+   * Picking a registered customer fills the number in — they are in the book
+   * precisely so nobody has to type their details twice. Switching back to a
+   * walk-in leaves whatever is in the box alone: the cashier may have typed a
+   * number for the person actually standing there.
+   */
+  const customerPhone = customer?.phone ?? null;
+  React.useEffect(() => {
+    if (customerPhone) setInvoicePhone(customerPhone);
+  }, [customerPhone]);
 
   /*
    * Focus the quantity box of the line just added, after React has put it on
@@ -410,6 +437,7 @@ export function PosTerminal({
     setPaidInput('');
     setMethod('cash');
     setQuery('');
+    setInvoicePhone('');
     // The next cart is a different sale and must not reuse this one's
     // reference, or the database would treat it as a replay and return this
     // receipt instead of recording it.
@@ -439,6 +467,55 @@ export function PosTerminal({
     Number(customer.baki_balance) + due > Number(customer.credit_limit);
   const creditDisabled = isCredit && customer && !customer.allow_credit;
 
+  /* ------------------------------------------------- sending the receipt */
+
+  /**
+   * Opens WhatsApp with the receipt already written, addressed to the number
+   * the cashier took.
+   *
+   * Attempted automatically the moment a sale finishes, and offered as a button
+   * on the receipt because browsers may refuse to open a window once an
+   * `await` has broken the chain back to the keypress. The button is not a
+   * consolation prize — on a shop phone it is one tap, and nothing is sent
+   * until the shopkeeper presses send inside WhatsApp, which is the right
+   * place for that decision to be made.
+   */
+  function sendOnWhatsapp(data: ReceiptData, phone: string): boolean {
+    const number = toWhatsappNumber(phone);
+    if (!number) return false;
+
+    const text = invoiceMessage({
+      shopName: shop.name,
+      invoiceNo: data.invoice_no,
+      soldAt: new Date(data.sold_at).toLocaleString(dateLocale(locale), {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      lines: data.items.map((item) => ({
+        name: item.product_name,
+        qty: `${n(Number(item.qty))} ${item.unit_code}`,
+        lineTotal: money(Number(item.line_total)),
+      })),
+      total: money(Number(data.total)),
+      paid: money(Number(data.paid_amount)),
+      due: money(Number(data.due_amount)),
+      hasDue: Number(data.due_amount) > 0,
+      labels: {
+        title: t.pos.invoiceMessageTitle,
+        invoiceNo: t.pos.invoiceNo,
+        date: t.common.date,
+        total: t.common.total,
+        paid: t.baki.joma,
+        due: t.pos.remainingDue,
+      },
+    });
+
+    return window.open(whatsappUrl(number, text), '_blank', 'noopener,noreferrer') !== null;
+  }
+
   /* ------------------------------------------------------------ checkout */
 
   async function completeSale() {
@@ -454,12 +531,17 @@ export function PosTerminal({
 
     const reference = saleReference();
     const soldAt = new Date().toISOString();
+    /** Empty for an anonymous sale, which stays perfectly normal here. */
+    const sendTo = invoicePhone.trim() || customer?.phone || '';
 
     const payload = {
       client_ref: reference,
       customer_id: customerId ?? '',
       customer_name: customer?.name ?? '',
-      customer_phone: customer?.phone ?? '',
+      // Stored as a snapshot on the sale, not as a new customer record. A
+      // phone number given so a receipt can be sent is not consent to be put
+      // in the shop's address book.
+      customer_phone: sendTo,
       sale_type: isCredit ? 'credit' : 'cash',
       channel: isRestaurant ? 'restaurant' : 'pos',
       discount,
@@ -489,8 +571,14 @@ export function PosTerminal({
         status: 'pending',
       });
       await refreshQueue();
+
+      const held = localReceipt(soldAt);
       setHeldOnDevice(true);
-      setReceipt(localReceipt(soldAt));
+      setReceiptPhone(sendTo);
+      setReceipt(held);
+      // WhatsApp itself queues an unsent message, so a receipt can still be
+      // handed over on a dead line — it leaves when the phone has signal.
+      if (sendTo) sendOnWhatsapp(held, sendTo);
       toast.success(t.offline.savedOnDevice, t.offline.sellingWorks);
       resetSale();
     }
@@ -562,7 +650,9 @@ export function PosTerminal({
 
     const sale = data as unknown as ReceiptData;
     setHeldOnDevice(false);
+    setReceiptPhone(sendTo);
     setReceipt(sale);
+    if (sendTo) sendOnWhatsapp(sale, sendTo);
     toast.success(t.pos.saleComplete, `${t.pos.invoiceNo} ${sale.invoice_no}`);
     resetSale();
   }
@@ -900,6 +990,19 @@ export function PosTerminal({
             ) : (
               <p className="text-xs text-muted-foreground">{t.pos.guestModeHelp}</p>
             )}
+
+            {/* Where the receipt goes. Optional, for both kinds of buyer. */}
+            <Field label={t.pos.invoicePhone} help={t.pos.invoicePhoneHelp}>
+              <Input
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                dir="ltr"
+                placeholder="01XXXXXXXXX"
+                value={invoicePhone}
+                onChange={(e) => setInvoicePhone(e.target.value)}
+              />
+            </Field>
 
             <Separator />
 
@@ -1281,10 +1384,21 @@ export function PosTerminal({
             <Button variant="outline" onClick={() => setReceipt(null)}>
               {t.pos.newSale}
             </Button>
-            <Button onClick={() => window.print()}>
+            <Button variant="outline" onClick={() => window.print()}>
               <Printer className="size-4" />
               {t.pos.printReceipt}
             </Button>
+            {/*
+              The primary action, when there is a number to send to. Printing
+              is still there for the shops that want paper, but it is no longer
+              the thing the cashier's thumb lands on.
+            */}
+            {receipt && toWhatsappNumber(receiptPhone) ? (
+              <Button onClick={() => sendOnWhatsapp(receipt, receiptPhone)}>
+                <Send className="size-4" />
+                {t.pos.sendWhatsapp}
+              </Button>
+            ) : null}
           </DialogFooter>
         </DialogContent>
       </Dialog>

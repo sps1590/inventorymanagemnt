@@ -295,6 +295,10 @@ export const ar: Dictionary = {
     topMatch: 'اضغط Enter لإضافة هذا',
     paneProducts: 'المنتجات',
     paneCart: 'السلة',
+    invoicePhone: 'رقم الجوال (اختياري)',
+    invoicePhoneHelp: 'أدخل رقمًا فتصل الفاتورة إليه على واتساب. اتركه فارغًا لإتمام البيع دون أخذ أي بيانات.',
+    sendWhatsapp: 'أرسل على واتساب',
+    invoiceMessageTitle: 'هذه فاتورتك.',
   },
   baki: {
     title: 'دفتر الآجل',

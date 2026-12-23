@@ -13,24 +13,71 @@ tags yet; the project deploys from `main`.
 
 ## Planned next
 
-### WhatsApp instead of a printed receipt
+### The rest of the WhatsApp work
 
-Asked for on 2026-12-23, to be built after the offline work above. Nobody hands out printed
-invoices any more; the receipt should arrive on the customer's phone.
+The first piece shipped on 2026-12-24 (below). Three pieces of the 2026-12-23 request remain:
 
-- Each shop supplies **its own** WhatsApp number as the sender, at setup — business or
-  personal. This is a SaaS, so there is no single platform number. (The owner's demo number
-  for testing is on file.)
-- At the counter, the till asks for **the buyer's phone number and nothing else**. No name, no
-  address, no account.
-- A **"regular customer"** tick sits under the number. Tick it and the number is kept; only
+- The shop's **own WhatsApp number** as the sender, taken at setup — business or personal.
+  This is a SaaS, so there is no single platform number. Today the message opens in whatever
+  WhatsApp account is signed in on the device at the counter, which for a one-till shop is
+  already the right one; a shop with several devices needs the setting.
+- The **"regular customer"** tick under the number. Ticked, the number is kept, and only
   *after* the sale is recorded does a small popup ask for a name — and only a name.
-- The message carries the amount and either the invoice itself or a link that opens it.
+- An invoice **link**, so the message can carry a page that opens the receipt instead of the
+  receipt text itself. Useful for a long cart, where the text version gets unwieldy.
 
-Cost note to settle before building: the WhatsApp **Business API** charges per conversation,
-and this product does not use paid services. The free route is a `wa.me` / `api.whatsapp.com`
-deep link that opens the message, already written, in the shopkeeper's own WhatsApp for them to
-send — the same approach the Baki reminders already take. See `docs/FREE-SERVICES.md`.
+---
+
+## 2026-12-24 — The receipt goes to the customer's phone
+
+Nobody hands out printed invoices any more. The till now takes a mobile number and sends the
+receipt on WhatsApp.
+
+### The number is optional, and stays optional
+
+The counter already had two ways to say who is buying — **walk-in** (nobody) and a
+**registered customer**. Both are untouched. A third field sits underneath: a mobile number,
+blank by default.
+
+- Leave it blank and the sale completes exactly as before. Anonymous selling still works, and
+  nothing asks for a number, nags, or blocks the sale. This was the explicit requirement.
+- Type a number and WhatsApp opens with the receipt already written the moment the sale is
+  recorded. Pick a registered customer and their number fills in by itself — still editable,
+  still deletable.
+- Nothing else is asked for. No name, no address, no account. The number is stored on the sale
+  as a snapshot (`customer_phone_snapshot`) and **does not create a customer record**.
+
+The receipt dialog's primary button is now **Send on WhatsApp**; printing moved to a secondary
+button. It is still there — it just stopped being the default.
+
+### Why a `wa.me` link and not the Business API
+
+Automatic server-side sending needs the WhatsApp **Business Cloud API**, which charges per
+conversation. This product has no metered services, so it composes the message and opens it in
+the shopkeeper's own WhatsApp; they tap send. The customer sees a message from the shop they
+just bought from rather than from a platform, which is what the shopkeeper wanted anyway. Full
+reasoning in `docs/FREE-SERVICES.md`.
+
+`lib/pos/whatsapp.ts` does the two jobs that matter: turning `01732120360` into the
+international form WhatsApp requires, and composing the message. A Bangladeshi number typed
+the way everyone types it gets `880` in front; a number already in international form is left
+alone; anything too short or too long is refused rather than sent somewhere wrong.
+
+One trap avoided: the message decides whether to print a *Due* line from a boolean, not by
+reading digits back out of a formatted amount. In Bangla, ৳৫০০ is five hundred taka, and
+parsing it as a number gives nothing — a shop would have been told a debt was settled.
+
+### A dialog that would not go away
+
+Found while testing this, and older than it: **closing any dialog left its backdrop in the
+page**. Radix keeps a closing element mounted until its exit animation reports finishing, and
+that report never arrived. The invisible full-screen backdrop stayed on top of everything, so
+after a cashier closed a receipt, nothing on the screen could be clicked until the page was
+reloaded. With a queue at the counter, nobody would have guessed that was the problem.
+
+Exit animations are gone from dialogs, dropdown menus and selects; opening is still animated.
+Without an exit animation the element unmounts on the same frame. The cost is 150ms of fade
+nobody asked for.
 
 ---
 

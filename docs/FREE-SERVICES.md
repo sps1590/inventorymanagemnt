@@ -62,10 +62,9 @@ off: "off by default" is one stray environment variable away from a bill.
 | **Paid plans** — Starter ৳500, Pro ৳1,000, Restaurant ৳1,500, Max ৳2,500 | Charging the shops | Revenue, not cost | **Withdrawn.** Migration `0017_make_everything_free` prices every plan at zero and grants every feature unconditionally |
 | **Baki notification add-on, ৳300/month** | Charging for reminders | Revenue, not cost | **Withdrawn** by the same migration; every pending request was switched to active |
 
-### Coming: sending the sale invoice on WhatsApp
+### Sending the sale invoice on WhatsApp — built 2026-12-24
 
-Asked for on 2026-12-23. The decision it forces is the same one as above, so it belongs here
-before any code is written.
+Asked for on 2026-12-23. The decision it forced is the same one as above.
 
 Automatic, server-side sending needs the **WhatsApp Business Cloud API**: a Meta business
 account, a verified sender number, approved message templates, and a charge for every utility
@@ -81,6 +80,12 @@ tap send. One tap, no account, no bill, and it works from the phone they are alr
 What that costs: it is not automatic. If a shop ever wants hands-off sending, that is a
 deliberate decision to take on a metered service, and it would be theirs to pay for — not the
 platform's.
+
+**What shipped.** `lib/pos/whatsapp.ts` normalises the number and composes the message; the
+till opens `https://wa.me/<number>?text=<message>` when a sale completes with a number in the
+optional field, and the receipt dialog keeps a **Send on WhatsApp** button for a second try.
+No account, no key, no bill — the link is a public URL scheme. Nothing was added to
+`package.json` for it.
 
 ### Why the billing tables still exist
 

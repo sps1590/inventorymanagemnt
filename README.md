@@ -90,15 +90,16 @@ Migration `20260101000009_seed.sql` creates one platform administrator and three
 
 | Account | Email | Password | What it demonstrates |
 |---|---|---|---|
-| Demo Pharmacy | `demo.pharmacy@invosmart.app` | `DemoPharma#2026` | Strict FEFO, batch/expiry, an **expired** batch and short-dated stock |
-| Demo Grocery | `demo.grocery@invosmart.app` | `DemoGrocer#2026` | Multi-unit stock, a busy Baki Khata with dues across every ageing bucket |
-| Demo Restaurant | `demo.restaurant@invosmart.app` | `DemoResto#2026` | Menu→inventory recipes; Beef Curry is deliberately unorderable |
+| Demo Pharmacy | `demo.pharmacy@invosmart.app` | `123456789` | Strict FEFO, batch/expiry, an **expired** batch and short-dated stock |
+| Demo Grocery | `demo.grocery@invosmart.app` | `123456789` | Multi-unit stock, a busy Baki Khata with dues across every ageing bucket |
+| Demo Restaurant | `demo.restaurant@invosmart.app` | `123456789` | Menu→inventory recipes; Beef Curry is deliberately unorderable |
 
 The spec asked for two demo accounts; three are seeded so all three business modes can be
 exercised. These three are also listed in the `demo_accounts` table and surfaced in the Super
 Admin and Test Panel UIs, as required. They are deliberately throwaway: the table stores their
 passwords in plaintext so the panel can offer one-click sign-in, and they hold nothing but
-generated sample data.
+generated sample data. They share the same starting password every account gets, and the app
+offers to change it after sign-in — see **Passwords** below.
 
 **The Super Admin password is not in this repository and never should be.** The administrator
 signs in as `superadmin@invosmart.app`, but the seed assigns that account a random password

@@ -43,7 +43,8 @@ One account owns one shop. Sign up once, and everyone else who works for you is 
 3. Check your email for the confirmation link and open it. Until you do, you can sign in but some pages will ask you to confirm.
 4. You are now signed in and the shop setup screen opens by itself.
 
-> - Forgot your password? Use **Forgot password** on the sign-in screen. The link goes to the email you registered with.
+> - Forgot your password? Use **Forgot password** on the sign-in screen. No email is sent and none is needed: type your login, the mobile number the shop registered with, and the new password twice.
+> - After signing in, the app may ask whether you want to change your password. That means you are still using the one you were given. Change it, or tap **Not now** — nothing is held back either way, and you can change it any time from Settings.
 > - Never share your password with staff. Give them their own login instead — see *Employees* below. That way you can see who sold what, and you can remove one person without changing everybody else.
 
 ## 2. Opening your shop

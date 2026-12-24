@@ -267,6 +267,34 @@ matters most: `customers` is unique on `(tenant_id, phone)`, so offering it woul
 constraint violation the shopkeeper did not cause. Matching compares `toWhatsappNumber()` of
 both sides, because `01711000777` and `+8801711000777` are one person.
 
+### Passwords, for people who may not have an email address
+
+Two flows, and the second is the one that needed thought.
+
+**Changing a password you still know** is `/reset-password`: the session is the proof, so it
+asks for nothing but the new password. `profiles.must_change_password` drives a one-per-visit
+offer after sign-in for anyone still on the password they were handed — a flag, because the
+app cannot read a bcrypt hash to work it out. It prompts and never blocks.
+
+**Recovering one you have forgotten** is `/forgot-password`, and it sends nothing. The standard
+answer — a one-time link by email — assumes an inbox the owner reads. A good share of these
+shopkeepers have no such thing, and for them that flow ends in a lost account rather than a new
+password. SMS and the WhatsApp Business API would both work and both bill per message, which
+rules them out (see `docs/FREE-SERVICES.md`).
+
+So `POST /api/auth/reset-password` sets the password there and then, under the service role,
+after matching the login against `profiles.phone`. The registered number is not a secret and
+this does not pretend otherwise: it is one fact the owner knows by heart and a passer-by does
+not, and without it the login ID alone would be the whole of the lock. Three things keep it
+from being guessed: identical answers for a wrong login and a wrong number, a delay on every
+failure, and eight tries per login per quarter hour. The attempt counter is per-instance and
+in-memory — deliberately a speed bump, since a durable lockout table would hand an attacker a
+way to lock a shop out of its own account.
+
+The real answer for someone with neither an email nor their registered number is a person: the
+shop owner for their staff, the platform owner for a shop. That path needs user management,
+which does not exist yet.
+
 ### Which WhatsApp the receipt goes from
 
 `tenant_settings.whatsapp_number` holds the shop's own number, asked for at setup and editable

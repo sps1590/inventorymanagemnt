@@ -148,6 +148,9 @@ many times it is retried — the shop's database recognises it.
 | A **Regular customer** tick under the number | Only shown when the number is new to the shop. | Tick it to keep the number. After the sale, a popup asks for a name — only a name. Skipping it is fine; the sale still stands. |
 | *“This number is already …”* under the box | The shop already keeps that number, so there is nothing to add. | Nothing. Sell as usual. |
 | The message says *“12 items”* instead of listing them | The cart was longer than eight lines, so the message carries the total and a link to the full receipt. | Nothing. The customer taps the link to see every line. |
+| *“Change your password?”* after signing in | You are still on the password you were given. | Change it, or tap **Not now** — it will not ask again this visit, and nothing is withheld. |
+| Forgotten the password | No email is involved. | **Forgot your password?** on the sign-in page: your login, your registered mobile number, and the new password twice. |
+| *“That login and mobile number do not match”* | One of the two is wrong, or the shop registered a different number. | Try the other number the shop uses. If neither works, the platform owner can set the password. |
 | *“Goes from whichever WhatsApp is signed in…”* under the box | The shop has not recorded its own number yet. | Settings → Inventory rules → Receipt → **Shop WhatsApp number**. |
 | A customer says the link does not open | The sale may still be waiting on the device (held sales have no page yet), or they have no data. | Check the header for a waiting count. Once it has been sent, send the receipt again from the sale. |
 

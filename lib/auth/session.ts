@@ -69,6 +69,9 @@ export async function getSession(): Promise<SessionContext | null> {
       is_demo: false,
       is_active: true,
       last_login_at: null,
+      // A synthesised profile belongs to someone mid-signup, who chose their
+      // own password a moment ago. Nothing to prompt them about.
+      must_change_password: false,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     } satisfies Profile);

@@ -85,6 +85,37 @@ works: a name is an address-book entry, not money, and nobody is owed anything i
 minute late. A number the shop turns out to already have is treated as done rather than as a
 failure, because the point of the tick was to have that number in the book — and it is.
 
+### Getting back in without an email address
+
+Every account now starts on the same password, `123456789`, so shops can be handed out and
+demonstrated without a password reset per person. That is a reasonable way to start and a bad
+way to stay, so after sign-in the app offers to change it: one dialog, a *Not now* that is
+honoured for the rest of the visit, and nothing in the app withheld either way. A shopkeeper
+with a customer at the counter is not the person to hold up over a password they can perfectly
+well change tonight. The offer returns next sign-in until the password is actually changed —
+`profiles.must_change_password` records that, since a bcrypt hash cannot be read back to find
+out. Settings has the same thing as a plain row, for whoever has decided.
+
+**Forgetting it is the harder problem, and email is not the answer.** The login page had
+linked to a forgotten-password page since the beginning; the page did not exist, so the link
+404'd — the worst possible reply to someone already locked out. The obvious fix, a one-time
+link by email, was built and then taken back out: plenty of these owners have no email address
+they read, and some have none at all. For them that flow does not end in a new password, it
+ends in a lost shop.
+
+So the new password is set on the spot. What stands in for the emailed link is the registered
+mobile number: one extra field, one thing an owner knows without being taught, and the whole
+difference between *forgot your password?* and *anyone who can read your email address off a
+receipt owns your shop*. Last ten digits are compared, so `01711…`, `+8801711…` and `8801711…`
+are one number and nobody is locked out over a country code.
+
+A wrong number and an unknown login get the same answer, the same delay and the same status,
+so the form never says who has an account here; the login box never reaches a database filter,
+so a comma typed into it is a comma and not syntax; and eight failures against one login buys
+a fifteen-minute wait. That counter lives in memory on a serverless instance, so it is a speed
+bump rather than a lock — enough to make scripted guessing expensive, never enough to lock out
+an owner who cannot remember which number they used.
+
 ### The shop's own WhatsApp number
 
 This is a SaaS. There is no one platform number that receipts go out from, and there should

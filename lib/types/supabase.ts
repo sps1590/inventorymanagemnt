@@ -473,14 +473,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"is_demo": boolean,"last_login_at": string | null,"locale": string,"permissions": NonNullable<Json>,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"tenant_id": string | null,"updated_at": string
+                    "avatar_url": string | null,"created_at": string,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"is_demo": boolean,"last_login_at": string | null,"locale": string,"must_change_password": boolean,"permissions": NonNullable<Json>,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"tenant_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
+                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"must_change_password"?: boolean,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
+                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"is_demo"?: boolean,"last_login_at"?: string | null,"locale"?: string,"must_change_password"?: boolean,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"tenant_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

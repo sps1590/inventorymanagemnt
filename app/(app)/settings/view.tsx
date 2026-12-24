@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CreditCard,
   IdCard,
+  KeyRound,
   MapPin,
   Save,
   Settings as Cog,
@@ -246,6 +247,24 @@ export function SettingsView({
                   <p className="text-xs text-muted-foreground">{t.settings.languageHelp}</p>
                 </div>
                 <LanguageSwitcher variant="pill" />
+              </div>
+
+              {/*
+                Somewhere to change the password that is not a dialog you have
+                to wait for. The prompt after sign-in can be declined for ever;
+                this is where someone goes when they have decided.
+              */}
+              <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+                <div>
+                  <p className="text-sm font-medium">{t.auth.passwordLabel}</p>
+                  <p className="text-xs text-muted-foreground">{t.settings.passwordHelp}</p>
+                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/reset-password">
+                    <KeyRound className="size-4" />
+                    {t.settings.changePassword}
+                  </Link>
+                </Button>
               </div>
 
               <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">

@@ -1,6 +1,7 @@
 import { requireTenant } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/app/shell';
+import { PasswordPrompt } from '@/components/app/password-prompt';
 import { OfflineProvider } from '@/lib/offline/provider';
 import type { Permissions } from '@/lib/types/database';
 
@@ -34,6 +35,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         }}
         alertCount={alertCount ?? 0}
       >
+        {/*
+          Shown once per visit while the account is still on the password it
+          was handed. It never blocks anything — see the component.
+        */}
+        <PasswordPrompt active={session.profile.must_change_password === true} />
         {children}
       </AppShell>
     </OfflineProvider>

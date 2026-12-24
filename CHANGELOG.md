@@ -13,8 +13,72 @@ tags yet; the project deploys from `main`.
 
 ## Planned next
 
-Nothing outstanding from the 2026-12-23 WhatsApp request. The oldest open item remains real
-Bangladeshi pharmacy invoices to tune the scanner against — see `docs/GUIDELINE.md`.
+Nothing outstanding from the 2026-12-23 WhatsApp or user-management requests. The oldest open
+item remains real Bangladeshi pharmacy invoices to tune the scanner against — see
+`docs/GUIDELINE.md`.
+
+Deliberately **not** built: the manager-sees-only-their-own-team hierarchy. In a two-to-ten
+person shop everyone already knows who reports to whom, and "manager sees everything except
+the owner's settings" — which works today — says the same thing with no tree to maintain.
+
+---
+
+## 2026-12-25 — Everyone at the till gets their own login
+
+Until now a shop had exactly one login: the owner's. The Employees screen could record who
+worked there and could attach permissions to an account, but it could not *create* one, and the
+only way an account came into existence was someone registering on the public form — which
+gives them a shop of their own, not a job in yours. So in practice the salesman used the
+owner's password, and the shop lost the one thing it most wanted to know: who sold what.
+
+**A login is a mobile number.** Supabase needs an email address to make an account, and a
+salesman in a Mirpur grocery very often has none. He signs in with the number he does have;
+behind it sits a synthetic address at `staff.invosmart.app` that nothing is ever sent to.
+The sign-in box now takes either, and tells the two apart by a single `@`.
+
+**Giving someone a login takes one tap.** Employees → the person → Access → *Give a login*.
+The number is already filled in from their record and the password starts at `123456789`,
+because an owner adding a salesman is not going to invent one, remember it and relay it
+accurately. The password is then shown once, with a **Send on WhatsApp** button that writes
+the shop's name, the number and the password to that person's own handset. They are asked to
+change it the first time they sign in, which is where a password they chose actually comes
+from.
+
+**The permission wall is gone from the front.** The Access tab is now a role, one plain
+sentence of what that role means — *"Sells and receives stock. Cannot see Baki, reports or
+profit."* — and the login row. The nineteen individual switches are still there, behind a
+*What they can do* disclosure, for the shop that wants them. Nobody reads nineteen checkboxes.
+
+**Who sold what**, on the Sales tab of Reports: invoices and takings per person over thirty
+days, their average sale and when they last served someone. `sales.sold_by` has been filled in
+from the very first commit and displayed nowhere. Sales made before anyone had a login appear
+as one unnamed row rather than being dropped — the money was taken either way, and a report
+that does not add up to the day's takings is worse than one with a blank name.
+
+**Shop setup gained a third step**: who else works here, with a line saying it is only needed
+if someone other than the owner uses the till. It links to the Employees page rather than
+duplicating the form.
+
+### Found while testing, and fixed
+
+- **A second employee row appeared** beside every person given a login. `trg_profile_employee_record`
+  inserts a staff row when a profile gains a tenant — it exists so an owner who signs up is not
+  faced with an Employees screen that does not list them. The fix is ordering: link the
+  employment record to the new account *before* the profile joins the shop, so the trigger's
+  conflict clause sees it and does nothing.
+- **Removing a login erased history.** `sales.sold_by` references `auth.users` with
+  ON DELETE SET NULL, so deleting the salesman's account quietly took his name off every sale
+  he had ever rung up — at exactly the moment a shop most wants to look back. The account is
+  now banned rather than deleted: he cannot sign in, and every sale keeps the name on it. The
+  row reads *"Login switched off"* and offers to let him back in.
+- **The dashboard showed a salesman the day's profit**, the full Baki book and the ageing
+  report. That was harmless while only owners had logins and is not any more. Profit, Baki and
+  stock tiles, the profit series on both charts, the ageing donut, the customer-wise ageing
+  card, the monthly P&L and the *Collect Baki* shortcut are now each gated on the permission
+  that governs the page they lead to.
+- **Settings was reachable by anyone** who typed the address. Hiding the sidebar entry is not
+  enough there, because the page lists every colleague's email address and reading it is the
+  harm; the page itself now refuses.
 
 ---
 

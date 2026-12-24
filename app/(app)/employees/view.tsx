@@ -35,6 +35,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState, InlineNotice, Money, PageHeader, StatTile } from '@/components/app/common';
+import { StaffLoginPanel } from '@/components/app/staff-login-panel';
 import { cn } from '@/lib/utils';
 import {
   PERMISSION_GROUPS,
@@ -80,12 +81,14 @@ export function EmployeesView({
   myProfileId,
   myRole,
   myPermissions,
+  shopName,
 }: {
   employees: Employee[];
   profiles: Profile[];
   myProfileId: string;
   myRole: UserRole;
   myPermissions: Record<string, boolean>;
+  shopName: string;
 }) {
   const { t, locale, n, money } = useI18n();
   const router = useRouter();
@@ -182,7 +185,13 @@ export function EmployeesView({
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {e.employee_code ? `${e.employee_code} · ` : ''}
-                        {e.profile_id ? t.employees.hasLogin : t.employees.noLogin}
+                        {/* Three states — see StaffLoginPanel for why a
+                            switched-off login still has an account. */}
+                        {!e.profile_id
+                          ? t.employees.noLogin
+                          : profiles.find((p) => p.id === e.profile_id)?.is_active === false
+                            ? t.employees.loginOff
+                            : t.employees.hasLogin}
                       </div>
                     </TableCell>
                     <TableCell data-label={t.employees.designation}>
@@ -247,6 +256,7 @@ export function EmployeesView({
         employee={editing}
         profiles={profiles}
         myProfileId={myProfileId}
+        shopName={shopName}
         onOpenChange={(v) => {
           if (!v) {
             setAdding(false);
@@ -272,6 +282,7 @@ function EmployeeDialog({
   employee,
   profiles,
   myProfileId,
+  shopName,
   onOpenChange,
   onSaved,
 }: {
@@ -279,6 +290,7 @@ function EmployeeDialog({
   employee: Employee | null;
   profiles: Profile[];
   myProfileId: string;
+  shopName: string;
   onOpenChange: (v: boolean) => void;
   onSaved: () => void;
 }) {
@@ -312,7 +324,9 @@ function EmployeeDialog({
   const [emName, setEmName] = React.useState(employee?.emergency_contact_name ?? '');
   const [emPhone, setEmPhone] = React.useState(employee?.emergency_contact_phone ?? '');
   const [notes, setNotes] = React.useState(employee?.notes ?? '');
-  const [profileId, setProfileId] = React.useState(employee?.profile_id ?? '');
+  // The login is created and removed by the panel below, which reloads the
+  // list on either — so this is read, never set, from here.
+  const profileId = employee?.profile_id ?? '';
   const [saving, setSaving] = React.useState(false);
 
   const linkedProfile = profiles.find((p) => p.id === profileId) ?? null;
@@ -457,17 +471,6 @@ function EmployeeDialog({
               </Select>
             </Field>
 
-            <Field label={t.settings.role}>
-              <Select value={role} onValueChange={(v) => setRole(v as UserRole)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {ROLES.map((r) => (
-                    <SelectItem key={r} value={r}>{t.settings.roles[r]}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-
             <Field label={t.employees.joinedAt}>
               <Input type="date" value={joinedAt} onChange={(e) => setJoinedAt(e.target.value)} />
             </Field>
@@ -510,43 +513,67 @@ function EmployeeDialog({
           </TabsContent>
 
           <TabsContent value="access" className="space-y-4 pt-4">
-            <Field label={t.employees.hasLogin}>
-              <Select value={profileId || 'none'} onValueChange={(v) => setProfileId(v === 'none' ? '' : v)}>
+            {/*
+              What this person may do, in the order a shop owner thinks about
+              it: which job, then whether they can sign in, then — only if
+              asked for — the nineteen individual switches.
+
+              The role used to sit on the Job tab and the switches were always
+              open, which meant the first thing an owner saw here was a wall of
+              checkboxes. Nobody reads nineteen checkboxes. They pick a job
+              title, and the sentence under it is the promise the app makes
+              about what that title means.
+            */}
+            <Field label={t.settings.role}>
+              <Select value={role} onValueChange={(v) => setRole(v as UserRole)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">{t.employees.noLogin}</SelectItem>
-                  {profiles.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.full_name || p.email || p.id.slice(0, 8)}
-                    </SelectItem>
+                  {ROLES.map((r) => (
+                    <SelectItem key={r} value={r}>{t.settings.roles[r]}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Field>
+            <p className="-mt-2 text-sm text-muted-foreground">
+              {t.permissions.roleSummary[role]}
+            </p>
 
-            {!profileId ? (
-              <InlineNotice tone="info">{t.employees.noLoginHelp}</InlineNotice>
-            ) : (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{t.permissions.title}</p>
+            <div className="rounded-lg border border-border p-3">
+              <StaffLoginPanel
+                employeeId={isEdit ? employee.id : null}
+                employeeName={fullName}
+                defaultPhone={phone}
+                role={role}
+                hasLogin={Boolean(profileId)}
+                loginActive={linkedProfile?.is_active !== false}
+                isSelf={profileId === myProfileId}
+                shopName={shopName}
+
+              />
+            </div>
+
+            {profileId ? (
+              <details className="rounded-lg border border-border">
+                <summary className="cursor-pointer px-3 py-2.5 text-sm font-medium">
+                  {t.permissions.title}
+                </summary>
+
+                <div className="space-y-4 border-t border-border p-3">
+                  <div className="flex items-center justify-between gap-3">
                     <p className="text-sm text-muted-foreground">{t.permissions.help}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPerms(effectivePermissions(role, {}))}
+                    >
+                      {t.permissions.resetToRole}
+                    </Button>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPerms(effectivePermissions(role, {}))}
-                  >
-                    {t.permissions.resetToRole}
-                  </Button>
-                </div>
 
-                {profileId === myProfileId ? (
-                  <InlineNotice tone="info">{t.permissions.selfLock}</InlineNotice>
-                ) : null}
+                  {profileId === myProfileId ? (
+                    <InlineNotice tone="info">{t.permissions.selfLock}</InlineNotice>
+                  ) : null}
 
-                <div className="space-y-4">
                   {PERMISSION_GROUPS.map((group) => (
                     <div key={group.labelKey} className="rounded-lg border border-border p-3">
                       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -585,8 +612,8 @@ function EmployeeDialog({
                     </div>
                   ))}
                 </div>
-              </>
-            )}
+              </details>
+            ) : null}
           </TabsContent>
         </Tabs>
 

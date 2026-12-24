@@ -145,6 +145,7 @@ export type VBakiCollectionDaily = Views<'v_baki_collection_daily'>;
 export type VSalesDaily = Views<'v_sales_daily'>;
 export type VPnlMonthly = Views<'v_pnl_monthly'>;
 export type VTopProducts = Views<'v_top_products'>;
+export type VSalesByStaff = Views<'v_sales_by_staff'>;
 export type VPurchaseSummary = Views<'v_purchase_summary'>;
 export type VMenuAvailability = Views<'v_menu_availability'>;
 

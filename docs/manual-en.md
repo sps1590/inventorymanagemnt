@@ -144,13 +144,18 @@ Who you buy from, and what you have asked them for.
 Everyone who works for you, whether or not they sign in. Both the HR record and the permissions live here.
 
 1. Open **Employees → Add employee**.
-2. Fill in the HR side: name, designation, employment type, joining date, salary and cycle, phone and address.
-3. Choose a role — **Manager**, **Cashier**, **Stock keeper** or **Accountant**. Each starts with sensible permissions.
-4. Tick or untick individual permissions if one person needs something different. The role is the starting point, not a cage.
-5. To let them sign in, give an email address and send the invitation. Someone with no login is still recorded, paid and reported on.
+2. Fill in the HR side: name, designation, employment type, joining date, salary and cycle, phone and address. Save.
+3. Open the person again and go to **Access**. Choose a role — **Manager**, **Cashier** or **Staff**. The line underneath says in one sentence what that role can and cannot do.
+4. Tap **Give a login**. Their mobile number is already filled in and the password starts at **123456789**. That number *is* the login — no email address is needed.
+5. The password is then shown once. Tap **Send on WhatsApp** and it goes to their own phone with the shop's name. They are asked to change it the first time they sign in.
+6. If one person needs something unusual, open **What they can do** and tick the individual permissions. The role is the starting point, not a cage.
 
+> - Someone with no login is still recorded, paid and reported on. Give a login only to the people who actually use the app.
+> - A cashier sees selling and nothing else by default — not your profit, not your purchase prices. A salesman sees even less.
+> - Once each person has their own login, **Reports → Sales** shows who sold what: invoices and takings per person for the last thirty days.
+> - If someone forgets their password, open their Access tab and tap **Set password**. They can also do it themselves from **Forgot your password?** using their mobile number.
+> - When someone leaves, tap **Remove login**. They can no longer sign in, but their name stays on every sale they made — the record is not rewritten because a person left.
 > - You cannot remove your own ability to manage employees. The app refuses, so you cannot lock yourself out of your own shop.
-> - A cashier sees selling and nothing else by default — not your profit, not your purchase prices.
 
 ## 10. Expenses
 

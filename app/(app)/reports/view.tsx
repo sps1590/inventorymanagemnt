@@ -43,6 +43,7 @@ import type {
   VPurchaseSummary,
   VSalesDaily,
   VTopProducts,
+  VSalesByStaff,
 } from '@/lib/types/database';
 import { dateLocale } from '@/lib/i18n/locales';
 
@@ -66,6 +67,7 @@ export function ReportsView({
   purchases,
   collections,
   stock,
+  byStaff,
 }: {
   sales: VSalesDaily[];
   pnl: VPnlMonthly[];
@@ -75,6 +77,7 @@ export function ReportsView({
   purchases: VPurchaseSummary[];
   collections: VBakiCollectionDaily[];
   stock: VProductStock[];
+  byStaff: VSalesByStaff[];
 }) {
   const { t, locale, n, money } = useI18n();
   const [range, setRange] = React.useState<Range>(30);
@@ -207,6 +210,60 @@ export function ReportsView({
 
         {/* ---------------------------- Sales ---------------------------- */}
         <TabsContent value="sales" className="space-y-4">
+          {/*
+            Who rang the sales up. Shown here rather than on its own tab
+            because it answers a question about selling, and an owner looking
+            at today's takings is already in the right place to wonder which
+            of three people took them.
+
+            Only when more than one person has sold anything: in a shop where
+            the owner is the only one at the till, a table with a single row
+            saying "you" is noise.
+          */}
+          {byStaff.length > 1 ? (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle>{t.reports.byPerson}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table stacked>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t.common.name}</TableHead>
+                      <TableHead className="text-end">{t.reports.invoices30d}</TableHead>
+                      <TableHead className="text-end">{t.reports.sales30d}</TableHead>
+                      <TableHead className="text-end">{t.reports.avgBasket}</TableHead>
+                      <TableHead className="text-end">{t.reports.lastSale}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {byStaff.map((r) => (
+                      <TableRow key={r.profile_id ?? 'unattributed'}>
+                        <TableCell data-label={t.common.name} className="font-medium">
+                          {r.person_name ?? t.reports.unattributed}
+                        </TableCell>
+                        <TableCell data-label={t.reports.invoices30d} className="text-end tabular">
+                          {n(Number(r.invoices_30d ?? 0))}
+                        </TableCell>
+                        <TableCell data-label={t.reports.sales30d} className="text-end tabular">
+                          {money(Number(r.gross_sales_30d ?? 0))}
+                        </TableCell>
+                        <TableCell data-label={t.reports.avgBasket} className="text-end tabular">
+                          {money(Number(r.avg_basket ?? 0))}
+                        </TableCell>
+                        <TableCell data-label={t.reports.lastSale} className="text-end text-muted-foreground">
+                          {r.last_sale_at
+                            ? new Date(r.last_sale_at).toLocaleDateString(intl)
+                            : '\u2014'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          ) : null}
+
           <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
             <Card>
               <CardHeader className="pb-2">

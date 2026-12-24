@@ -1,6 +1,8 @@
 import { requireTenant } from '@/lib/auth/session';
+import { effectivePermissions } from '@/lib/auth/permissions';
 import { createClient } from '@/lib/supabase/server';
 import type {
+  Permissions,
   DashboardSummary,
   VBakiAging,
   VSalesDaily,
@@ -47,6 +49,7 @@ export default async function DashboardPage() {
       topProducts={(topRes.data as VTopProducts[] | null) ?? []}
       aging={(agingRes.data as VBakiAging[] | null) ?? []}
       alerts={(alertsRes.data as Alert[] | null) ?? []}
+      permissions={effectivePermissions(session.profile.role, session.profile.permissions as Permissions)}
     />
   );
 }

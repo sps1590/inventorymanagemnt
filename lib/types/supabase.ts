@@ -1566,6 +1566,12 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"v_sales_by_staff": {
+                  Row: {
+                    "avg_basket": number | null,"cash_collected": number | null,"credit_given": number | null,"gross_sales": number | null,"gross_sales_30d": number | null,"invoice_count": number | null,"invoices_30d": number | null,"last_sale_at": string | null,"person_name": string | null,"person_role": Database["public"]['Enums']["user_role"] | null,"profile_id": string | null,"tenant_id": string | null,"total_discount": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: []
                 },"v_sales_daily": {
                   Row: {
                     "avg_basket": number | null,"cash_collected": number | null,"cash_sales": number | null,"cogs": number | null,"credit_given": number | null,"credit_sales": number | null,"gross_profit": number | null,"gross_sales": number | null,"guest_invoices": number | null,"invoice_count": number | null,"sale_date": string | null,"tenant_id": string,"total_discount": number | null

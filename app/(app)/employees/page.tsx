@@ -25,6 +25,7 @@ export default async function EmployeesPage() {
       employees={(employeesRes.data as Employee[] | null) ?? []}
       profiles={(profilesRes.data as Profile[] | null) ?? []}
       myProfileId={session.profile.id}
+      shopName={session.tenant.name}
       myRole={session.profile.role}
       myPermissions={(session.profile.permissions ?? {}) as Record<string, boolean>}
     />

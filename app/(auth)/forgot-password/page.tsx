@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="you@example.com / 01XXXXXXXXX"
             />
           </Field>
 

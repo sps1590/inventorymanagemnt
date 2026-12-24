@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient, hasServiceRole } from '@/lib/supabase/server';
+import { isStaffLoginEmail } from '@/lib/auth/staff-login';
 
 const Body = z.object({
   identifier: z.string().min(3).max(160),
@@ -127,5 +128,15 @@ export async function POST(request: Request) {
 
   attempts.delete(identifier);
 
-  return NextResponse.json({ ok: true, email: profile.email });
+  /*
+    What to put back in the sign-in box — the thing this person actually
+    types, not the address the account is stored under.
+
+    A shopkeeper registered with an email and signs in with it. A salesman
+    was given a login by his owner and signs in with his mobile number; the
+    address behind it is synthetic and nothing is ever sent there, so handing
+    it back would be handing him a string he has never seen and cannot use.
+  */
+  const typed = isStaffLoginEmail(profile.email) ? (profile.phone ?? '') : (profile.email ?? '');
+  return NextResponse.json({ ok: true, email: typed });
 }

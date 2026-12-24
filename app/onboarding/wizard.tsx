@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check, ChefHat, Pill, Rocket, ShoppingBasket } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChefHat, Pill, Rocket, ShoppingBasket, Users } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -94,7 +94,11 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
       /* ignore */
     }
 
-    router.push('/dashboard');
+    // The shop exists now, so the staff step can finally do something: before
+    // provisioning there is no tenant to attach an employee to. This is why it
+    // comes after the two setup questions rather than between them.
+    setLoading(false);
+    setStep(3);
     router.refresh();
   }
 
@@ -104,11 +108,11 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <CardTitle>
-              {t.onboarding.step} {n(step)} {t.onboarding.of} {n(2)}
+              {t.onboarding.step} {n(step)} {t.onboarding.of} {n(3)}
             </CardTitle>
             <LanguageSwitcher variant="pill" />
           </div>
-          <Progress value={step === 1 ? 50 : 100} className="mt-2" />
+          <Progress value={step * 33.34} className="mt-2" />
         </CardHeader>
 
         <CardContent className="space-y-5">
@@ -173,7 +177,7 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
                 <ArrowRight className="size-4" />
               </Button>
             </section>
-          ) : (
+          ) : step === 2 ? (
             <section className="space-y-4">
               <div>
                 <h2 className="font-semibold">{t.onboarding.shopDetailsTitle}</h2>
@@ -267,6 +271,56 @@ export function OnboardingWizard({ defaultPhone }: { defaultPhone: string }) {
                 >
                   {!loading ? <Rocket className="size-4" /> : null}
                   {loading ? t.onboarding.creatingShop : t.onboarding.finishSetup}
+                </Button>
+              </div>
+            </section>
+          ) : (
+            /*
+              Who else works here.
+
+              A shop with one person at the till does not need this, and is
+              told so in a line rather than walked through a form it will
+              skip. A shop with three does, and the reason is the one the
+              owner already cares about: until each person has their own
+              login, every sale is recorded as the owner's, and "who sold
+              this" has no answer.
+
+              It deliberately does not duplicate the employees page. Adding
+              someone needs a name, a number and a role, and that form
+              already exists one tap away — building a second copy of it here
+              would mean two places to keep correct and two places to learn.
+            */
+            <section className="space-y-4">
+              <div>
+                <h2 className="font-semibold">{t.onboarding.staffTitle}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {t.onboarding.staffSubtitle}
+                </p>
+              </div>
+
+              <ul className="space-y-2 text-sm">
+                {[t.onboarding.staffPoint1, t.onboarding.staffPoint2, t.onboarding.staffPoint3].map(
+                  (line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span>{line}</span>
+                    </li>
+                  ),
+                )}
+              </ul>
+
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button size="lg" className="flex-1" onClick={() => router.push('/employees')}>
+                  <Users className="size-4" />
+                  {t.onboarding.staffAddNow}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="flex-1"
+                  onClick={() => router.push('/dashboard')}
+                >
+                  {t.onboarding.staffAlone}
                 </Button>
               </div>
             </section>

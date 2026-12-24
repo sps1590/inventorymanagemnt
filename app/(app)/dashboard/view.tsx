@@ -65,14 +65,31 @@ export function DashboardView({
   topProducts,
   aging,
   alerts,
+  permissions,
 }: {
   summary: DashboardSummary | null;
   sales: VSalesDaily[];
   topProducts: VTopProducts[];
   aging: VBakiAging[];
   alerts: Alert[];
+  permissions: Record<string, boolean>;
 }) {
   const { t, locale, n, money } = useI18n();
+
+  /*
+    The dashboard shows the shop's money, and not everyone who signs in is
+    allowed to see it.
+
+    Until staff could have their own logins this was moot — the only person
+    on the dashboard was the owner. Now a salesman has one, and a salesman
+    who can be shown the day's profit and the full Baki book has been told
+    the two things his role explicitly withholds everywhere else. RLS still
+    decides what the server will hand over; this decides what is put on
+    screen, so the page does not go quiet in a way that looks broken.
+  */
+  const seeProfit = permissions['reports.pnl'] === true;
+  const seeBaki = permissions['baki.view'] === true;
+  const seeStock = permissions['inventory.view'] === true;
 
   const inv = summary?.inventory;
   const today = summary?.today;
@@ -132,12 +149,14 @@ export function DashboardView({
                 {t.dashboard.newSale}
               </Link>
             </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link href="/baki">
-                <CreditCard className="size-4" />
-                {t.dashboard.collectBaki}
-              </Link>
-            </Button>
+            {seeBaki ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href="/baki">
+                  <CreditCard className="size-4" />
+                  {t.dashboard.collectBaki}
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild size="sm" variant="outline">
               <Link href="/stock-in">
                 <ScanLine className="size-4" />
@@ -157,12 +176,16 @@ export function DashboardView({
           icon={Receipt}
           tone="ok"
         />
+        {seeProfit ? (
         <StatTile
           label={t.dashboard.todayProfit}
           value={money(Number(today?.gross_profit ?? 0))}
           hint={`${t.dashboard.avgBasket}: ${money(Number(today?.avg_basket ?? 0))}`}
           icon={TrendingUp}
         />
+        ) : null}
+        {seeBaki ? (
+        <>
         <StatTile
           label={t.dashboard.totalReceivable}
           value={money(Number(baki?.total_receivable ?? 0))}
@@ -179,9 +202,12 @@ export function DashboardView({
           tone="ok"
           href="/baki"
         />
+        </>
+        ) : null}
       </section>
 
       {/* ---------------- Inventory ---------------- */}
+      {seeStock ? (
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label={t.dashboard.stockValue}
@@ -213,6 +239,7 @@ export function DashboardView({
           href="/inventory/alerts"
         />
       </section>
+      ) : null}
 
       {Number(expiry?.expired ?? 0) > 0 ? (
         <InlineNotice tone="danger" title={t.alerts.expiredAlert}>
@@ -275,13 +302,15 @@ export function DashboardView({
                       strokeWidth={2}
                       fill="url(#gRev)"
                     />
-                    <Area
-                      type="monotone"
-                      dataKey={t.reports.grossProfit}
-                      stroke={C.emerald}
-                      strokeWidth={2}
-                      fill="url(#gProfit)"
-                    />
+                    {seeProfit ? (
+                      <Area
+                        type="monotone"
+                        dataKey={t.reports.grossProfit}
+                        stroke={C.emerald}
+                        strokeWidth={2}
+                        fill="url(#gProfit)"
+                      />
+                    ) : null}
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -301,6 +330,7 @@ export function DashboardView({
           </CardContent>
         </Card>
 
+        {seeBaki ? (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle>{t.dashboard.bakiAging}</CardTitle>
@@ -346,6 +376,7 @@ export function DashboardView({
             )}
           </CardContent>
         </Card>
+        ) : null}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
@@ -382,7 +413,9 @@ export function DashboardView({
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey={t.reports.revenue} fill={C.primary} radius={[4, 4, 0, 0]} />
-                    <Bar dataKey={t.reports.profit} fill={C.primarySoft} radius={[4, 4, 0, 0]} />
+                    {seeProfit ? (
+                      <Bar dataKey={t.reports.profit} fill={C.primarySoft} radius={[4, 4, 0, 0]} />
+                    ) : null}
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -487,6 +520,7 @@ export function DashboardView({
           </CardContent>
         </Card>
 
+        {seeBaki ? (
         <Card>
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle>{t.baki.agingReport}</CardTitle>
@@ -524,9 +558,10 @@ export function DashboardView({
             )}
           </CardContent>
         </Card>
+        ) : null}
       </section>
 
-      {vendors && Number(vendors.total_due) > 0 ? (
+      {seeProfit && vendors && Number(vendors.total_due) > 0 ? (
         <InlineNotice tone="warn" title={t.dashboard.vendorDue}>
           {money(Number(vendors.total_due))} · {n(Number(vendors.vendor_count))}{' '}
           {t.nav.vendors} —{' '}
@@ -536,7 +571,7 @@ export function DashboardView({
         </InlineNotice>
       ) : null}
 
-      {month ? (
+      {month && seeProfit ? (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle>{t.reports.pnlReport}</CardTitle>

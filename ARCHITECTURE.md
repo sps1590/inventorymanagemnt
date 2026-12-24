@@ -532,6 +532,37 @@ rows, so a Baki dispute can always be reconstructed.
 **Audit logging never fails an action.** `audit()` swallows its own errors — a logging problem
 must not block a shopkeeper mid-sale.
 
+**A staff login is a mobile number.** Supabase needs an email address to create an account, and
+most shop staff in Bangladesh have none. `lib/auth/staff-login.ts` derives a synthetic address
+— `8801955443322@staff.invosmart.app` — from the normalised number, and the sign-in page maps
+whatever was typed through `signInEmailFor()`: anything containing `@` is used as-is, anything
+else is treated as a number. The address is never shown to anyone and nothing is ever sent to
+it, so it can only be derived from the number, never from the shop or the role — otherwise a
+person's login would change when their job did.
+
+**Staff logins are created by the owner, through the service role.**
+`app/api/team/login/route.ts` is the only place that mints an account for somebody else. It
+reads the caller's session first and takes the tenant from there, loads the employee row through
+the *caller's* client so RLS decides whether that row is theirs, and will only create
+`manager`, `cashier` or `staff` — an owner cannot mint a second owner, and `super_admin` is not
+reachable from it at all. Order matters inside it: the employment record is linked to the new
+account **before** the profile is given a tenant, because `trg_profile_employee_record` fires on
+that update and would otherwise insert a duplicate staff row.
+
+**A login is switched off, not deleted.** `sales.sold_by` references `auth.users` with
+ON DELETE SET NULL, so deleting a departing salesman's account would erase his name from every
+sale he ever made. The DELETE handler bans the account instead (`ban_duration`, a hundred years)
+and sets `profiles.is_active = false` so the Employees screen can show the state without asking
+the auth service about every row. Setting a password lifts the ban, which is why "let them back
+in" and "they forgot their password" are one button rather than two.
+
+**The dashboard is gated in the page, not only by RLS.** Everywhere else the rule is that the
+database refuses what a role may not do and the UI simply does not offer it. The dashboard is
+different because the harm is in the *reading*: profit, the Baki book and the ageing report are
+exactly what a cashier's role withholds elsewhere. `DashboardView` takes the caller's effective
+permissions and hides each tile, series and card behind the permission that governs the page it
+links to. `/settings` goes further and redirects, because it lists every colleague's email.
+
 **Secrets live in `platform_settings`, not only in env.** SMS, WhatsApp and SMTP credentials are
 rotatable by the Super Admin at runtime without a redeploy. They are super-admin-only by RLS, and
 the audit log records *which key* changed, never the value.

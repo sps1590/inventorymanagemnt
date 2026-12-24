@@ -7,6 +7,7 @@ import type {
   VPurchaseSummary,
   VSalesDaily,
   VTopProducts,
+  VSalesByStaff,
 } from '@/lib/types/database';
 import { ReportsView } from './view';
 
@@ -19,7 +20,8 @@ export default async function ReportsPage() {
 
   const since = new Date(Date.now() - 89 * 86_400_000).toISOString().slice(0, 10);
 
-  const [salesRes, pnlRes, topRes, purchaseRes, collectionRes, stockRes] = await Promise.all([
+  const [salesRes, pnlRes, topRes, purchaseRes, collectionRes, stockRes, staffRes] =
+    await Promise.all([
     supabase
       .from('v_sales_daily')
       .select('*')
@@ -38,11 +40,17 @@ export default async function ReportsPage() {
       .gte('collection_date', since)
       .order('collection_date', { ascending: true }),
     supabase.from('v_product_stock').select('*').eq('is_active', true),
+    // Who rang each sale up. RLS on `sales` scopes it to this shop.
+    supabase
+      .from('v_sales_by_staff')
+      .select('*')
+      .order('gross_sales_30d', { ascending: false }),
   ]);
 
   return (
     <ReportsView
       myRole={session.profile.role}
+      byStaff={(staffRes.data as VSalesByStaff[] | null) ?? []}
       myPermissions={(session.profile.permissions ?? {}) as Record<string, boolean>}
       sales={(salesRes.data as VSalesDaily[] | null) ?? []}
       pnl={(pnlRes.data as VPnlMonthly[] | null) ?? []}

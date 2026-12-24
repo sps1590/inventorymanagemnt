@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LogIn } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { signInEmailFor } from '@/lib/auth/staff-login';
 import { useI18n } from '@/lib/i18n/provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,9 +29,19 @@ function LoginForm() {
     setError(null);
     setLoading(true);
 
+    // Owners registered with an email and type that. Staff were given a
+    // mobile number and type that — it is the login they have, and behind it
+    // sits an address nothing is ever sent to. One `@` tells the two apart.
+    const signInEmail = signInEmailFor(email);
+    if (!signInEmail) {
+      setError(t.auth.invalidCredentials);
+      setLoading(false);
+      return;
+    }
+
     const supabase = createClient();
     const { error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email: signInEmail,
       password,
     });
 
@@ -79,16 +90,14 @@ function LoginForm() {
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           {error ? <InlineNotice tone="danger">{error}</InlineNotice> : null}
 
-          <Field label={t.auth.emailLabel} htmlFor="email" required>
+          <Field label={t.auth.loginLabel} htmlFor="email" required>
             <Input
               id="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
+              autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="you@example.com / 01XXXXXXXXX"
             />
           </Field>
 

@@ -148,7 +148,10 @@ function buildNav(
         { href: '/expenses', key: 'expenses', icon: Wallet, requires: 'expenses.view' },
         { href: '/employees', key: 'employees', icon: IdCard, requires: 'employees.manage' },
         { href: '/reports', key: 'reports', icon: BarChart3, requires: 'reports.view' },
-        { href: '/settings', key: 'settings', icon: Settings },
+        // The shop's own settings — its name, receipt and WhatsApp number.
+        // A salesman has no business in here and, until staff could sign in
+        // at all, nobody but the owner ever saw this entry.
+        { href: '/settings', key: 'settings', icon: Settings, requires: 'settings.manage' },
         // No `requires`: the manual is the one page everyone should reach,
         // including a cashier who cannot open anything else on this list.
         { href: '/help', key: 'help', icon: HelpCircle },

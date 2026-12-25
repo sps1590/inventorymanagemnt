@@ -330,6 +330,8 @@ export const en = {
     messageCopiedHelp: 'Open WhatsApp and paste it into the chat.',
     copyFailed: 'This browser would not let the app copy. Select the receipt text instead.',
     whatsappOpensHelp: 'WhatsApp opens with the message written. Nothing is sent until you press send there.',
+    qrCaption: 'Let the customer scan this — the receipt opens on their phone.',
+    qrCaptionPrint: 'Scan for this receipt on your phone',
     whatsappDidNotOpen: 'WhatsApp did not open on its own',
     whatsappDidNotOpenHelp: 'Your browser blocked it. Tap Send on WhatsApp below, or copy the message and paste it.',
     invoiceMessageTitle: 'Here is your receipt.',

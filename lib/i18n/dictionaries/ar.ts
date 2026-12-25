@@ -325,6 +325,8 @@ export const ar: Dictionary = {
     messageCopiedHelp: 'افتح واتساب والصقها في المحادثة.',
     copyFailed: 'لم يسمح هذا المتصفح للتطبيق بالنسخ. حدّد نص الإيصال بنفسك.',
     whatsappOpensHelp: 'يفتح واتساب والرسالة مكتوبة. لا يُرسل شيء حتى تضغط إرسال هناك.',
+    qrCaption: 'دع العميل يمسح هذا الرمز — يفتح الإيصال على هاتفه.',
+    qrCaptionPrint: 'امسح الرمز ليظهر الإيصال على هاتفك',
     whatsappDidNotOpen: 'لم يفتح واتساب من تلقاء نفسه',
     whatsappDidNotOpenHelp: 'حجبه متصفحك. اضغط إرسال على واتساب بالأسفل، أو انسخ الرسالة والصقها.',
     invoiceMessageTitle: 'هذه فاتورتك.',

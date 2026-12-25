@@ -71,10 +71,12 @@ The POS is built to be faster than a calculator and a notebook. The target is a 
 6. If the customer wants the receipt on their phone, type their **mobile number** in the box underneath. This is optional — leave it empty and the sale goes through exactly the same.
 7. If they come in often, tick **Regular customer** under the number. The tick only appears when the number is new to you.
 8. Pick how they paid — Cash, bKash, Nagad, Rocket, Card or Bank — then **Paid in full**, or type the amount they actually handed over.
-9. Press **F9** (or the **Complete sale** button). The receipt appears, ready to send on WhatsApp or to print.
+9. Press **F9** (or the **Complete sale** button). The receipt appears, with a **QR code** on it.
+10. Turn the screen to the customer and let them scan the QR with their own camera. The receipt opens on their phone and they walk away with it. You press nothing.
 
 > - Keyboard: **F2** jumps to the search box, **F4** to the amount, **F9** completes the sale. Enter never completes a sale by itself — a stray Enter must not be able to take money.
 > - A barcode scanner works with no setup. Scan, and the item is added straight away.
+> - The QR costs nothing and needs no connection to make — it is drawn on the device. The printed slip carries one too, so a customer who took paper can still put it on their phone later.
 > - Give a mobile number and WhatsApp opens by itself when the sale is done, with the receipt already written — you only tap send. It goes from **your own** WhatsApp, so the customer sees a message from your shop. The **Send on WhatsApp** button on the receipt does it again if you closed it by mistake.
 > - Only the number is asked for — no name, no address. It is kept on that sale alone and does not make a customer account. Picking a registered customer fills their number in for you; you can change it or clear it.
 > - Tick **Regular customer** and, once the receipt is out of the way, a small box asks for their name — just the name. Save it and the number is in your customer list for next time. Skip it and the sale stands with nothing kept.

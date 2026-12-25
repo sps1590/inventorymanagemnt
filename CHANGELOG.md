@@ -23,6 +23,47 @@ the owner's settings" — which works today — says the same thing with no tree
 
 ---
 
+## 2026-12-25 — The customer takes the receipt themselves
+
+The ask was blunt: stop making the shopkeeper press send. We checked whether
+WhatsApp could be made to send on its own, for free, and it cannot — worth
+writing down so nobody spends another day on it:
+
+- A `wa.me` link **can never** send by itself. That is deliberate on WhatsApp's
+  part, and no browser trick changes it.
+- The official Cloud API can, but a receipt pushed to a customer is a
+  business-initiated *utility* template. Meta's own pricing page records that
+  utility messages inside an open customer-service window moved from
+  `free_customer_service` to `regular` **on 1 October 2026** — billable from the
+  first message. The only free allowance left is 1,000 *service* messages per
+  number per month, and a service message requires the customer to have messaged
+  the shop first.
+- `whatsapp-web.js` / Baileys are free and do send automatically, but they
+  breach WhatsApp's terms and get numbers banned. For a shopkeeper the WhatsApp
+  number **is** the business line, and they would also need an always-on server,
+  which Vercel does not provide and a VPS charges for.
+
+So the tap was removed from the other end instead. **The receipt now carries a
+QR code**, on the screen at the till and on the printed slip. The customer
+points their own camera at it and the receipt opens on their phone. The
+shopkeeper presses nothing, it costs nothing, there is no account to open and no
+monthly ceiling.
+
+`components/app/receipt-qr.tsx` generates it in the page from a bundled library
+(`qrcode.react`, ISC, no runtime dependencies) rather than calling a QR service.
+Two reasons, either of which would rule a service out: the till has to work with
+no line at all, and a receipt URL identifies a real purchase — not something to
+hand a third party on every sale.
+
+A held offline sale gets no code, for the same reason it gets no link: its row
+does not exist on the server yet, so the page would 404 in the customer's hand.
+The paper receipt still carries every line in that case. The public receipt page
+does not show a QR either, since it would only point at itself.
+
+The WhatsApp button stays exactly where it was, for whoever wants it.
+
+---
+
 ## 2026-12-25 — The WhatsApp button now works, or says why not
 
 Reported from the shop floor: pressing **Send on WhatsApp** — on a receipt, or on a new

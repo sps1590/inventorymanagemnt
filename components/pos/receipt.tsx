@@ -3,6 +3,7 @@
 import { useI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils';
 import { dateLocale } from '@/lib/i18n/locales';
+import { ReceiptQr } from '@/components/app/receipt-qr';
 
 export interface ReceiptData {
   id: string;
@@ -33,17 +34,21 @@ export interface ReceiptData {
  * Printable sale receipt. Sized for 58mm / 80mm thermal paper or A4; the
  * `print-area` class in globals.css strips everything else off the page.
  */
+
 export function Receipt({
   data,
   shop,
   width = '80mm',
   footer,
+  receiptLink = null,
   heldOnDevice = false,
 }: {
   data: ReceiptData;
   shop: { name: string; phone: string | null; address: string | null };
   width?: string;
   footer?: string;
+  /** The public receipt page, when the sale has one. Rendered as a QR code. */
+  receiptLink?: string | null;
   /**
    * The sale was made with no connection and is still on the till. It has no
    * invoice number yet, because only the shop's books issue those — printing a
@@ -157,6 +162,23 @@ export function Receipt({
           </div>
         ) : null}
       </dl>
+
+      {/*
+        On paper too, not just on the screen. A customer who took the printed
+        slip and wants it on their phone later can scan it off the paper; a
+        held sale has no server row yet, so it gets no code.
+      */}
+      {receiptLink ? (
+        <>
+          <div className="my-2 border-t border-dashed border-slate-400" />
+          <div className="flex justify-center">
+            <ReceiptQr url={receiptLink} size={96} showCaption={false} />
+          </div>
+          <p className="mt-1 text-center text-[9px] leading-snug text-slate-500">
+            {t.pos.qrCaptionPrint}
+          </p>
+        </>
+      ) : null}
 
       {footer ? (
         <>

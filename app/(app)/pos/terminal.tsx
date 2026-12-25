@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/dialog';
 import { EmptyState, InlineNotice, PageHeader } from '@/components/app/common';
 import { WhatsappAction } from '@/components/app/whatsapp-action';
+import { ReceiptQr } from '@/components/app/receipt-qr';
 import { Receipt, type ReceiptData } from '@/components/pos/receipt';
 import { cn, expiryBucket, EXPIRY_STYLES, mapDbError, round2 } from '@/lib/utils';
 import type { PaymentMethod } from '@/lib/types/database';
@@ -1620,8 +1621,22 @@ export function PosTerminal({
               shop={shop}
               width={settings.receiptWidth}
               footer={locale === 'bn' ? settings.receiptFooterBn : settings.receiptFooterEn}
+              receiptLink={receipt.invoice_no ? receiptUrl(window.location.origin, receipt.id) : null}
               heldOnDevice={heldOnDevice}
             />
+          ) : null}
+
+          {/*
+            The customer's own copy, with nobody pressing send.
+
+            A held sale has no link — its row does not exist on the server yet,
+            so the page would 404 in the customer's hand. The printed receipt
+            carries every line in that case, which is why it is the fallback.
+          */}
+          {receipt && receipt.invoice_no ? (
+            <div className="flex justify-center border-t pt-4 print:hidden">
+              <ReceiptQr url={receiptUrl(window.location.origin, receipt.id)} />
+            </div>
           ) : null}
 
           {/*

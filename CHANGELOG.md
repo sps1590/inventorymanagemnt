@@ -23,6 +23,41 @@ the owner's settings" — which works today — says the same thing with no tree
 
 ---
 
+## 2026-12-25 — The WhatsApp button now works, or says why not
+
+Reported from the shop floor: pressing **Send on WhatsApp** — on a receipt, or on a new
+staff member's password — did nothing at all. No message, no error, no WhatsApp.
+
+The cause was one discarded return value. The app opened WhatsApp with
+`window.open(url, '_blank', 'noopener,noreferrer')`. When a browser refuses that — a pop-up
+blocker, a browser embedded inside another app, a desktop with no WhatsApp handler — it does
+not throw; it returns `null`. All four call sites threw that `null` away, and nothing in the
+app could say "it did not open". The shopkeeper pressed a button and watched nothing happen,
+with no way to tell whether the receipt had gone.
+
+Three changes, in order of how much they matter:
+
+- **The buttons are real links now.** `components/app/whatsapp-action.tsx` renders an
+  `<a href target="_blank" rel="noopener noreferrer">` instead of a button calling
+  `window.open`. A link the person clicks is an ordinary navigation, not a scripted pop-up, so
+  blockers leave it alone and embedded browsers treat it like any other outbound link.
+- **A blocked automatic attempt now says so.** The send straight after a sale still has to go
+  through `window.open`, because an `await` has already broken the chain back to the keypress.
+  Its `null` is no longer discarded: the receipt shows *"WhatsApp did not open on its own"* and
+  points at the link below it.
+- **"Copy the message" sits beside it.** For the device that will not open WhatsApp at all,
+  the receipt is one paste away rather than a dead end.
+
+Composing the message and opening it were also split apart in the till
+(`whatsappMessageFor` / `tryOpenWhatsapp`), so the link and the automatic attempt cannot drift
+into sending different text.
+
+Nothing changed about *what* is sent, who it goes to, or the shop's own WhatsApp number — and
+nothing is sent until the shopkeeper presses send inside WhatsApp, which is still the right
+place for that decision.
+
+---
+
 ## 2026-12-25 — Everyone at the till gets their own login
 
 Until now a shop had exactly one login: the owner's. The Employees screen could record who

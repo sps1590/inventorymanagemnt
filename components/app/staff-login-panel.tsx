@@ -2,13 +2,14 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { KeyRound, Send, Trash2, UserPlus } from 'lucide-react';
+import { KeyRound, Trash2, UserPlus } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/provider';
 import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/input';
 import { InlineNotice } from '@/components/app/common';
-import { toWhatsappNumber, whatsappUrl } from '@/lib/pos/whatsapp';
+import { WhatsappAction } from '@/components/app/whatsapp-action';
+import { toWhatsappNumber } from '@/lib/pos/whatsapp';
 import type { UserRole } from '@/lib/types/database';
 
 /** What a shop owner types when they are not choosing a password. */
@@ -90,10 +91,15 @@ export function StaffLoginPanel({
     return <InlineNotice tone="info">{t.employees.ownerHasOwnLogin}</InlineNotice>;
   }
 
-  function sendOnWhatsapp(toPhone: string, thePassword: string) {
-    const number = toWhatsappNumber(toPhone);
-    if (!number) return;
-
+  /**
+   * The message that hands this person their login.
+   *
+   * Composed here and handed to `WhatsappAction`, which renders it as a real
+   * link. It used to be `window.open` behind an onClick, which a pop-up
+   * blocker or an embedded browser would refuse — and the refusal was thrown
+   * away, so the owner pressed the button and nothing at all happened.
+   */
+  function loginMessage(toPhone: string, thePassword: string): string {
     const message = [
       `*${shopName}*`,
       t.employees.loginSmsIntro,
@@ -106,7 +112,7 @@ export function StaffLoginPanel({
       t.employees.loginSmsChange,
     ].join('\n');
 
-    window.open(whatsappUrl(number, message), '_blank', 'noopener,noreferrer');
+    return message;
   }
 
   async function createLogin() {
@@ -271,10 +277,11 @@ export function StaffLoginPanel({
           <p className="font-mono text-sm" dir="ltr">
             {phone || defaultPhone} · {justSet}
           </p>
-          <Button size="sm" onClick={() => sendOnWhatsapp(phone || defaultPhone, justSet)}>
-            <Send className="size-4" />
-            {t.pos.sendWhatsapp}
-          </Button>
+          <WhatsappAction
+            size="sm"
+            number={toWhatsappNumber(phone || defaultPhone) ?? ''}
+            message={loginMessage(phone || defaultPhone, justSet)}
+          />
         </div>
       ) : null}
     </div>

@@ -38,6 +38,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { EmptyState, InlineNotice, PageHeader } from '@/components/app/common';
+import { WhatsappAction } from '@/components/app/whatsapp-action';
 import { Receipt, type ReceiptData } from '@/components/pos/receipt';
 import { cn, expiryBucket, EXPIRY_STYLES, mapDbError, round2 } from '@/lib/utils';
 import type { PaymentMethod } from '@/lib/types/database';
@@ -116,6 +117,11 @@ export function PosTerminal({
   const [savingRegular, setSavingRegular] = React.useState(false);
   /** The number the sale on screen was made with; survives resetSale(). */
   const [receiptPhone, setReceiptPhone] = React.useState('');
+
+  // True when the browser refused the automatic WhatsApp window. The receipt
+  // then says so, instead of leaving the shopkeeper to wonder whether the
+  // message went.
+  const [whatsappBlocked, setWhatsappBlocked] = React.useState(false);
 
   /*
    * The identifier this sale will carry on every attempt, generated once.
@@ -508,19 +514,19 @@ export function PosTerminal({
   /* ------------------------------------------------- sending the receipt */
 
   /**
-   * Opens WhatsApp with the receipt already written, addressed to the number
-   * the cashier took.
+   * Writes the receipt out as the WhatsApp message it will become.
    *
-   * Attempted automatically the moment a sale finishes, and offered as a button
-   * on the receipt because browsers may refuse to open a window once an
-   * `await` has broken the chain back to the keypress. The button is not a
-   * consolation prize — on a shop phone it is one tap, and nothing is sent
-   * until the shopkeeper presses send inside WhatsApp, which is the right
-   * place for that decision to be made.
+   * Composing and sending are separate on purpose. The automatic attempt the
+   * moment a sale finishes has to go through `window.open`, and a browser may
+   * refuse that once an `await` has broken the chain back to the keypress —
+   * so the receipt dialog renders the same text as an ordinary link instead,
+   * which blockers leave alone. Both need the message; only one of them opens
+   * a window.
+   *
+   * Nothing is sent until the shopkeeper presses send inside WhatsApp, which
+   * is the right place for that decision to be made.
    */
-  function sendOnWhatsapp(data: ReceiptData, phone: string): boolean {
-    const number = toWhatsappNumber(phone);
-    if (!number) return false;
+  function whatsappMessageFor(data: ReceiptData): string {
 
     /*
      * A held sale gets no link. Its row does not exist on the server yet, so
@@ -566,7 +572,24 @@ export function PosTerminal({
       },
     });
 
-    return window.open(whatsappUrl(number, text), '_blank', 'noopener,noreferrer') !== null;
+    return text;
+  }
+
+  /**
+   * The automatic attempt, straight after the sale.
+   *
+   * It is allowed to fail. When the browser says no, the receipt dialog is
+   * already open behind it with the same message as a link the shopkeeper can
+   * tap, so the answer to a blocked pop-up is one tap away rather than a
+   * dead end — which is exactly what this used to be, because the `null` the
+   * browser returned was thrown away and nobody was told anything.
+   */
+  function tryOpenWhatsapp(data: ReceiptData, phone: string) {
+    const number = toWhatsappNumber(phone);
+    if (!number) return;
+
+    const opened = window.open(whatsappUrl(number, whatsappMessageFor(data)), '_blank');
+    setWhatsappBlocked(opened === null);
   }
 
   /* ------------------------------------------------- the regular customer */
@@ -692,7 +715,7 @@ export function PosTerminal({
       setReceipt(held);
       // WhatsApp itself queues an unsent message, so a receipt can still be
       // handed over on a dead line — it leaves when the phone has signal.
-      if (sendTo) sendOnWhatsapp(held, sendTo);
+      if (sendTo) tryOpenWhatsapp(held, sendTo);
       if (keepAsRegular) setNameOwedFor(sendTo);
       toast.success(t.offline.savedOnDevice, t.offline.sellingWorks);
       resetSale();
@@ -767,7 +790,7 @@ export function PosTerminal({
     setHeldOnDevice(false);
     setReceiptPhone(sendTo);
     setReceipt(sale);
-    if (sendTo) sendOnWhatsapp(sale, sendTo);
+    if (sendTo) tryOpenWhatsapp(sale, sendTo);
     if (keepAsRegular) setNameOwedFor(sendTo);
     toast.success(t.pos.saleComplete, `${t.pos.invoiceNo} ${sale.invoice_no}`);
     resetSale();
@@ -1601,6 +1624,17 @@ export function PosTerminal({
             />
           ) : null}
 
+          {/*
+            The browser refused to open WhatsApp on its own. Say so plainly:
+            the shopkeeper's next move is the button below, and a receipt they
+            believe was sent is worse than one they know was not.
+          */}
+          {whatsappBlocked && toWhatsappNumber(receiptPhone) ? (
+            <InlineNotice tone="warn" title={t.pos.whatsappDidNotOpen}>
+              {t.pos.whatsappDidNotOpenHelp}
+            </InlineNotice>
+          ) : null}
+
           <DialogFooter>
             <Button variant="outline" onClick={() => setReceipt(null)}>
               {t.pos.newSale}
@@ -1615,10 +1649,11 @@ export function PosTerminal({
               the thing the cashier's thumb lands on.
             */}
             {receipt && toWhatsappNumber(receiptPhone) ? (
-              <Button onClick={() => sendOnWhatsapp(receipt, receiptPhone)}>
-                <Send className="size-4" />
-                {t.pos.sendWhatsapp}
-              </Button>
+              <WhatsappAction
+                number={toWhatsappNumber(receiptPhone)!}
+                message={whatsappMessageFor(receipt)}
+                className="w-full sm:w-auto"
+              />
             ) : null}
           </DialogFooter>
         </DialogContent>

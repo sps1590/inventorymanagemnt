@@ -1110,6 +1110,11 @@ export const en = {
     whereToFind: 'Where do I find this?',
     iWantTo: 'I want to…',
     goThere: 'Go here',
+    helpOnThisPage: 'Help for this screen',
+    searchPlaceholder: 'Search the manual — baki, expiry, password…',
+    everythingElse: 'Everything else',
+    noMatch: 'Nothing in the manual matches that. Try a shorter word.',
+    openFullManual: 'Open the full manual',
     print: 'Print this manual',
   },
 } as const;

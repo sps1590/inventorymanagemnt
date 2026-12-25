@@ -1105,6 +1105,11 @@ export const hi: Dictionary = {
     whereToFind: 'यह मुझे कहाँ मिलेगा?',
     iWantTo: 'मैं चाहता हूँ…',
     goThere: 'यहाँ जाएँ',
+    helpOnThisPage: 'इस स्क्रीन की मदद',
+    searchPlaceholder: 'मैनुअल में खोजें — उधार, एक्सपायरी, पासवर्ड…',
+    everythingElse: 'बाकी सब कुछ',
+    noMatch: 'मैनुअल में ऐसा कुछ नहीं मिला। छोटा शब्द आज़माएँ।',
+    openFullManual: 'पूरा मैनुअल खोलें',
     print: 'यह निर्देशिका छापें',
   },
 };

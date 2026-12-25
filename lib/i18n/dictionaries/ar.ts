@@ -1105,6 +1105,11 @@ export const ar: Dictionary = {
     whereToFind: 'أين أجد هذا؟',
     iWantTo: 'أريد أن…',
     goThere: 'اذهب هنا',
+    helpOnThisPage: 'مساعدة هذه الشاشة',
+    searchPlaceholder: 'ابحث في الدليل — الآجل، الصلاحية، كلمة المرور…',
+    everythingElse: 'كل شيء آخر',
+    noMatch: 'لا يوجد شيء مطابق في الدليل. جرّب كلمة أقصر.',
+    openFullManual: 'افتح الدليل كاملاً',
     print: 'اطبع هذا الدليل',
   },
 };

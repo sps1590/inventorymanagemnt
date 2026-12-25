@@ -1105,6 +1105,11 @@ export const ur: Dictionary = {
     whereToFind: 'یہ مجھے کہاں ملے گا؟',
     iWantTo: 'میں چاہتا ہوں…',
     goThere: 'یہاں جائیں',
+    helpOnThisPage: 'اس اسکرین کی مدد',
+    searchPlaceholder: 'مینوئل میں تلاش کریں — ادھار، میعاد، پاس ورڈ…',
+    everythingElse: 'باقی سب کچھ',
+    noMatch: 'مینوئل میں ایسا کچھ نہیں ملا۔ چھوٹا لفظ آزمائیں۔',
+    openFullManual: 'پورا مینوئل کھولیں',
     print: 'یہ رہنما کتاب چھاپیں',
   },
 };

@@ -35,6 +35,7 @@ import { createClient } from '@/lib/supabase/client';
 import { cn, initials } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { HelpButton } from '@/components/app/help-button';
 import { LanguageSwitcher } from '@/components/app/language-switcher';
 import { OfflineBadge } from '@/components/app/offline-badge';
 import { clearCatalogue } from '@/lib/offline/store';
@@ -350,6 +351,13 @@ export function AppShell({
                 {t.dashboard.newSale}
               </Link>
             </Button>
+
+            {/*
+              Help sits beside the language pill, left of the avatar: the top
+              corner, where someone stuck looks first, and on every screen
+              rather than only the ones we guessed they would need it on.
+            */}
+            <HelpButton />
 
             <LanguageSwitcher variant="pill" />
 

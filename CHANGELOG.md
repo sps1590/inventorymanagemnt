@@ -23,6 +23,49 @@ the owner's settings" — which works today — says the same thing with no tree
 
 ---
 
+## 2026-12-25 — Help that knows which screen you are on
+
+A shopkeeper who is stuck is stuck *somewhere* — mid-sale, halfway through a
+stock entry, staring at a form. Sending them to a manual and making them find
+their own screen in it is the part that fails. So the **?** in the header opens
+the help **for the screen they are on**, first thing, with no searching.
+
+It is a dialog, not a link. Pressing help while a cart is half built must not
+throw the cart away, and `/help` is a different page. The current section opens
+expanded with its picture and numbered steps; everything else is listed below it
+behind disclosures, with a search box, for the times they do want something
+else. The full manual is still one click further on.
+
+`lib/help/routes.ts` maps a URL prefix to a section, longest prefix first, so
+`/inventory/batches` lands on stock and `/stock-in/history` on scan history
+rather than both falling back to a generic page. The map holds no words — a
+route is not a sentence to translate — so one table serves all six languages.
+
+**Twenty-four screenshots**, twelve of the English app and twelve of the Bangla
+one. A Bangla-speaking shopkeeper looking at English buttons has to translate
+the picture in their head before it helps at all, which defeats the point of
+showing one; `helpShot()` picks the set that matches what they are reading. The
+other four languages fall back to English — the same compromise the manual text
+already makes, and for the same reason.
+
+Section numbers moved out of the text and into `scripts/build-manual.ts`, which
+renders Bangla numerals for the Bangla manual. They had been typed by hand into
+every title, so inserting a section meant renumbering the rest and the two
+languages had already drifted apart.
+
+Two sections were missing outright and are now written: **the dashboard**, which
+is the first screen anybody sees, and **the restaurant** side. The stock section
+gained what the request asked for in as many words — how to add a product and
+how to file it under a category.
+
+**Found while writing it, and not fixed:** categories are seeded per trade at
+setup and there is no way to add one. A grocery gets five. A shop selling
+cigarettes, stationery or recharge cards has nowhere to file them. The help says
+so plainly rather than pretending otherwise, and advises leaning on the name and
+SKU, which search does read. Worth building; not built here.
+
+---
+
 ## 2026-12-25 — The customer takes the receipt themselves
 
 The ask was blunt: stop making the shopkeeper press send. We checked whether

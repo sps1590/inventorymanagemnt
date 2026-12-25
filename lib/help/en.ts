@@ -10,7 +10,7 @@ export const manualEn: Manual = {
   sections: [
     {
       id: 'account',
-      title: '1. Creating your account',
+      title: 'Creating your account',
       intro:
         'One account owns one shop. Sign up once, and everyone else who works for you is added ' +
         'later as an employee rather than signing up separately.',
@@ -29,7 +29,7 @@ export const manualEn: Manual = {
 
     {
       id: 'open-shop',
-      title: '2. Opening your shop',
+      title: 'Opening your shop',
       intro:
         'This runs once, the first time you sign in. It decides which screens you get, so take ' +
         'the two minutes.',
@@ -46,8 +46,25 @@ export const manualEn: Manual = {
     },
 
     {
+      id: 'dashboard',
+      title: 'The Dashboard',
+      intro: 'The first screen after you sign in: how today is going, and what needs you.',
+      steps: [
+        'The top row is **today** — what you sold, and what you made on it after cost.',
+        'Next come the **Baki** tiles: how much the shop is owed in total, and how much of it is overdue.',
+        'Below that is **stock**: how many items are low, short-dated or already expired. Each one opens the list it counts.',
+        'The charts show the last 30 days of selling, your best lines, and how the Baki is ageing.',
+        'The buttons at the top — **New sale**, **Collect Baki**, **Scan invoice** — are the three things most shops do most often.',
+      ],
+      notes: [
+        'You only see what your role allows. A salesman sees what was sold, not what it cost or who owes what, so handing them a tablet does not hand them your margins.',
+        'If a tile reads zero and you expected otherwise, check the date range — the top row is today alone, not the month.',
+      ],
+    },
+
+    {
       id: 'first-sale',
-      title: '3. Your first sale',
+      title: 'Your first sale',
       intro:
         'The POS is built to be faster than a calculator and a notebook. The target is a sale ' +
         'in a few seconds, without touching a mouse.',
@@ -81,7 +98,7 @@ export const manualEn: Manual = {
 
     {
       id: 'stock-in',
-      title: '4. Putting stock in',
+      title: 'Putting stock in',
       intro:
         'Two ways in: photograph the supplier invoice and let the app read it, or type it. ' +
         'Scanning is free and runs on your own phone or computer — nothing is uploaded.',
@@ -103,7 +120,7 @@ export const manualEn: Manual = {
 
     {
       id: 'scan-history',
-      title: '5. Looking at an old scan',
+      title: 'Looking at an old scan',
       intro: 'Every invoice you have scanned stays, so you can check what a supplier charged.',
       steps: [
         'Open **Stock In → Scan History**.',
@@ -114,7 +131,7 @@ export const manualEn: Manual = {
 
     {
       id: 'baki',
-      title: '6. The Baki Khata',
+      title: 'The Baki Khata',
       intro:
         'Your credit ledger, replacing the paper one. Every unpaid sale lands here by itself — ' +
         'you never write a Baki entry by hand.',
@@ -134,7 +151,7 @@ export const manualEn: Manual = {
 
     {
       id: 'customers',
-      title: '7. Customers',
+      title: 'Customers',
       intro: 'Needed for anyone who buys on credit. Walk-in buyers need no record at all.',
       steps: [
         'Open **Customers → Add customer**.',
@@ -145,7 +162,7 @@ export const manualEn: Manual = {
 
     {
       id: 'vendors',
-      title: '8. Vendors and orders',
+      title: 'Vendors and orders',
       intro: 'Who you buy from, and what you have asked them for.',
       steps: [
         'Open **Stock In → Vendors** to add a supplier: company name, contact, phone.',
@@ -156,7 +173,7 @@ export const manualEn: Manual = {
 
     {
       id: 'employees',
-      title: '9. Employees and what they can see',
+      title: 'Employees and what they can see',
       intro:
         'Everyone who works for you, whether or not they sign in. Both the HR record and the ' +
         'permissions live here.',
@@ -180,7 +197,7 @@ export const manualEn: Manual = {
 
     {
       id: 'expenses',
-      title: '10. Expenses',
+      title: 'Expenses',
       intro:
         'What the shop spends outside buying stock: electricity, water, internet, rent, staff ' +
         'tea, biscuits, transport, repairs. Without these, your profit figure is a fiction.',
@@ -196,10 +213,20 @@ export const manualEn: Manual = {
 
     {
       id: 'inventory',
-      title: '11. Stock, shelves and warnings',
+      title: 'Stock, shelves and warnings',
       intro: 'What you have, where it is, and what is about to become a problem.',
       steps: [
         '**Inventory → Products**: everything you sell, with stock on hand, selling price, stock value and shelf. The pencil edits any of it.',
+        '**To add a product**, press **Add product**. Only two things are required — the name and the **SKU**, your own short code for it (GR-RICE-MINI). ' +
+          'Everything else can wait. **Unit** matters most after that: kg, gram, piece, packet, bottle, litre. Sell loose rice by the kg and bottles by the bottle; ' +
+          'the till then counts in the same words you use at the counter.',
+        '**To file it under a category**, pick one from the **Category** box in that same dialog. The list came with your trade — a grocery gets Rice & Lentils, ' +
+          'Oil & Spices, Snacks & Drinks, Dairy & Eggs and Household; a pharmacy gets Tablet, Syrup, Injection and Cream / Ointment. ' +
+          'A product with no category still sells perfectly well, so leave it blank rather than forcing a wrong one.',
+        'Categories are **for finding things, not for pricing**. Use the box above the product list to show one category at a time when the list gets long. ' +
+          'Nothing about money or stock depends on which one you choose.',
+        '**You cannot add a category of your own yet.** If something you sell fits none of them, leave the category blank and rely on the name and SKU — ' +
+          'search reads both, so a good SKU is worth more than a category.',
         '**Inventory → Batches**: for a pharmacy, each batch with its number, expiry and quantity.',
         '**Inventory → Locations**: your godown, shop floor, shelves and cold box. Once set, the POS tells a new helper where to find the item.',
         '**Inventory → Alerts**: low stock, short-dated and expired, all in one place. The sidebar shows the count.',
@@ -208,8 +235,24 @@ export const manualEn: Manual = {
     },
 
     {
+      id: 'restaurant',
+      title: 'Restaurant: menu, recipes and orders',
+      intro: 'Only for a shop set up as a Restaurant. Your menu sells dishes; your store holds ingredients.',
+      steps: [
+        '**Restaurant → Recipes**: tell the app what a dish is made of — so much rice, so much oil, so much chicken. This is what links the menu to your store.',
+        '**Restaurant → Menu**: the dishes you sell and their prices. A dish whose ingredients have run out switches itself off, so nobody takes an order you cannot cook.',
+        '**Restaurant → Orders**: live table orders (KOT). Take the order, send it to the kitchen, and settle it when they pay.',
+        'Selling a dish takes its ingredients out of stock automatically, using the recipe. You never count rice by hand.',
+      ],
+      notes: [
+        'Set the recipe before you put a dish on the menu. Without one the dish still sells, but nothing comes out of your store and your stock figures drift.',
+        'A grocery or pharmacy never sees these screens.',
+      ],
+    },
+
+    {
       id: 'reports',
-      title: '12. Reports',
+      title: 'Reports',
       intro: 'What the shop actually did. Choose 7, 30 or 90 days at the top.',
       steps: [
         'Open **Reports**.',
@@ -222,7 +265,7 @@ export const manualEn: Manual = {
 
     {
       id: 'settings',
-      title: '13. Settings',
+      title: 'Settings',
       intro: 'Four tabs. Everything about how your shop works is in one of them.',
       steps: [
         '**Business profile** — shop name, address, phone, business type, currency and what prints at the bottom of a receipt.',
@@ -234,7 +277,7 @@ export const manualEn: Manual = {
 
     {
       id: 'language',
-      title: '14. Language',
+      title: 'Language',
       intro:
         'English, বাংলা, हिन्दी, اردو, العربية and नेपाली. Arabic and Urdu lay the whole screen ' +
         'out right to left.',

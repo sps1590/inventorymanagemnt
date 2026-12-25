@@ -1105,6 +1105,11 @@ export const bn: Dictionary = {
     whereToFind: 'কোনটা কোথায় পাবেন?',
     iWantTo: 'আমি চাই…',
     goThere: 'এখানে যান',
+    helpOnThisPage: 'এই পর্দার সাহায্য',
+    searchPlaceholder: 'ম্যানুয়ালে খুঁজুন — বাকি, মেয়াদ, পাসওয়ার্ড…',
+    everythingElse: 'বাকি সবকিছু',
+    noMatch: 'ম্যানুয়ালে এমন কিছু নেই। ছোট একটা শব্দ দিয়ে দেখুন।',
+    openFullManual: 'পুরো ম্যানুয়াল খুলুন',
     print: 'এই নির্দেশিকা ছাপুন',
   },
 };

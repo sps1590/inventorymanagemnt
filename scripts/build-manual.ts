@@ -18,6 +18,19 @@ const HEADINGS = {
   bn: { where: 'এটি কোথায় পাব?', task: 'আমি চাই…', go: 'এখানে যান' },
 } as const;
 
+/**
+ * Section numbers in the reader's own digits.
+ *
+ * The Bangla manual used ১ ২ ৩ before the numbers were moved out of the
+ * section titles, and a Bangla manual counting in 1 2 3 reads like a draft.
+ */
+function num(value: number, lang: 'en' | 'bn'): string {
+  const plain = String(value);
+  if (lang !== 'bn') return plain;
+  const bn = '০১২৩৪৫৬৭৮৯';
+  return plain.replace(/\d/g, (d) => bn[Number(d)]);
+}
+
 /** `|` would end a Markdown table cell early. Nothing else needs escaping. */
 function cell(text: string): string {
   return text.replace(/\|/g, '\\|');
@@ -38,8 +51,11 @@ function render(manual: Manual, lang: 'en' | 'bn'): string {
   }
   out.push('');
 
-  for (const section of manual.sections) {
-    out.push(`## ${section.title}`, '');
+  // Numbered here, not in the data. A section inserted in the middle used to
+  // mean renumbering fourteen titles in two languages by hand, which is how
+  // numbering drifts.
+  manual.sections.forEach((section, index) => {
+    out.push(`## ${num(index + 1, lang)}. ${section.title}`, '');
     out.push(section.intro, '');
 
     if (section.steps) {
@@ -51,7 +67,7 @@ function render(manual: Manual, lang: 'en' | 'bn'): string {
       for (const note of section.notes) out.push(`> - ${note}`);
       out.push('');
     }
-  }
+  });
 
   out.push('---', '');
   out.push(

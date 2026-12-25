@@ -10,10 +10,23 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/app/common';
+import Image from 'next/image';
+import { helpShot } from '@/lib/help/screenshots';
 import { manualEn } from '@/lib/help/en';
 import { manualBn } from '@/lib/help/bn';
 
 export const metadata = { title: 'Help' };
+
+/**
+ * Section numbers in the reader's own digits — the same rule the generated
+ * Markdown manual follows, so the screen and the file agree.
+ */
+function num(value: number, locale: string): string {
+  const plain = String(value);
+  if (locale !== 'bn') return plain;
+  const bn = '০১২৩৪৫৬৭৮৯';
+  return plain.replace(/\d/g, (d) => bn[Number(d)]);
+}
 export const dynamic = 'force-dynamic';
 
 /**
@@ -83,10 +96,31 @@ export default async function HelpPage() {
             </Table>
           </section>
 
-          {manual.sections.map((section) => (
+          {manual.sections.map((section, index) => (
             <section key={section.id} id={section.id} className="space-y-3">
-              <h2 className="text-lg font-semibold tracking-tight">{section.title}</h2>
+              <h2 className="text-lg font-semibold tracking-tight">
+                {num(index + 1, locale)}. {section.title}
+              </h2>
               <p className="text-sm text-muted-foreground">{section.intro}</p>
+
+              {/*
+                A picture of the screen being described. Someone lost in the
+                app recognises it faster than they read about it — matching
+                the picture to what is in front of them is how they know they
+                are in the right place. Never printed: a manual on paper does
+                not need twelve screenshots, and the print stylesheet is what
+                an owner actually hands to a new helper.
+              */}
+              {helpShot(section.id, locale) ? (
+                <Image
+                  src={helpShot(section.id, locale)!}
+                  alt={section.title}
+                  width={1067}
+                  height={717}
+                  className="w-full rounded-lg border border-border bg-muted no-print"
+                  sizes="(max-width: 768px) 100vw, 720px"
+                />
+              ) : null}
 
               {section.steps ? (
                 <ol className="space-y-2 text-sm">

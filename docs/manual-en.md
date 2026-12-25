@@ -59,7 +59,20 @@ This runs once, the first time you sign in. It decides which screens you get, so
 > - The business type can be changed later in **Settings → Business profile**, but changing it after you have stock is disruptive. Choose carefully now.
 > - If the country you open from uses Arabic, Urdu, Hindi, Nepali or Bangla, the app picks that language by itself on the first visit. Your own choice always wins over the guess.
 
-## 3. Your first sale
+## 3. The Dashboard
+
+The first screen after you sign in: how today is going, and what needs you.
+
+1. The top row is **today** — what you sold, and what you made on it after cost.
+2. Next come the **Baki** tiles: how much the shop is owed in total, and how much of it is overdue.
+3. Below that is **stock**: how many items are low, short-dated or already expired. Each one opens the list it counts.
+4. The charts show the last 30 days of selling, your best lines, and how the Baki is ageing.
+5. The buttons at the top — **New sale**, **Collect Baki**, **Scan invoice** — are the three things most shops do most often.
+
+> - You only see what your role allows. A salesman sees what was sold, not what it cost or who owes what, so handing them a tablet does not hand them your margins.
+> - If a tile reads zero and you expected otherwise, check the date range — the top row is today alone, not the month.
+
+## 4. Your first sale
 
 The POS is built to be faster than a calculator and a notebook. The target is a sale in a few seconds, without touching a mouse.
 
@@ -87,7 +100,7 @@ The POS is built to be faster than a calculator and a notebook. The target is a 
 > - If the customer pays less than the total, the rest goes to their Baki automatically — but only for a registered customer, because an unnamed debt cannot be collected.
 > - Pharmacy: the earliest-expiring batch is picked for you (FEFO). Expired stock cannot be sold at all.
 
-## 4. Putting stock in
+## 5. Putting stock in
 
 Two ways in: photograph the supplier invoice and let the app read it, or type it. Scanning is free and runs on your own phone or computer — nothing is uploaded.
 
@@ -103,7 +116,7 @@ Two ways in: photograph the supplier invoice and let the app read it, or type it
 > - To put stock in without an invoice, use **Products → Add product**, or open a product and add a batch.
 > - Every scan is kept. See *Scan History* below.
 
-## 5. Looking at an old scan
+## 6. Looking at an old scan
 
 Every invoice you have scanned stays, so you can check what a supplier charged.
 
@@ -111,7 +124,7 @@ Every invoice you have scanned stays, so you can check what a supplier charged.
 2. Each row shows when it was scanned, which vendor, how many items were found and whether it was saved.
 3. Open one to see the invoice as it was read, line by line.
 
-## 6. The Baki Khata
+## 7. The Baki Khata
 
 Your credit ledger, replacing the paper one. Every unpaid sale lands here by itself — you never write a Baki entry by hand.
 
@@ -125,7 +138,7 @@ Your credit ledger, replacing the paper one. Every unpaid sale lands here by its
 > - You can turn credit off for one customer without touching anyone else.
 > - The reminder button sends a message about the balance, if you have set a channel up in Settings. Without one configured, it tells you plainly rather than pretending to send.
 
-## 7. Customers
+## 8. Customers
 
 Needed for anyone who buys on credit. Walk-in buyers need no record at all.
 
@@ -133,7 +146,7 @@ Needed for anyone who buys on credit. Walk-in buyers need no record at all.
 2. Name and mobile number are enough. A credit limit is worth setting for anyone who takes Baki.
 3. Use the pencil on a row to change any of it later.
 
-## 8. Vendors and orders
+## 9. Vendors and orders
 
 Who you buy from, and what you have asked them for.
 
@@ -141,7 +154,7 @@ Who you buy from, and what you have asked them for.
 2. Scanned invoices are filed against the vendor you pick, so you can see one supplier's history.
 3. **MR/SR Orders** holds what you have ordered and what has actually arrived, so a part-delivered order is visible rather than forgotten.
 
-## 9. Employees and what they can see
+## 10. Employees and what they can see
 
 Everyone who works for you, whether or not they sign in. Both the HR record and the permissions live here.
 
@@ -159,7 +172,7 @@ Everyone who works for you, whether or not they sign in. Both the HR record and 
 > - When someone leaves, tap **Remove login**. They can no longer sign in, but their name stays on every sale they made — the record is not rewritten because a person left.
 > - You cannot remove your own ability to manage employees. The app refuses, so you cannot lock yourself out of your own shop.
 
-## 10. Expenses
+## 11. Expenses
 
 What the shop spends outside buying stock: electricity, water, internet, rent, staff tea, biscuits, transport, repairs. Without these, your profit figure is a fiction.
 
@@ -169,17 +182,33 @@ What the shop spends outside buying stock: electricity, water, internet, rent, s
 
 > - Profit & Loss subtracts expenses only when you can see expenses. If your account cannot, the figure is labelled **Gross profit** instead, so nothing lies to you about what it includes.
 
-## 11. Stock, shelves and warnings
+## 12. Stock, shelves and warnings
 
 What you have, where it is, and what is about to become a problem.
 
 1. **Inventory → Products**: everything you sell, with stock on hand, selling price, stock value and shelf. The pencil edits any of it.
-2. **Inventory → Batches**: for a pharmacy, each batch with its number, expiry and quantity.
-3. **Inventory → Locations**: your godown, shop floor, shelves and cold box. Once set, the POS tells a new helper where to find the item.
-4. **Inventory → Alerts**: low stock, short-dated and expired, all in one place. The sidebar shows the count.
-5. **Inventory → To-Buy List**: what to order, with suggested quantity and the cost, plus what has been sitting unsold and tying up your money.
+2. **To add a product**, press **Add product**. Only two things are required — the name and the **SKU**, your own short code for it (GR-RICE-MINI). Everything else can wait. **Unit** matters most after that: kg, gram, piece, packet, bottle, litre. Sell loose rice by the kg and bottles by the bottle; the till then counts in the same words you use at the counter.
+3. **To file it under a category**, pick one from the **Category** box in that same dialog. The list came with your trade — a grocery gets Rice & Lentils, Oil & Spices, Snacks & Drinks, Dairy & Eggs and Household; a pharmacy gets Tablet, Syrup, Injection and Cream / Ointment. A product with no category still sells perfectly well, so leave it blank rather than forcing a wrong one.
+4. Categories are **for finding things, not for pricing**. Use the box above the product list to show one category at a time when the list gets long. Nothing about money or stock depends on which one you choose.
+5. **You cannot add a category of your own yet.** If something you sell fits none of them, leave the category blank and rely on the name and SKU — search reads both, so a good SKU is worth more than a category.
+6. **Inventory → Batches**: for a pharmacy, each batch with its number, expiry and quantity.
+7. **Inventory → Locations**: your godown, shop floor, shelves and cold box. Once set, the POS tells a new helper where to find the item.
+8. **Inventory → Alerts**: low stock, short-dated and expired, all in one place. The sidebar shows the count.
+9. **Inventory → To-Buy List**: what to order, with suggested quantity and the cost, plus what has been sitting unsold and tying up your money.
 
-## 12. Reports
+## 13. Restaurant: menu, recipes and orders
+
+Only for a shop set up as a Restaurant. Your menu sells dishes; your store holds ingredients.
+
+1. **Restaurant → Recipes**: tell the app what a dish is made of — so much rice, so much oil, so much chicken. This is what links the menu to your store.
+2. **Restaurant → Menu**: the dishes you sell and their prices. A dish whose ingredients have run out switches itself off, so nobody takes an order you cannot cook.
+3. **Restaurant → Orders**: live table orders (KOT). Take the order, send it to the kitchen, and settle it when they pay.
+4. Selling a dish takes its ingredients out of stock automatically, using the recipe. You never count rice by hand.
+
+> - Set the recipe before you put a dish on the menu. Without one the dish still sells, but nothing comes out of your store and your stock figures drift.
+> - A grocery or pharmacy never sees these screens.
+
+## 14. Reports
 
 What the shop actually did. Choose 7, 30 or 90 days at the top.
 
@@ -189,7 +218,7 @@ What the shop actually did. Choose 7, 30 or 90 days at the top.
 4. **Baki collection**: what you gave on credit against what came back.
 5. **Print** produces a clean copy for your records or your accountant.
 
-## 13. Settings
+## 15. Settings
 
 Four tabs. Everything about how your shop works is in one of them.
 
@@ -198,7 +227,7 @@ Four tabs. Everything about how your shop works is in one of them.
 3. **Shop setup** — whether Baki is on, default credit limit, and the other day-to-day switches.
 4. **Team** — who can sign in, and what each of them may do.
 
-## 14. Language
+## 16. Language
 
 English, বাংলা, हिन्दी, اردو, العربية and नेपाली. Arabic and Urdu lay the whole screen out right to left.
 
